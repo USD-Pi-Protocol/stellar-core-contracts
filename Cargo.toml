@@ -1,0 +1,10 @@
+[workspace]
+members = [
+    "contracts/access-control",
+    "contracts/register",
+    "contracts/pauser",
+    "contracts/stbl-core-types",
+    # "contracts/contractB",
+    # "contracts/contractC",
+]
+resolver = "2"

@@ -1,0 +1,13 @@
+[package]
+name = "register"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+soroban-sdk = "23.1.0"
+access-control = { path = "../access-control" }
+pauser = { path = "../pauser" }
+stbl-core-types = { path = "../stbl-core-types" }

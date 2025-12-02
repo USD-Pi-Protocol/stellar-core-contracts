@@ -1,0 +1,1 @@
+CARGO_TARGET_DIR=./ stellar contract build --package pauser

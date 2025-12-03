@@ -1,12 +1,9 @@
-// #[cfg(feature = "testcontract")]
-use soroban_sdk::{contract, contractimpl, Address, Env};
 use crate::Pauser::{self};
+use soroban_sdk::{contract, contractimpl, Address, Env};
 
-// #[cfg(feature = "testcontract")]
 #[contract]
 pub struct Dummy;
 
-// #[cfg(feature = "testcontract")]
 #[contractimpl]
 impl Dummy {
     pub fn __constructor(env: Env) {

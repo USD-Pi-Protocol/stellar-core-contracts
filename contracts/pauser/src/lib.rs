@@ -2,7 +2,8 @@
 
 use soroban_sdk::{contracttype, Address, Env};
 
-pub mod test_contract;
+use crate::events::{Paused, Unpaused};
+pub mod events;
 
 #[derive(Clone)]
 #[contracttype]
@@ -20,21 +21,16 @@ fn get_key() -> DataKey {
 pub struct Pauser;
 
 impl Pauser {
-
     pub fn init_pauser(env: &Env) {
         let key = get_key();
         match env.storage().instance().get(&key) {
             Some(value) => {
                 if value {}
                 panic!("Pauser: State already Initialized");
-            },
-            None => {},
+            }
+            None => {}
         };
-        env
-            .storage()
-            .instance()
-            .set(&key, &false);
-
+        env.storage().instance().set(&key, &false);
     }
 
     // -------------------
@@ -42,42 +38,42 @@ impl Pauser {
     // -------------------
     pub fn is_paused(env: &Env) -> bool {
         let key = get_key();
-        env
-            .storage()
-            .instance()
-            .get(&key).unwrap_or(false)
+        env.storage().instance().get(&key).unwrap_or(false)
     }
 
     fn _paused(env: &Env, flag: bool) {
         let key = get_key();
-        env
-            .storage()
-            .instance()
-            .set(&key, &flag);
+        env.storage().instance().set(&key, &flag);
     }
 
     // -------------------
-    // set Pause state to True 
+    // set Pause state to True
     // -------------------
     pub fn pause(env: &Env, caller: &Address) {
         // Must sign
         caller.require_auth();
         Pauser::when_not_paused(env);
         Pauser::_paused(env, true);
+        env.events().publish_event(&Paused {
+            caller: caller.clone(),
+        });
     }
 
     // -------------------
-    // set Pause state to False 
+    // set Pause state to False
     // -------------------
     pub fn unpause(env: &Env, caller: &Address) {
         // Must sign
         caller.require_auth();
         Pauser::when_paused(env);
         Pauser::_paused(env, false);
+        env.events().publish_event(&Unpaused {
+            caller: caller.clone(),
+        });
     }
 
     // -------------------
-    // Modifier -> when not paused 
+    // Modifier -> when not paused
     // -------------------
     pub fn when_not_paused(env: &Env) {
         let is_paused: bool = Pauser::is_paused(env);
@@ -87,7 +83,7 @@ impl Pauser {
     }
 
     // -------------------
-    // Modifier -> when paused 
+    // Modifier -> when paused
     // -------------------
     pub fn when_paused(env: &Env) {
         let is_paused: bool = Pauser::is_paused(env);
@@ -97,4 +93,7 @@ impl Pauser {
     }
 }
 
+#[cfg(feature = "test-contract")]
 mod test;
+#[cfg(feature = "test-contract")]
+pub mod test_contract;

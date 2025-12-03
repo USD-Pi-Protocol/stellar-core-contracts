@@ -1,6 +1,4 @@
-#![no_std]
-
-use soroban_sdk::{Env};
+use soroban_sdk::Env;
 
 pub struct DecimalConverter;
 
@@ -57,20 +55,12 @@ impl DecimalConverter {
     }
 
     /// Normalize token amount to 18 decimals
-    pub fn normalize_to_decimals_18(
-        env: &Env,
-        amount: u64,
-        token_decimals: u32,
-    ) -> u64 {
+    pub fn normalize_to_decimals_18(env: &Env, amount: u64, token_decimals: u32) -> u64 {
         Self::convert_decimals(env, amount, token_decimals, 18)
     }
 
     /// Convert 18 decimal amount back to token-specific decimals
-    pub fn convert_from_18_decimals(
-        env: &Env,
-        amount: u64,
-        token_decimals: u32,
-    ) -> u64 {
+    pub fn convert_from_18_decimals(env: &Env, amount: u64, token_decimals: u32) -> u64 {
         Self::convert_decimals(env, amount, 18, token_decimals)
     }
 }

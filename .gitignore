@@ -8,3 +8,7 @@ target
 test_snapshots
 
 .rustc_info.json
+
+release
+Cargo.lock
+wasm32v1-none

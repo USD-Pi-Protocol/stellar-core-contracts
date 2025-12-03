@@ -1,12 +1,9 @@
-// #[cfg(feature = "testcontract")]
-use soroban_sdk::{contract, contractimpl, Address, Env, String};
 use crate::AccessControl::{self};
+use soroban_sdk::{contract, contractimpl, Address, Env, String};
 
-// #[cfg(feature = "testcontract")]
 #[contract]
 pub struct Dummy;
 
-// #[cfg(feature = "testcontract")]
 #[contractimpl]
 impl Dummy {
     pub fn __constructor(env: Env, caller: Address) {
@@ -29,7 +26,12 @@ impl Dummy {
         true
     }
 
-    pub fn update_role_admin(env: Env, caller: Address, role: String, new_admin_role: String) -> bool {
+    pub fn update_role_admin(
+        env: Env,
+        caller: Address,
+        role: String,
+        new_admin_role: String,
+    ) -> bool {
         AccessControl::update_role_admin(&env, &caller, &role, &new_admin_role);
         true
     }

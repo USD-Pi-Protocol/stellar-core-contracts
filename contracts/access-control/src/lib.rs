@@ -1,9 +1,9 @@
 #![no_std]
-
 use soroban_sdk::{contracttype, Address, Env, String};
 
-// #[cfg(feature = "testcontract")]
-pub mod test_contract;
+use crate::events::{RoleAdminChanged, RoleGranted, RoleRevoked};
+
+pub mod events;
 
 #[derive(Clone)]
 #[contracttype]
@@ -27,20 +27,21 @@ fn get_role_admin_key(role: &String) -> DataKey {
 pub struct AccessControl;
 
 impl AccessControl {
-
     pub fn init_access_control(env: &Env, account: &Address) {
         let role: String = String::from_str(env, "DEFAULT_ADMIN_ROLE");
         let key = DataKey::Init;
-        let is_init_already: bool = env
-            .storage()
-            .instance()
-            .get(&key).unwrap_or(false);
-        assert_eq!(is_init_already, false, "Access Control: State already Initialized");
+        let is_init_already: bool = env.storage().instance().get(&key).unwrap_or(false);
+        assert_eq!(
+            is_init_already, false,
+            "Access Control: State already Initialized"
+        );
         AccessControl::_grant_role(env, account, &role);
-        env
-            .storage()
-            .instance()
-            .set(&key, &true);
+        env.storage().instance().set(&key, &true);
+        env.events().publish_event(&RoleGranted {
+            role,
+            caller: account.clone(),
+            account: account.clone(),
+        });
     }
 
     // -------------------
@@ -48,10 +49,7 @@ impl AccessControl {
     // -------------------
     pub fn has_role(env: &Env, address: &Address, role: &String) -> bool {
         let key = get_role_key(role, address);
-        env
-            .storage()
-            .instance()
-            .get(&key).unwrap_or(false)
+        env.storage().instance().get(&key).unwrap_or(false)
     }
 
     // -------------------
@@ -59,18 +57,15 @@ impl AccessControl {
     // -------------------
     pub fn get_role_admin(env: &Env, role: &String) -> String {
         let key = get_role_admin_key(role);
-        env
-            .storage()
+        env.storage()
             .instance()
-            .get(&key).unwrap_or(String::from_str(env, "DEFAULT_ADMIN_ROLE"))
+            .get(&key)
+            .unwrap_or(String::from_str(env, "DEFAULT_ADMIN_ROLE"))
     }
 
     fn _update_role_admin(env: &Env, role: &String, new_admin_role: &String) {
         let key = get_role_admin_key(role);
-        env
-            .storage()
-            .instance()
-            .set(&key, new_admin_role);
+        env.storage().instance().set(&key, new_admin_role);
     }
 
     // -------------------
@@ -78,15 +73,18 @@ impl AccessControl {
     // -------------------
     pub fn update_role_admin(env: &Env, caller: &Address, role: &String, new_admin_role: &String) {
         AccessControl::require_admin_role(env, caller, role);
+        let previous_admin_role = AccessControl::get_role_admin(env, role);
         AccessControl::_update_role_admin(env, role, new_admin_role);
+        env.events().publish_event(&RoleAdminChanged {
+            role: role.clone(),
+            previous_admin_role,
+            new_admin_role: new_admin_role.clone(),
+        });
     }
 
     fn _grant_role(env: &Env, account: &Address, role: &String) {
         let key = get_role_key(role, account);
-        env
-            .storage()
-            .instance()
-            .set(&key, &true);
+        env.storage().instance().set(&key, &true);
     }
 
     // -------------------
@@ -95,14 +93,16 @@ impl AccessControl {
     pub fn grant_role(env: &Env, caller: &Address, account: &Address, role: &String) {
         AccessControl::require_admin_role(env, caller, role);
         AccessControl::_grant_role(env, account, role);
+        env.events().publish_event(&RoleGranted {
+            role: role.clone(),
+            caller: caller.clone(),
+            account: account.clone(),
+        });
     }
 
     fn _revoke_role(env: &Env, account: &Address, role: &String) {
         let key = get_role_key(role, account);
-        env
-            .storage()
-            .instance()
-            .remove(&key);
+        env.storage().instance().remove(&key);
     }
 
     // -------------------
@@ -110,8 +110,12 @@ impl AccessControl {
     // -------------------
     pub fn revoke_role(env: &Env, caller: &Address, account: &Address, role: &String) {
         AccessControl::require_admin_role(env, caller, role);
-        
         AccessControl::_revoke_role(env, account, role);
+        env.events().publish_event(&RoleRevoked {
+            role: role.clone(),
+            caller: caller.clone(),
+            account: account.clone(),
+        });
     }
 
     // -------------------
@@ -120,8 +124,12 @@ impl AccessControl {
     pub fn renounce_role(env: &Env, caller: &Address, account: &Address, role: &String) {
         assert_eq!(caller, account);
         AccessControl::require_role(env, caller, role);
-        
         AccessControl::_revoke_role(env, account, role);
+        env.events().publish_event(&RoleRevoked {
+            role: role.clone(),
+            caller: caller.clone(),
+            account: account.clone(),
+        });
     }
 
     // -------------------
@@ -153,4 +161,7 @@ impl AccessControl {
     }
 }
 
+#[cfg(feature = "test-contract")]
 mod test;
+#[cfg(feature = "test-contract")]
+pub mod test_contract;

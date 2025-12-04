@@ -142,9 +142,6 @@ impl AccessControl {
         if !has_role {
             panic!("Access denied: missing role");
         }
-
-        // Must sign
-        caller.require_auth();
     }
 
     // -------------------
@@ -155,9 +152,6 @@ impl AccessControl {
         if !has_role {
             panic!("Access denied: missing role");
         }
-
-        // Must sign
-        caller.require_auth();
     }
 }
 

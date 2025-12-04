@@ -1,10 +1,9 @@
 [workspace]
 members = [
     "contracts/access-control",
+    "contracts/core",
     "contracts/register",
     "contracts/pauser",
     "contracts/stbl-core-types",
-    # "contracts/contractB",
-    # "contracts/contractC",
 ]
 resolver = "2"

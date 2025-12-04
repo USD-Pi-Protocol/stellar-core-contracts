@@ -617,3 +617,6 @@ impl StblRegister {
         Pauser::is_paused(&env)
     }
 }
+
+#[cfg(feature = "test-contract")]
+mod test;

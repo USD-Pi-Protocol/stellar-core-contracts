@@ -7,7 +7,7 @@ pub const FEES_CONSTANT: u64 = 1_000_000_000;
 //  AssetStatus Enum
 // ========================================
 #[contracttype]
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AssetStatus {
     Inactive,
     Initialized,
@@ -120,66 +120,64 @@ pub struct VaultStruct {
     pub asset_deposit_net: u64,
 }
 
-pub struct AssetDefinitionLib;
-
-impl AssetDefinitionLib {
+impl AssetDefinition {
     /// Check if an asset definition is valid
-    pub fn is_valid(_env: &Env, asset: &AssetDefinition) -> bool {
-        asset.id != 0
-            && asset.name.len() > 0
-            && asset.token.is_some()
-            && asset.issuer.is_some()
-            && asset.reward_distributor.is_some()
-            && asset.vault.is_some()
+    pub fn is_valid(&self) -> bool {
+        self.id != 0
+            && self.name.len() > 0
+            && self.token.is_some()
+            && self.issuer.is_some()
+            && self.reward_distributor.is_some()
+            && self.vault.is_some()
     }
 
     /// Check if an asset is active (ENABLED)
-    pub fn is_active(_env: &Env, asset: &AssetDefinition) -> bool {
-        asset.status == AssetStatus::Enabled
+    pub fn is_active(&self) -> bool {
+        self.status == AssetStatus::Enabled
     }
 
     /// Calculate yield fees: returns (net_amount, yield_fee)
-    pub fn calculate_yield_fee(_env: &Env, asset: &AssetDefinition, amount: u64) -> (u64, u64) {
-        let fee = (amount.saturating_mul(asset.yield_fees)) / FEES_CONSTANT;
+    pub fn calculate_yield_fee(&self, amount: u64) -> (u64, u64) {
+        let fee = (amount.saturating_mul(self.yield_fees)) / FEES_CONSTANT;
         let net = amount.saturating_sub(fee);
         (net, fee)
     }
 
     /// Check if account matches token address
-    pub fn is_token(_env: &Env, asset: &AssetDefinition, account: &Address) -> bool {
-        match &asset.token {
+    pub fn is_token(&self, account: &Address) -> bool {
+        match &self.token {
             Some(addr) => addr == account,
             None => false,
         }
     }
 
     /// Check if account matches vault address
-    pub fn is_vault(_env: &Env, asset: &AssetDefinition, account: &Address) -> bool {
-        match &asset.vault {
+    pub fn is_vault(&self, account: &Address) -> bool {
+        match &self.vault {
             Some(addr) => addr == account,
             None => false,
         }
     }
 
     /// Check if account matches issuer address
-    pub fn is_issuer(_env: &Env, asset: &AssetDefinition, account: &Address) -> bool {
-        match &asset.issuer {
+    pub fn is_issuer(&self, account: &Address) -> bool {
+        match &self.issuer {
             Some(addr) => addr == account,
             None => false,
         }
     }
 
     /// Check if account matches reward distributor address
-    pub fn is_distributor(_env: &Env, asset: &AssetDefinition, account: &Address) -> bool {
-        match &asset.reward_distributor {
+    pub fn is_distributor(&self, account: &Address) -> bool {
+        match &self.reward_distributor {
             Some(addr) => addr == account,
             None => false,
         }
     }
 
     /// Get contract type as string ("ERC20", "ERC721", "Custom", "Unknown")
-    pub fn get_contract_type_string(env: &Env, asset: &AssetDefinition) -> String {
-        match asset.contract_type {
+    pub fn get_contract_type_string(&self, env: &Env) -> String {
+        match self.contract_type {
             0 => String::from_str(env, "ERC20"),
             1 => String::from_str(env, "ERC721"),
             2 => String::from_str(env, "Custom"),

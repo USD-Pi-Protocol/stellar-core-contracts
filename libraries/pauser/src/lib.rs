@@ -50,8 +50,6 @@ impl Pauser {
     // set Pause state to True
     // -------------------
     pub fn pause(env: &Env, caller: &Address) {
-        // Must sign
-        caller.require_auth();
         Pauser::when_not_paused(env);
         Pauser::_paused(env, true);
         env.events().publish_event(&Paused {
@@ -63,8 +61,6 @@ impl Pauser {
     // set Pause state to False
     // -------------------
     pub fn unpause(env: &Env, caller: &Address) {
-        // Must sign
-        caller.require_auth();
         Pauser::when_paused(env);
         Pauser::_paused(env, false);
         env.events().publish_event(&Unpaused {

@@ -59,7 +59,7 @@ pub struct YLDMetadata {
 // ========================================
 
 #[contracttype]
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 pub struct AssetDefinition {
     pub id: u64,
     pub name: String,

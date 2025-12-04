@@ -1,7 +1,7 @@
 #![cfg(test)]
 
 use crate::utils::{AssetAddresses, FeeStruct};
-use crate::StblRegisterClient;
+use crate::{StblRegister, StblRegisterClient};
 use soroban_sdk::{Address, Bytes, Env, String};
 use stbl_core_types::asset_definition::AssetStatus;
 
@@ -18,7 +18,7 @@ fn test_constructor_and_init_and_add_asset() {
     let deployer = Address::from_str(&env, DEPLOYER);
 
     // register contract with constructor arg (single-element tuple needs trailing comma)
-    let contract_id = env.register(super::StblRegister, (deployer.clone(),));
+    let contract_id = env.register(StblRegister, (deployer.clone(),));
     let client = StblRegisterClient::new(&env, &contract_id);
 
     // Prepare admin and token addresses
@@ -46,13 +46,65 @@ fn test_constructor_and_init_and_add_asset() {
 }
 
 #[test]
+#[should_panic(expected = "Option::unwrap()")]
+fn test_empty_fetch_core_call() {
+    let env = Env::default();
+    env.mock_all_auths(); // allow require_auth() checks in constructor/init
+
+    // deployer will be the constructor caller which initializes AccessControl
+    // Prepare admin and token addresses
+    let admin = Address::from_str(&env, DEPLOYER);
+
+    let contract_id = env.register(StblRegister, (admin.clone(),));
+    let register_client = StblRegisterClient::new(&env, &contract_id);
+    register_client.init(&admin, &admin, &admin);
+
+    let _ = register_client.fetch_core();
+}
+
+#[test]
+#[should_panic(expected = "Option::unwrap()")]
+fn test_empty_fetch_registry_call() {
+    let env = Env::default();
+    env.mock_all_auths(); // allow require_auth() checks in constructor/init
+
+    // deployer will be the constructor caller which initializes AccessControl
+    // Prepare admin and token addresses
+    let admin = Address::from_str(&env, DEPLOYER);
+
+    let contract_id = env.register(StblRegister, (admin.clone(),));
+    let register_client = StblRegisterClient::new(&env, &contract_id);
+    register_client.init(&admin, &admin, &admin);
+
+    let _ = register_client.fetch_treasury();
+}
+
+#[test]
+#[should_panic(expected = "Access denied: missing role")]
+fn test_invalid_init_call_on_register() {
+    let env = Env::default();
+    env.mock_all_auths(); // allow require_auth() checks in constructor/init
+
+    // deployer will be the constructor caller which initializes AccessControl
+    // Prepare admin and token addresses
+    let admin = Address::from_str(&env, DEPLOYER);
+    let bob = Address::from_str(&env, YLD);
+
+    let contract_id = env.register(StblRegister, (admin.clone(),));
+    let register_client = StblRegisterClient::new(&env, &contract_id);
+    register_client.init(&bob, &admin, &admin);
+
+    let _ = register_client.fetch_treasury();
+}
+
+#[test]
 #[should_panic(expected = "STBL_InvalidAssetSetup")]
 fn test_setup_asset_invalid_id_panics() {
     let env = Env::default();
     env.mock_all_auths();
 
     let deployer = Address::from_str(&env, DEPLOYER);
-    let contract_id = env.register(super::StblRegister, (deployer.clone(),));
+    let contract_id = env.register(StblRegister, (deployer.clone(),));
     let client = StblRegisterClient::new(&env, &contract_id);
 
     let admin = Address::from_str(&env, DEPLOYER);
@@ -97,7 +149,7 @@ fn test_add_asset_invalid_name_panics() {
     env.mock_all_auths();
 
     let deployer = Address::from_str(&env, DEPLOYER);
-    let contract_id = env.register(super::StblRegister, (deployer.clone(),));
+    let contract_id = env.register(StblRegister, (deployer.clone(),));
     let client = StblRegisterClient::new(&env, &contract_id);
 
     let admin = Address::from_str(&env, DEPLOYER);
@@ -119,7 +171,7 @@ fn test_full_setup_and_limit_check() {
     env.mock_all_auths();
 
     let deployer = Address::from_str(&env, DEPLOYER);
-    let contract_id = env.register(super::StblRegister, (deployer.clone(),));
+    let contract_id = env.register(StblRegister, (deployer.clone(),));
     let client = StblRegisterClient::new(&env, &contract_id);
 
     let admin = Address::from_str(&env, DEPLOYER);

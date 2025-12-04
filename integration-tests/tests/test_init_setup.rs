@@ -1,6 +1,6 @@
 use register::{StblRegister, StblRegisterClient};
-use stbl_core::{StblCore, StblCoreClient};
 use soroban_sdk::{Address, Env};
+use stbl_core::{StblCore, StblCoreClient};
 
 pub const ALICE: &str = "GABE6NH6YU2TQWQGKPHBQ52F5YTT5LZCML6OSK7FTE4Q2BXI3D4KGCLL";
 pub const BOB: &str = "GAIH3ULLFQ4DGSECF2AR555KZ4KNDGEKN4AFI4SU2M7B43MGK3QJZNSR";
@@ -53,7 +53,6 @@ fn test_init_register_and_core_contract() {
 
     assert_eq!(register_client.fetch_core(), core_client.address);
     assert_eq!(register_client.fetch_treasury(), user);
-
 }
 
 #[test]
@@ -102,7 +101,6 @@ fn test_init_register_and_core_contract2() {
 
     assert_eq!(register_client.fetch_core(), core_client.address);
     assert_eq!(register_client.fetch_treasury(), user);
-
 }
 
 #[test]
@@ -151,5 +149,4 @@ fn test_init_register_and_core_contract3() {
 
     assert_eq!(register_client.fetch_core(), core_client.address);
     assert_eq!(register_client.fetch_treasury(), user);
-
 }

@@ -48,6 +48,8 @@ stellar --version
 ├── contracts/
 │   ├── register/                  # STBL Register contract
 │   ├── core/                      # STBL Core contract
+│   ├── stbl-token/                # STBL Governance Token contract
+│   ├── usst-token/                # STBL USST Token contract
 │   └── ...                        # Additional contracts
 ├── libraries/
 │   ├── access-control/            # Custom RBAC library

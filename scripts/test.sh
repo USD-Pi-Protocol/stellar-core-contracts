@@ -6,4 +6,8 @@ cargo test --features test-contract -p register
 
 cargo test --features test-contract -p stbl-core 
 
+cargo test -p stbl-token
+
+cargo test -p usst-token
+
 cargo test -p integration-tests

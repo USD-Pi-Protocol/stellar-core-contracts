@@ -4,6 +4,7 @@ members = [
     "contracts/register",
     "contracts/stbl-token",
     "contracts/usst-token",
+    "contracts/yld-token",
     "integration-tests",
     "libraries/access-control",
     "libraries/pauser",

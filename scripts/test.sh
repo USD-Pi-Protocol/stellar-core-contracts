@@ -10,4 +10,6 @@ cargo test -p stbl-token
 
 cargo test -p usst-token
 
+cargo test -p yld-token
+
 cargo test -p integration-tests

@@ -56,6 +56,22 @@ fn is_blacklisted(env: &Env, account: &Address) -> bool {
         .unwrap_or(false)
 }
 
+// blacklisted address modifier
+fn is_address_blacklisted(env: &Env, from: Option<&Address>, to: Option<&Address>) {
+    if from.is_some() {
+        let account: &Address = from.unwrap();
+        if is_blacklisted(&env, account) {
+            panic!("STBL_USST_BLACKLISTED_ADDRESS");
+        }
+    }
+    if to.is_some() {
+        let account: &Address = to.unwrap();
+        if is_blacklisted(&env, account) {
+            panic!("STBL_USST_BLACKLISTED_ADDRESS");
+        }
+    }
+}
+
 // ----------------- main contract -----------------
 
 #[contract]
@@ -139,6 +155,7 @@ impl UsstToken {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, MINTER_ROLE));
         Pauser::when_not_paused(&env);
+        is_address_blacklisted(&env, None, Some(&to));
 
         let current_total_supply = Base::total_supply(&env) as u128;
         if (current_total_supply + amount) > MAX_CAP {
@@ -153,6 +170,7 @@ impl UsstToken {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, BRIDGE_ROLE));
         Pauser::when_not_paused(&env);
+        is_address_blacklisted(&env, None, Some(&to));
 
         let current_total_supply = Base::total_supply(&env) as u128;
         if (current_total_supply + amount) > MAX_CAP {
@@ -163,14 +181,16 @@ impl UsstToken {
     }
 
     /// bridge_burn: burn tokens using BRIDGE_ROLE access
-    pub fn bridge_burn(env: Env, caller: Address, to: Address, amount: u128, data: Bytes) {
+    pub fn bridge_burn(env: Env, caller: Address, from: Address, amount: u128, data: Bytes) {
         // Skipping auth call since BurnFrom will do that part
         // caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, BRIDGE_ROLE));
         Pauser::when_not_paused(&env);
+        is_address_blacklisted(&env, Some(&from), None);
 
-        Base::burn_from(&env, &caller, &to, amount as i128);
-        env.events().publish_event(&BridgeBurn { to, amount, data });
+        Base::burn_from(&env, &caller, &from, amount as i128);
+        env.events()
+            .publish_event(&BridgeBurn { from, amount, data });
     }
 
     // ---------- Access Control ----------
@@ -225,10 +245,55 @@ impl UsstToken {
     }
 }
 
-#[default_impl]
 #[contractimpl]
 impl FungibleToken for UsstToken {
     type ContractType = Base;
+
+    // ✅ OVERRIDDEN
+    fn transfer(env: &Env, from: Address, to: Address, amount: i128) {
+        // ---- custom rules ----
+        is_address_blacklisted(&env, Some(&from), Some(&to));
+
+        // ---- call base implementation ----
+        Base::transfer(env, &from, &to, amount);
+    }
+
+    // ✅ OVERRIDDEN
+    fn transfer_from(env: &Env, spender: Address, from: Address, to: Address, amount: i128) {
+        // ---- custom rules ----
+        is_address_blacklisted(&env, Some(&from), Some(&to));
+
+        // ---- call base implementation ----
+        Base::transfer_from(env, &spender, &from, &to, amount);
+    }
+
+    fn total_supply(env: &Env) -> i128 {
+        Base::total_supply(env)
+    }
+
+    fn balance(env: &Env, account: Address) -> i128 {
+        Base::balance(env, &account)
+    }
+
+    fn allowance(env: &Env, owner: Address, spender: Address) -> i128 {
+        Base::allowance(env, &owner, &spender)
+    }
+
+    fn approve(env: &Env, owner: Address, spender: Address, amount: i128, live_until_ledger: u32) {
+        Base::approve(env, &owner, &spender, amount, live_until_ledger)
+    }
+
+    fn decimals(env: &Env) -> u32 {
+        Base::decimals(env)
+    }
+
+    fn name(env: &Env) -> String {
+        Base::name(env)
+    }
+
+    fn symbol(env: &Env) -> String {
+        Base::symbol(env)
+    }
 }
 
 #[default_impl]

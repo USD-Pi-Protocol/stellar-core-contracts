@@ -231,3 +231,73 @@ fn test_already_unblacklisted() {
 
     client.disable_blacklist(&admin, &admin);
 }
+
+#[test]
+fn test_blacklist_effect_on_transfers() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let admin = addr(&env, ADMIN);
+    let user1 = addr(&env, USER1);
+
+    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let client = UsstTokenClient::new(&env, &contract_id);
+
+    assert_eq!(client.is_blacklisted(&admin), false);
+    // Grant required roles
+    client.grant_role(&admin, &admin, &String::from_str(&env, MINTER_ROLE));
+    client.grant_role(&admin, &admin, &String::from_str(&env, LIST_MANAGER_ROLE));
+
+    client.mint(&admin, &user1, &1000_000_000_000_000_000u128);
+    assert_eq!(client.balance(&user1), 1000_000_000_000_000_000i128);
+
+    client.enable_blacklist(&admin, &user1);
+
+    assert_eq!(
+        client
+            .try_mint(&admin, &user1, &1000_000_000_000_000_000u128)
+            .is_err(),
+        true
+    );
+
+    client.burn(&user1, &250_000_000_000_000_000i128);
+    client.approve(&user1, &user1, &250_000_000_000_000_000i128, &60);
+    client.burn_from(&user1, &user1, &250_000_000_000_000_000i128);
+    assert_eq!(client.balance(&user1), 500_000_000_000_000_000i128);
+
+    assert_eq!(
+        client
+            .try_bridge_mint(
+                &admin,
+                &user1,
+                &250_000_000_000_000_000u128,
+                &Bytes::new(&env)
+            )
+            .is_err(),
+        true
+    );
+    assert_eq!(
+        client
+            .try_bridge_burn(
+                &admin,
+                &user1,
+                &250_000_000_000_000_000u128,
+                &Bytes::new(&env)
+            )
+            .is_err(),
+        true
+    );
+
+    assert_eq!(
+        client
+            .try_transfer(&user1, &admin, &250_000_000_000_000_000i128)
+            .is_err(),
+        true
+    );
+    assert_eq!(
+        client
+            .try_transfer_from(&user1, &user1, &admin, &250_000_000_000_000_000i128)
+            .is_err(),
+        true
+    );
+}

@@ -1,18 +1,25 @@
 use soroban_sdk::{contractclient, Address, Env, String};
 
+#[contractclient(name = "ExternalOracleClient")]
+pub trait ExternalRwaOracle {
+    fn get_price_data() -> (u128, u64);
+}
+
 #[contractclient(name = "AssetOracleClient")]
-pub trait AssetOracle {
+pub trait OracleTrait {
     fn version(env: Env) -> u64;
 
     fn enable_oracle(env: Env, caller: Address);
 
     fn disable_oracle(env: Env, caller: Address);
 
-    fn set_price_decimals(env: Env, caller: Address, decimal: u32);
+    fn set_price_decimals(env: Env, caller: Address, decimals: u32);
 
-    fn set_price_threshold(env: Env, caller: Address, threshold: u128);
+    fn set_price_threshold(env: Env, caller: Address, threshold: u64);
 
     fn get_price_decimals(env: Env) -> u32;
+
+    fn fetch_price_threshold(env: Env) -> u64;
 
     fn fetch_price(env: Env) -> u128;
 

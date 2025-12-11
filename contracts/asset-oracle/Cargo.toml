@@ -1,0 +1,21 @@
+[package]
+name = "asset-oracle"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+soroban-sdk = { version = "23.1.0", default-features = false }
+access-control = { path = "../../libraries/access-control" }
+pauser = { path = "../../libraries/pauser" }
+stbl-core-interfaces = { path = "../../libraries/stbl-core-interfaces" }
+stbl-core-types = { path = "../../libraries/stbl-core-types" }
+
+[dev-dependencies]
+soroban-sdk = { version = "23.1.0", features = ["testutils"] }
+
+[features]
+default = []
+test-contract = []

@@ -488,6 +488,7 @@ impl StblRegister {
     }
 
     pub fn emergency_stop_asset(env: Env, caller: Address, id: u64) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = get_asset(&env, id).expect("asset not found");
 

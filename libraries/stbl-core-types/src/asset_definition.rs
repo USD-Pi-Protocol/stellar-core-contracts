@@ -1,7 +1,7 @@
 use soroban_sdk::{contracttype, Address, Bytes, Env, String};
 
 // Equivalent to `uint256 constant FEES_CONSTANT = 10 ** 9;`
-pub const FEES_CONSTANT: u64 = 1_000_000_000;
+pub const FEES_CONSTANT: u128 = 1_000_000_000;
 
 // ========================================
 //  AssetStatus Enum
@@ -21,12 +21,12 @@ pub enum AssetStatus {
 // ========================================
 
 #[contracttype]
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct FeeStruct {
-    pub deposit_fee: u64,    // uint256
-    pub hair_cut: u64,       // uint256
-    pub withdraw_fee: u64,   // uint256
-    pub insurance_fee: u64,  // uint256
+    pub deposit_fee: u128,   // uint256
+    pub hair_cut: u128,      // uint256
+    pub withdraw_fee: u128,  // uint256
+    pub insurance_fee: u128, // uint256
     pub duration: u64,       // uint256 (seconds)
     pub yield_duration: u64, // uint256 (seconds)
 }
@@ -38,20 +38,61 @@ pub struct FeeStruct {
 #[contracttype]
 #[derive(Clone)]
 pub struct YLDMetadata {
-    pub asset_id: u64,                   // uint256
-    pub uri: String,                     // string
-    pub asset_value: u64,                // uint256
-    pub stable_value_gross: u64,         // uint256
-    pub stable_value_net: u64,           // uint256
-    pub deposit_timestamp: u64,          // uint256
-    pub deposit_fee_amount: u64,         // uint256
-    pub haircut_amount: u64,             // uint256
-    pub haircut_amount_asset_value: u64, // uint256
-    pub withdraw_fee_amount: u64,        // uint256
-    pub insurance_fee_amount: u64,       // uint256
-    pub fees: FeeStruct,                 // FeeStruct
-    pub additional_buffer: Bytes,        // bytes
-    pub is_disabled: bool,               // bool
+    pub asset_id: u64,                    // uint256
+    pub uri: String,                      // string
+    pub asset_value: u128,                // uint256
+    pub stable_value_gross: u128,         // uint256
+    pub stable_value_net: u128,           // uint256
+    pub deposit_timestamp: u64,           // uint256
+    pub deposit_fee_amount: u128,         // uint256
+    pub haircut_amount: u128,             // uint256
+    pub haircut_amount_asset_value: u128, // uint256
+    pub withdraw_fee_amount: u128,        // uint256
+    pub insurance_fee_amount: u128,       // uint256
+    pub fees: FeeStruct,                  // FeeStruct
+    pub additional_buffer: Bytes,         // bytes
+    pub is_disabled: bool,                // bool
+}
+
+impl YLDMetadata {
+    /// default
+    pub fn default(env: &Env) -> Self {
+        Self {
+            asset_id: 0,
+            uri: String::from_str(env, ""),
+            asset_value: 0,
+            stable_value_gross: 0,
+            stable_value_net: 0,
+            deposit_timestamp: 0,
+            deposit_fee_amount: 0,
+            haircut_amount: 0,
+            haircut_amount_asset_value: 0,
+            withdraw_fee_amount: 0,
+            insurance_fee_amount: 0,
+            fees: FeeStruct::default(),
+            additional_buffer: Bytes::new(env),
+            is_disabled: false,
+        }
+    }
+
+    /// Check if YLD metadata is valid
+    pub fn is_valid(&self) -> bool {
+        self.asset_id != 0 && self.is_disabled == false
+    }
+
+    /// Calculate deposit, haircut, insurance, withdraw fees
+    /// (same logic as Solidity version)
+    pub fn calculate_deposit_fees(mut self) -> YLDMetadata {
+        // NOTE: all values are u64 in Soroban
+        let gross = self.stable_value_gross;
+
+        self.deposit_fee_amount = (gross * self.fees.deposit_fee) / FEES_CONSTANT;
+        self.haircut_amount = (gross * self.fees.hair_cut) / FEES_CONSTANT;
+        self.insurance_fee_amount = (gross * self.fees.insurance_fee) / FEES_CONSTANT;
+        self.withdraw_fee_amount = (gross * self.fees.withdraw_fee) / FEES_CONSTANT;
+        // Return updated metadata
+        self
+    }
 }
 
 // ========================================
@@ -68,8 +109,8 @@ pub struct AssetDefinition {
     pub is_aggregated: bool,
     pub status: AssetStatus,
 
-    pub cut: u64,
-    pub limit: u64,
+    pub cut: u128,
+    pub limit: u128,
 
     pub token: Option<Address>,
     pub issuer: Option<Address>,
@@ -77,10 +118,10 @@ pub struct AssetDefinition {
     pub oracle: Option<Address>,
     pub vault: Option<Address>,
 
-    pub deposit_fees: u64,
-    pub withdraw_fees: u64,
-    pub yield_fees: u64,
-    pub insurance_fees: u64,
+    pub deposit_fees: u128,
+    pub withdraw_fees: u128,
+    pub yield_fees: u128,
+    pub insurance_fees: u128,
 
     pub duration: u64,
     pub yield_duration: u64,
@@ -95,9 +136,9 @@ pub struct AssetDefinition {
 #[contracttype]
 #[derive(Clone)]
 pub struct StakingStruct {
-    pub balance: u64,
-    pub reward_index: u64,
-    pub earned: u64,
+    pub balance: u128,
+    pub reward_index: u128,
+    pub earned: u128,
     pub is_active: bool,
 }
 
@@ -108,16 +149,16 @@ pub struct StakingStruct {
 #[contracttype]
 #[derive(Clone)]
 pub struct VaultStruct {
-    pub deposit_fees: u64,
-    pub withdraw_fees: u64,
-    pub insurance_fees: u64,
-    pub yield_fees: u64,
+    pub deposit_fees: u128,
+    pub withdraw_fees: u128,
+    pub insurance_fees: u128,
+    pub yield_fees: u128,
 
-    pub cumulative_hair_cut_value: u64,
-    pub deposit_value_usd: u64,
+    pub cumulative_hair_cut_value: u128,
+    pub deposit_value_usd: u128,
 
-    pub asset_deposit_gross: u64,
-    pub asset_deposit_net: u64,
+    pub asset_deposit_gross: u128,
+    pub asset_deposit_net: u128,
 }
 
 impl AssetDefinition {
@@ -137,7 +178,7 @@ impl AssetDefinition {
     }
 
     /// Calculate yield fees: returns (net_amount, yield_fee)
-    pub fn calculate_yield_fee(&self, amount: u64) -> (u64, u64) {
+    pub fn calculate_yield_fee(&self, amount: u128) -> (u128, u128) {
         let fee = (amount.saturating_mul(self.yield_fees)) / FEES_CONSTANT;
         let net = amount.saturating_sub(fee);
         (net, fee)

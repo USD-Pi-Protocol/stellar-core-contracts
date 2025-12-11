@@ -109,14 +109,14 @@ fn set_asset(env: &Env, asset: &AssetDefinition) {
         .set(&DataKey::Asset(asset.id), asset);
 }
 
-fn get_asset_deposits(env: &Env, id: u64) -> u64 {
+fn get_asset_deposits(env: &Env, id: u64) -> u128 {
     env.storage()
         .instance()
         .get(&DataKey::AssetDeposits(id))
         .unwrap_or(0)
 }
 
-fn set_asset_deposits(env: &Env, id: u64, val: u64) {
+fn set_asset_deposits(env: &Env, id: u64, val: u128) {
     env.storage()
         .instance()
         .set(&DataKey::AssetDeposits(id), &val);
@@ -249,8 +249,8 @@ impl StblRegister {
         id: u64,
         // contract_addr, issuance_addr, dist_addr, vault_addr, oracle,
         addresses: AssetAddresses,
-        cut: u64,
-        limit: u64,
+        cut: u128,
+        limit: u128,
         fees: FeeStruct,
         duration: u64,
         yield_duration: u64,
@@ -270,10 +270,10 @@ impl StblRegister {
         }
 
         // fee checks
-        let deposit_fee: u64 = fees.deposit_fee;
-        let withdraw_fee: u64 = fees.withdraw_fee;
-        let yield_fee: u64 = fees.yield_fee;
-        let insurance_fee: u64 = fees.insurance_fee;
+        let deposit_fee: u128 = fees.deposit_fee;
+        let withdraw_fee: u128 = fees.withdraw_fee;
+        let yield_fee: u128 = fees.yield_fee;
+        let insurance_fee: u128 = fees.insurance_fee;
 
         if deposit_fee > FEES_CONSTANT {
             panic!("STBL_InvalidFeePercentage");
@@ -327,7 +327,7 @@ impl StblRegister {
             .publish_event(&SetupAssetEvent { id: ctr, asset });
     }
 
-    pub fn set_cut(env: Env, caller: Address, id: u64, cut: u64) {
+    pub fn set_cut(env: Env, caller: Address, id: u64, cut: u128) {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = get_asset(&env, id).expect("asset not found");
 
@@ -348,7 +348,7 @@ impl StblRegister {
         env.events().publish_event(&CutUpdateEvent { id, cut });
     }
 
-    pub fn set_limit(env: Env, caller: Address, id: u64, limit: u64) {
+    pub fn set_limit(env: Env, caller: Address, id: u64, limit: u128) {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = get_asset(&env, id).expect("asset not found");
 
@@ -365,10 +365,10 @@ impl StblRegister {
         env: Env,
         caller: Address,
         id: u64,
-        deposit_fee: u64,
-        withdraw_fee: u64,
-        yield_fee: u64,
-        insurance_fee: u64,
+        deposit_fee: u128,
+        withdraw_fee: u128,
+        yield_fee: u128,
+        insurance_fee: u128,
     ) {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = get_asset(&env, id).expect("asset not found");
@@ -506,7 +506,7 @@ impl StblRegister {
 
     // ---------- deposits: Core-only ----------
 
-    pub fn increment_asset_deposits(env: Env, caller: Address, id: u64, amount: u64) {
+    pub fn increment_asset_deposits(env: Env, caller: Address, id: u64, amount: u128) {
         let core = get_core_address(&env);
         if &core != &caller {
             panic!("STBL_UnauthorizedCaller");
@@ -519,7 +519,7 @@ impl StblRegister {
             .publish_event(&AssetDepositIncrementEvent { id, amount });
     }
 
-    pub fn decrement_asset_deposits(env: Env, caller: Address, id: u64, amount: u64) {
+    pub fn decrement_asset_deposits(env: Env, caller: Address, id: u64, amount: u128) {
         let core = get_core_address(&env);
         if &core != &caller {
             panic!("STBL_UnauthorizedCaller");
@@ -558,11 +558,11 @@ impl StblRegister {
         get_asset_counter(&env)
     }
 
-    pub fn fetch_deposits(env: Env, asset_id: u64) -> u64 {
+    pub fn fetch_deposits(env: Env, asset_id: u64) -> u128 {
         get_asset_deposits(&env, asset_id)
     }
 
-    pub fn is_deposit_limit_reached(env: Env, asset_id: u64, amount: u64) -> bool {
+    pub fn is_deposit_limit_reached(env: Env, asset_id: u64, amount: u128) -> bool {
         let total = get_asset_deposits(&env, asset_id);
         let asset = get_asset(&env, asset_id).expect("asset not found");
         total + amount > asset.limit

@@ -10,6 +10,7 @@ crate-type = ["rlib", "cdylib"]
 soroban-sdk = { version = "23.1.0", default-features = false }
 access-control = { path = "../../libraries/access-control" }
 pauser = { path = "../../libraries/pauser" }
+stbl-core-interfaces = { path = "../../libraries/stbl-core-interfaces" }
 stbl-core-types = { path = "../../libraries/stbl-core-types" }
 
 [dev-dependencies]

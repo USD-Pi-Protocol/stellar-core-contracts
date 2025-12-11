@@ -12,4 +12,6 @@ cargo test -p usst-token
 
 cargo test -p yld-token
 
+cargo test -p asset-issuer
+
 cargo test -p integration-tests

@@ -17,7 +17,7 @@ pub struct BridgeMint {
 #[contractevent]
 #[derive(Clone)]
 pub struct BridgeBurn {
-    pub to: Address,
+    pub from: Address,
     pub amount: u128,
     pub data: Bytes,
 }

@@ -5,9 +5,11 @@ members = [
     "contracts/stbl-token",
     "contracts/usst-token",
     "contracts/yld-token",
+    "contracts/asset-issuer",
     "integration-tests",
     "libraries/access-control",
     "libraries/pauser",
+    "libraries/stbl-core-interfaces",
     "libraries/stbl-core-types",
 
 ]

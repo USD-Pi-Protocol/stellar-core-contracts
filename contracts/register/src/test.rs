@@ -122,10 +122,10 @@ fn test_setup_asset_invalid_id_panics() {
         oracle: zero.clone(),
     };
     let fees = FeeStruct {
-        deposit_fee: 0u64,
-        withdraw_fee: 0u64,
-        yield_fee: 0u64,
-        insurance_fee: 0u64,
+        deposit_fee: 0u128,
+        withdraw_fee: 0u128,
+        yield_fee: 0u128,
+        insurance_fee: 0u128,
     };
 
     // this should panic with STBL_InvalidAssetSetup because id 999 does not exist
@@ -133,8 +133,8 @@ fn test_setup_asset_invalid_id_panics() {
         &admin,
         &999u64,
         &addrs,
-        &0u64,
-        &0u64,
+        &0u128,
+        &0u128,
         &fees,
         &0u64,
         &0u64,
@@ -199,18 +199,18 @@ fn test_full_setup_and_limit_check() {
     };
 
     let fees = FeeStruct {
-        deposit_fee: 100u64,
-        withdraw_fee: 0u64,
-        yield_fee: 0u64,
-        insurance_fee: 0u64,
+        deposit_fee: 100u128,
+        withdraw_fee: 0u128,
+        yield_fee: 0u128,
+        insurance_fee: 0u128,
     };
 
     client.setup_asset(
         &admin,
         &id,
         &addrs,
-        &10u64,
-        &1_000_000u64,
+        &10u128,
+        &1_000_000u128,
         &fees,
         &100u64,
         &50u64,
@@ -228,6 +228,6 @@ fn test_full_setup_and_limit_check() {
     );
 
     // deposit limit check
-    let hit = client.is_deposit_limit_reached(&id, &1_000_001u64);
+    let hit = client.is_deposit_limit_reached(&id, &1_000_001u128);
     assert!(hit);
 }

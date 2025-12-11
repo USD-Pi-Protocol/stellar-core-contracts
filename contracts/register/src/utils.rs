@@ -13,8 +13,8 @@ pub struct AssetAddresses {
 #[contracttype]
 #[derive(Clone)]
 pub struct FeeStruct {
-    pub deposit_fee: u64,
-    pub withdraw_fee: u64,
-    pub yield_fee: u64,
-    pub insurance_fee: u64,
+    pub deposit_fee: u128,
+    pub withdraw_fee: u128,
+    pub yield_fee: u128,
+    pub insurance_fee: u128,
 }

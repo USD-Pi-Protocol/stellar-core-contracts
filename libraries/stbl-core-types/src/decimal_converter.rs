@@ -1,15 +1,8 @@
-use soroban_sdk::Env;
-
 pub struct DecimalConverter;
 
 impl DecimalConverter {
     /// Convert amount from source decimals to target decimals
-    pub fn convert_decimals(
-        _env: &Env,
-        amount: u64,
-        source_decimals: u32,
-        target_decimals: u32,
-    ) -> u64 {
+    pub fn convert_decimals(amount: u128, source_decimals: u32, target_decimals: u32) -> u128 {
         if source_decimals == target_decimals {
             return amount;
         }
@@ -17,21 +10,20 @@ impl DecimalConverter {
         if source_decimals > target_decimals {
             // Reduce precision
             let diff = source_decimals - target_decimals;
-            return amount / 10u64.pow(diff);
+            return amount / 10u128.pow(diff);
         } else {
             // Increase precision
             let diff = target_decimals - source_decimals;
-            return amount.saturating_mul(10u64.pow(diff));
+            return amount.saturating_mul(10u128.pow(diff));
         }
     }
 
     /// Safe decimal conversion with explicit overflow check
     pub fn safe_convert_decimals(
-        _env: &Env,
-        amount: u64,
+        amount: u128,
         source_decimals: u32,
         target_decimals: u32,
-    ) -> Result<u64, &'static str> {
+    ) -> Result<u128, &'static str> {
         if source_decimals == target_decimals {
             return Ok(amount);
         }
@@ -39,14 +31,14 @@ impl DecimalConverter {
         if source_decimals > target_decimals {
             // Reduce precision
             let diff = source_decimals - target_decimals;
-            return Ok(amount / 10u64.pow(diff));
+            return Ok(amount / 10u128.pow(diff));
         } else {
             // Increase precision with overflow check
             let diff = target_decimals - source_decimals;
 
-            let multiplier = 10u64.pow(diff);
+            let multiplier = 10u128.pow(diff);
 
-            if amount > (u64::MAX / multiplier) {
+            if amount > (u128::MAX / multiplier) {
                 return Err("Decimal conversion would cause overflow");
             }
 
@@ -55,12 +47,12 @@ impl DecimalConverter {
     }
 
     /// Normalize token amount to 18 decimals
-    pub fn normalize_to_decimals_18(env: &Env, amount: u64, token_decimals: u32) -> u64 {
-        Self::convert_decimals(env, amount, token_decimals, 18)
+    pub fn normalize_to_decimals_18(amount: u128, token_decimals: u32) -> u128 {
+        Self::convert_decimals(amount, token_decimals, 18)
     }
 
     /// Convert 18 decimal amount back to token-specific decimals
-    pub fn convert_from_18_decimals(env: &Env, amount: u64, token_decimals: u32) -> u64 {
-        Self::convert_decimals(env, amount, 18, token_decimals)
+    pub fn convert_from_18_decimals(amount: u128, token_decimals: u32) -> u128 {
+        Self::convert_decimals(amount, 18, token_decimals)
     }
 }

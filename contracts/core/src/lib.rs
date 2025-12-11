@@ -1,10 +1,12 @@
 #![no_std]
 use crate::events::{ContractUpgradedEvent, ExitEvent, PutEvent};
 use pauser::Pauser;
-use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String, Symbol};
-use soroban_sdk::{vec, IntoVal, Val};
+use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
 
 use access_control::AccessControl;
+use stbl_core_interfaces::register::StblRegisterClient;
+use stbl_core_interfaces::usst_token::UsstTokenClient;
+use stbl_core_interfaces::yld_token::YldTokenClient;
 use stbl_core_types::asset_definition::{AssetDefinition, YLDMetadata};
 
 pub mod events;
@@ -78,24 +80,11 @@ impl StblCore {
 
         set_registry_address(&env, &registry);
 
-        let usst_address: Address = env
-            .invoke_contract::<Address>(
-                &registry,
-                &Symbol::new(&env, "fetch_usst_token"),
-                vec![&env],
-            )
-            .try_into()
-            .unwrap();
-        set_usst_address(&env, &usst_address);
+        let stbl_register_client = StblRegisterClient::new(&env, &registry);
+        let usst_address: Address = stbl_register_client.fetch_usst_token();
+        let yld_address: Address = stbl_register_client.fetch_yld_token();
 
-        let yld_address: Address = env
-            .invoke_contract::<Address>(
-                &registry,
-                &Symbol::new(&env, "fetch_yld_token"),
-                vec![&env],
-            )
-            .try_into()
-            .unwrap();
+        set_usst_address(&env, &usst_address);
         set_yld_address(&env, &yld_address);
         set_version(&env, 1);
     }
@@ -121,19 +110,15 @@ impl StblCore {
 
     /// put: issue USST and YLD for asset
     /// Note: For cross-contract calls we use `invoke_contract` placeholders — replace with your clients
-    pub fn put(env: Env, caller: Address, to: Address, meta: YLDMetadata) -> u64 {
+    pub fn put(env: Env, caller: Address, to: Address, meta: YLDMetadata) -> u32 {
         caller.require_auth();
         let registry = get_registry_address(&env);
 
         // call registry.fetchAssetData(asset_id)
-        let asset_data_raw: Option<AssetDefinition> = env
-            .invoke_contract::<Option<AssetDefinition>>(
-                &registry,
-                &Symbol::new(&env, "fetch_asset_data"),
-                vec![&env, Val::from_payload(meta.asset_id)],
-            )
-            .try_into()
-            .unwrap();
+        let stbl_register_client = StblRegisterClient::new(&env, &registry);
+        let asset_data_raw: Option<AssetDefinition> =
+            stbl_register_client.fetch_asset_data(&meta.asset_id);
+
         if asset_data_raw.is_none() {
             panic!("STBL_AssetNotFound");
         }
@@ -149,70 +134,41 @@ impl StblCore {
         }
 
         // Check deposit limit via registry.isDepositLimitReached(_id, amount)
-        let limit_reached: bool = env
-            .invoke_contract::<bool>(
-                &registry,
-                &Symbol::new(&env, "is_deposit_limit_reached"),
-                vec![
-                    &env,
-                    Val::from_payload(meta.asset_id),
-                    Val::from_payload(meta.stable_value_net),
-                ],
-            )
-            .try_into()
-            .unwrap();
+        let limit_reached: bool =
+            stbl_register_client.is_deposit_limit_reached(&meta.asset_id, &meta.stable_value_net);
         if limit_reached {
             panic!("STBL_MaxLimitReached");
         }
 
         // increment deposit tracking
-        let _: () = env
-            .invoke_contract::<()>(
-                &registry,
-                &Symbol::new(&env, "increment_asset_deposits"),
-                vec![
-                    &env,
-                    Val::from_payload(meta.asset_id),
-                    Val::from_payload(meta.stable_value_net),
-                ],
-            )
-            .try_into()
-            .unwrap();
+        let _: () = stbl_register_client.increment_asset_deposits(
+            &env.current_contract_address(),
+            &meta.asset_id,
+            &meta.stable_value_net,
+        );
 
         // mint USST via USST.mint(to, amount)
         let usst = get_usst_address(&env);
-        let _: () = env
-            .invoke_contract::<()>(
-                &usst,
-                &Symbol::new(&env, "mint"),
-                vec![&env, to.to_val(), Val::from_payload(meta.stable_value_net)],
-            )
-            .try_into()
-            .unwrap();
+        let usst_token_client = UsstTokenClient::new(&env, &usst);
+        let _: () =
+            usst_token_client.mint(&env.current_contract_address(), &to, &meta.stable_value_net);
 
         // mint YLD via YLD.mint(to, meta)
         let yld = get_yld_address(&env);
 
-        let meta_val: Val = meta.into_val(&env);
         // We assume YLD.mint returns u64 nft id
-        let nft_id: u64 = env
-            .invoke_contract::<u64>(
-                &yld,
-                &Symbol::new(&env, "mint"),
-                vec![&env, to.to_val(), meta_val],
-            )
-            .try_into()
-            .unwrap();
+        let yld_token_client = YldTokenClient::new(&env, &yld);
+        let token_id: u32 = yld_token_client.mint(&env.current_contract_address(), &to, &meta);
 
         // emit putEvent
         env.events().publish_event(&PutEvent {
             asset_id: meta.asset_id,
             to: to.clone(),
             meta: meta.clone(),
-            nft_id,
+            token_id,
         });
 
-        nft_id
+        token_id
     }
 
     /// exit: burn tokens and decrement deposits
@@ -221,20 +177,15 @@ impl StblCore {
         caller: Address,
         asset_id: u64,
         from: Address,
-        token_id: u64,
-        value: u64,
+        token_id: u32,
+        value: u128,
     ) {
         // validate issuer & asset active
         caller.require_auth();
         let registry = get_registry_address(&env);
-        let asset_data_raw: Option<AssetDefinition> = env
-            .invoke_contract::<Option<AssetDefinition>>(
-                &registry,
-                &Symbol::new(&env, "fetch_asset_data"),
-                vec![&env, Val::from_payload(asset_id)],
-            )
-            .try_into()
-            .unwrap();
+        let stbl_register_client = StblRegisterClient::new(&env, &registry);
+        let asset_data_raw: Option<AssetDefinition> =
+            stbl_register_client.fetch_asset_data(&asset_id);
         if asset_data_raw.is_none() {
             panic!("STBL_AssetNotFound");
         }
@@ -249,34 +200,20 @@ impl StblCore {
 
         // burn USST and YLD
         let usst = get_usst_address(&env);
-        let _: () = env
-            .invoke_contract::<()>(
-                &usst,
-                &Symbol::new(&env, "burn"),
-                vec![&env, from.to_val(), Val::from_payload(value)],
-            )
-            .try_into()
-            .unwrap();
+        let usst_token_client = UsstTokenClient::new(&env, &usst);
+        let _: () =
+            usst_token_client.burn_from(&env.current_contract_address(), &from, &(value as i128));
 
         let yld = get_yld_address(&env);
-        let _: () = env
-            .invoke_contract::<()>(
-                &yld,
-                &Symbol::new(&env, "burn"),
-                vec![&env, from.to_val(), Val::from_payload(token_id)],
-            )
-            .try_into()
-            .unwrap();
+        let yld_token_client = YldTokenClient::new(&env, &yld);
+        let _: () = yld_token_client.burn(&env.current_contract_address(), &from, &token_id);
 
         // decrement deposits
-        let _: () = env
-            .invoke_contract::<()>(
-                &registry,
-                &Symbol::new(&env, "decrement_asset_deposits"),
-                vec![&env, Val::from_payload(asset_id), Val::from_payload(value)],
-            )
-            .try_into()
-            .unwrap();
+        let _: () = stbl_register_client.decrement_asset_deposits(
+            &env.current_contract_address(),
+            &asset_id,
+            &value,
+        );
 
         env.events().publish_event(&ExitEvent {
             asset_id,

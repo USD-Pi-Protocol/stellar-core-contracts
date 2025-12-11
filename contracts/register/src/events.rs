@@ -31,24 +31,24 @@ pub struct SetupAssetEvent {
 #[derive(Clone)]
 pub struct CutUpdateEvent {
     pub id: u64,
-    pub cut: u64,
+    pub cut: u128,
 }
 
 #[contractevent]
 #[derive(Clone)]
 pub struct LimitUpdateEvent {
     pub id: u64,
-    pub limit: u64,
+    pub limit: u128,
 }
 
 #[contractevent]
 #[derive(Clone)]
 pub struct FeeUpdateEvent {
     pub id: u64,
-    pub deposit_fee: u64,
-    pub withdraw_fee: u64,
-    pub insurance_fee: u64,
-    pub yield_fee: u64,
+    pub deposit_fee: u128,
+    pub withdraw_fee: u128,
+    pub insurance_fee: u128,
+    pub yield_fee: u128,
 }
 
 #[contractevent]
@@ -84,14 +84,14 @@ pub struct AssetStateUpdateEvent {
 #[derive(Clone)]
 pub struct AssetDepositIncrementEvent {
     pub id: u64,
-    pub amount: u64,
+    pub amount: u128,
 }
 
 #[contractevent]
 #[derive(Clone)]
 pub struct AssetDepositDecrementEvent {
     pub id: u64,
-    pub amount: u64,
+    pub amount: u128,
 }
 
 #[contractevent]

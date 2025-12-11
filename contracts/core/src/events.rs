@@ -13,7 +13,7 @@ pub struct PutEvent {
     pub asset_id: u64,
     pub to: Address,
     pub meta: YLDMetadata,
-    pub nft_id: u64,
+    pub token_id: u32,
 }
 
 #[contractevent]
@@ -21,6 +21,6 @@ pub struct PutEvent {
 pub struct ExitEvent {
     pub asset_id: u64,
     pub from: Address,
-    pub amount: u64,
-    pub token_id: u64,
+    pub amount: u128,
+    pub token_id: u32,
 }

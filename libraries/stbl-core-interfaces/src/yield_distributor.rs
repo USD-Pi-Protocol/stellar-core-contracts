@@ -6,13 +6,13 @@ pub trait YieldDistributorTrait {
 
     fn distribute_reward(env: Env, caller: Address, reward: u128);
 
-    fn calculate_rewards_earned(env: Env, id: u64);
+    fn calculate_rewards_earned(env: Env, id: u64) -> u128;
 
     fn enable_staking(env: Env, caller: Address, asset_id: u64, value: u128);
 
-    fn disable_staking(env: Env, caller: Address, asset_id: u64, value: u128) -> u128;
+    fn disable_staking(env: Env, caller: Address, asset_id: u64, value: u128);
 
-    fn claim(env: Env, caller: Address, asset_id: u64);
+    fn claim(env: Env, caller: Address, asset_id: u64) -> u128;
 
     fn fetch_asset_id(env: Env) -> u64;
 

@@ -4,6 +4,7 @@ use soroban_sdk::{contracttype, Address, Env, String};
 use crate::events::{RoleAdminChanged, RoleGranted, RoleRevoked};
 
 pub mod events;
+pub mod macros;
 
 #[derive(Clone)]
 #[contracttype]

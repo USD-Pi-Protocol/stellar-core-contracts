@@ -4,6 +4,7 @@ use soroban_sdk::{contracttype, Address, Env};
 
 use crate::events::{Paused, Unpaused};
 pub mod events;
+pub mod macros;
 
 #[derive(Clone)]
 #[contracttype]

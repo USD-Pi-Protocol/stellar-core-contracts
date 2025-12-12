@@ -1,7 +1,9 @@
 #![no_std]
 
+pub mod access_control;
 pub mod core;
 pub mod oracle;
+pub mod pauser;
 pub mod register;
 pub mod stbl_token;
 pub mod usst_token;

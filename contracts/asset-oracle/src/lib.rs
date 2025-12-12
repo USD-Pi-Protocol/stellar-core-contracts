@@ -1,14 +1,12 @@
 #![no_std]
-use pauser::Pauser;
-use soroban_sdk::{
-    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String,
-};
+use pauser::impl_pauser_for;
+use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
 
 use crate::events::{
     ContractUpgradedEvent, OracleDisabledEvent, OracleEnabledEvent, OracleSetDecimalsEvent,
     OracleSetPriceThresholdEvent,
 };
-use access_control::AccessControl;
+use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_interfaces::oracle::{ExternalOracleClient, OracleTrait};
 
 pub mod events;
@@ -194,50 +192,10 @@ impl OracleTrait for AssetOracle {
 
         (asset_value * u128::pow(10, price_decimals)) / current_price
     }
-
-    // ---------- Access Control ----------
-    fn grant_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::grant_role(&env, &caller, &account, &role);
-        true
-    }
-
-    fn revoke_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::revoke_role(&env, &caller, &account, &role);
-        true
-    }
-
-    fn renounce_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::renounce_role(&env, &caller, &account, &role);
-        true
-    }
-
-    fn update_role_admin(env: Env, caller: Address, role: String, new_admin_role: String) -> bool {
-        AccessControl::update_role_admin(&env, &caller, &role, &new_admin_role);
-        true
-    }
-
-    fn has_role(env: Env, account: Address, role: String) -> bool {
-        AccessControl::has_role(&env, &account, &role)
-    }
-
-    fn get_role_admin(env: Env, role: String) -> String {
-        AccessControl::get_role_admin(&env, &role)
-    }
-
-    // ---------- Pauser ----------
-    fn pause(env: Env, caller: Address) -> bool {
-        Pauser::pause(&env, &caller);
-        true
-    }
-
-    fn unpause(env: Env, caller: Address) -> bool {
-        Pauser::unpause(&env, &caller);
-        true
-    }
-
-    fn is_paused(env: Env) -> bool {
-        Pauser::is_paused(&env)
-    }
 }
+
+impl_access_control_for!(AssetOracle);
+impl_pauser_for!(AssetOracle);
+
 #[cfg(feature = "test-contract")]
 mod test;

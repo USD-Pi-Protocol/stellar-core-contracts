@@ -1,5 +1,4 @@
-use soroban_sdk::{contractevent, Address, BytesN};
-use stbl_core_types::asset_definition::YLDMetadata;
+use soroban_sdk::{contractevent, BytesN};
 
 #[contractevent]
 #[derive(Clone)]

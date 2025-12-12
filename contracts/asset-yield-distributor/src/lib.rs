@@ -1,14 +1,14 @@
 #![no_std]
-use pauser::Pauser;
+use pauser::impl_pauser_for;
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
 
 use crate::events::{
     ContractUpgradedEvent, RewardClaimedEvent, RewardDistributedEvent, StakingDisabledEvent,
     StakingEnabledEvent,
 };
-use access_control::AccessControl;
+use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_interfaces::{
-    register::StblRegisterClient, usst_token::UsstTokenClient,
+    access_control::AccessControlClient, register::StblRegisterClient, usst_token::UsstTokenClient,
     yield_distributor::YieldDistributorTrait,
 };
 use stbl_core_types::asset_definition::{AssetDefinition, StakingStruct};
@@ -141,7 +141,7 @@ impl AssetYieldDistributor {
     pub fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
         caller.require_auth();
         let registry = get_registry(&env);
-        let reg = StblRegisterClient::new(&env, &registry);
+        let reg = AccessControlClient::new(&env, &registry);
 
         let role = String::from_str(&env, UPGRADER_ROLE);
         if !reg.has_role(&caller, &role) {
@@ -354,50 +354,10 @@ impl YieldDistributorTrait for AssetYieldDistributor {
     fn fetch_registry(env: Env) -> Address {
         get_registry(&env)
     }
-
-    // ---------- Access Control ----------
-    fn grant_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::grant_role(&env, &caller, &account, &role);
-        true
-    }
-
-    fn revoke_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::revoke_role(&env, &caller, &account, &role);
-        true
-    }
-
-    fn renounce_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::renounce_role(&env, &caller, &account, &role);
-        true
-    }
-
-    fn update_role_admin(env: Env, caller: Address, role: String, new_admin_role: String) -> bool {
-        AccessControl::update_role_admin(&env, &caller, &role, &new_admin_role);
-        true
-    }
-
-    fn has_role(env: Env, account: Address, role: String) -> bool {
-        AccessControl::has_role(&env, &account, &role)
-    }
-
-    fn get_role_admin(env: Env, role: String) -> String {
-        AccessControl::get_role_admin(&env, &role)
-    }
-
-    // ---------- Pauser ----------
-    fn pause(env: Env, caller: Address) -> bool {
-        Pauser::pause(&env, &caller);
-        true
-    }
-
-    fn unpause(env: Env, caller: Address) -> bool {
-        Pauser::unpause(&env, &caller);
-        true
-    }
-
-    fn is_paused(env: Env) -> bool {
-        Pauser::is_paused(&env)
-    }
 }
+
+impl_access_control_for!(AssetYieldDistributor);
+impl_pauser_for!(AssetYieldDistributor);
+
 #[cfg(feature = "test-contract")]
 mod test;

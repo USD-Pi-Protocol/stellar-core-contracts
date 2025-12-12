@@ -1,11 +1,11 @@
 #![no_std]
 use crate::events::{Blacklisted, BridgeBurn, BridgeMint, ContractUpgradedEvent, Unblacklisted};
-use pauser::Pauser;
+use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
 use stellar_macros::default_impl;
 use stellar_tokens::fungible::{burnable::FungibleBurnable, Base, FungibleToken};
 
-use access_control::AccessControl;
+use access_control::{impl_access_control_for, AccessControl};
 
 pub mod events;
 
@@ -192,57 +192,6 @@ impl UsstToken {
         env.events()
             .publish_event(&BridgeBurn { from, amount, data });
     }
-
-    // ---------- Access Control ----------
-    pub fn grant_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::grant_role(&env, &caller, &account, &role);
-        true
-    }
-
-    pub fn revoke_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::revoke_role(&env, &caller, &account, &role);
-        true
-    }
-
-    pub fn renounce_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::renounce_role(&env, &caller, &account, &role);
-        true
-    }
-
-    pub fn update_role_admin(
-        env: Env,
-        caller: Address,
-        role: String,
-        new_admin_role: String,
-    ) -> bool {
-        AccessControl::update_role_admin(&env, &caller, &role, &new_admin_role);
-        true
-    }
-
-    pub fn has_role(env: Env, account: Address, role: String) -> bool {
-        AccessControl::has_role(&env, &account, &role)
-    }
-
-    pub fn get_role_admin(env: Env, role: String) -> String {
-        AccessControl::get_role_admin(&env, &role)
-    }
-
-    // ---------- Pauser ----------
-    pub fn pause(env: Env, caller: Address) -> bool {
-        AccessControl::require_role(&env, &caller, &String::from_str(&env, PAUSE_ROLE));
-        Pauser::pause(&env, &caller);
-        true
-    }
-
-    pub fn unpause(env: Env, caller: Address) -> bool {
-        AccessControl::require_role(&env, &caller, &String::from_str(&env, PAUSE_ROLE));
-        Pauser::unpause(&env, &caller);
-        true
-    }
-
-    pub fn is_paused(env: Env) -> bool {
-        Pauser::is_paused(&env)
-    }
 }
 
 #[contractimpl]
@@ -295,6 +244,9 @@ impl FungibleToken for UsstToken {
         Base::symbol(env)
     }
 }
+
+impl_access_control_for!(UsstToken);
+impl_pauser_for!(UsstToken);
 
 #[default_impl]
 #[contractimpl]

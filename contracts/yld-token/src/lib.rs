@@ -1,7 +1,7 @@
 #![no_std]
 use crate::events::{BurnEvent, ContractUpgradedEvent, MintEvent, NFTDisabled, NFTEnabled};
-use access_control::AccessControl;
-use pauser::Pauser;
+use access_control::{impl_access_control_for, AccessControl};
+use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
 use stbl_core_types::asset_definition::YLDMetadata;
 use stellar_tokens::non_fungible::{Base, NonFungibleToken};
@@ -226,57 +226,6 @@ impl YldToken {
         set_yld_metadata(&env, token_id, &yld_metadata);
         env.events().publish_event(&NFTEnabled { token_id });
     }
-
-    // ---------- Access Control ----------
-    pub fn grant_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::grant_role(&env, &caller, &account, &role);
-        true
-    }
-
-    pub fn revoke_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::revoke_role(&env, &caller, &account, &role);
-        true
-    }
-
-    pub fn renounce_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::renounce_role(&env, &caller, &account, &role);
-        true
-    }
-
-    pub fn update_role_admin(
-        env: Env,
-        caller: Address,
-        role: String,
-        new_admin_role: String,
-    ) -> bool {
-        AccessControl::update_role_admin(&env, &caller, &role, &new_admin_role);
-        true
-    }
-
-    pub fn has_role(env: Env, account: Address, role: String) -> bool {
-        AccessControl::has_role(&env, &account, &role)
-    }
-
-    pub fn get_role_admin(env: Env, role: String) -> String {
-        AccessControl::get_role_admin(&env, &role)
-    }
-
-    // ---------- Pauser ----------
-    pub fn pause(env: Env, caller: Address) -> bool {
-        AccessControl::require_role(&env, &caller, &String::from_str(&env, PAUSE_ROLE));
-        Pauser::pause(&env, &caller);
-        true
-    }
-
-    pub fn unpause(env: Env, caller: Address) -> bool {
-        AccessControl::require_role(&env, &caller, &String::from_str(&env, PAUSE_ROLE));
-        Pauser::unpause(&env, &caller);
-        true
-    }
-
-    pub fn is_paused(env: Env) -> bool {
-        Pauser::is_paused(&env)
-    }
 }
 
 #[contractimpl]
@@ -343,5 +292,8 @@ impl NonFungibleToken for YldToken {
         Base::token_uri(e, token_id)
     }
 }
+
+impl_access_control_for!(YldToken);
+impl_pauser_for!(YldToken);
 
 mod test;

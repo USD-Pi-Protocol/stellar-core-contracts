@@ -1,5 +1,5 @@
 #![no_std]
-use pauser::Pauser;
+use pauser::impl_pauser_for;
 use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
 
 use crate::{
@@ -11,7 +11,7 @@ use crate::{
     },
     utils::{AssetAddresses, FeeStruct},
 };
-use access_control::AccessControl;
+use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_types::asset_definition::{
     AssetDefinition, AssetStatus, FEES_CONSTANT, /*, StblError */
 };
@@ -568,56 +568,10 @@ impl StblRegister {
         let asset = get_asset(&env, asset_id).expect("asset not found");
         total + amount > asset.limit
     }
-
-    // ---------- Access Control ----------
-    pub fn grant_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::grant_role(&env, &caller, &account, &role);
-        true
-    }
-
-    pub fn revoke_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::revoke_role(&env, &caller, &account, &role);
-        true
-    }
-
-    pub fn renounce_role(env: Env, caller: Address, account: Address, role: String) -> bool {
-        AccessControl::renounce_role(&env, &caller, &account, &role);
-        true
-    }
-
-    pub fn update_role_admin(
-        env: Env,
-        caller: Address,
-        role: String,
-        new_admin_role: String,
-    ) -> bool {
-        AccessControl::update_role_admin(&env, &caller, &role, &new_admin_role);
-        true
-    }
-
-    pub fn has_role(env: Env, account: Address, role: String) -> bool {
-        AccessControl::has_role(&env, &account, &role)
-    }
-
-    pub fn get_role_admin(env: Env, role: String) -> String {
-        AccessControl::get_role_admin(&env, &role)
-    }
-
-    // ---------- Pauser ----------
-    pub fn pause(env: Env, caller: Address) -> bool {
-        Pauser::pause(&env, &caller);
-        true
-    }
-
-    pub fn unpause(env: Env, caller: Address) -> bool {
-        Pauser::unpause(&env, &caller);
-        true
-    }
-
-    pub fn is_paused(env: Env) -> bool {
-        Pauser::is_paused(&env)
-    }
 }
+
+impl_access_control_for!(StblRegister);
+impl_pauser_for!(StblRegister);
 
 #[cfg(feature = "test-contract")]
 mod test;

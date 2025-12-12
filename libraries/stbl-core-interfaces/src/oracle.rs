@@ -1,4 +1,4 @@
-use soroban_sdk::{contractclient, Address, Env, String};
+use soroban_sdk::{contractclient, Address, Env};
 
 #[contractclient(name = "ExternalOracleClient")]
 pub trait ExternalRwaOracle {
@@ -26,24 +26,4 @@ pub trait OracleTrait {
     fn fetch_forward_price(env: Env, asset_amount: u128) -> u128;
 
     fn fetch_inverse_price(env: Env, asset_value: u128) -> u128;
-
-    // ---------- Access Control ----------
-    fn grant_role(env: Env, caller: Address, account: Address, role: String) -> bool;
-
-    fn revoke_role(env: Env, caller: Address, account: Address, role: String) -> bool;
-
-    fn renounce_role(env: Env, caller: Address, account: Address, role: String) -> bool;
-
-    fn update_role_admin(env: Env, caller: Address, role: String, new_admin_role: String) -> bool;
-
-    fn has_role(env: Env, account: Address, role: String) -> bool;
-
-    fn get_role_admin(env: Env, role: String) -> String;
-
-    // ---------- Pauser ----------
-    fn pause(env: Env, caller: Address) -> bool;
-
-    fn unpause(env: Env, caller: Address) -> bool;
-
-    fn is_paused(env: Env) -> bool;
 }

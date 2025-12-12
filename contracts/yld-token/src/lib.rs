@@ -294,6 +294,6 @@ impl NonFungibleToken for YldToken {
 }
 
 impl_access_control_for!(YldToken);
-impl_pauser_for!(YldToken);
+impl_pauser_for!(YldToken, PAUSE_ROLE);
 
 mod test;

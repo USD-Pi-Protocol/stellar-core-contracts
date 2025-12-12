@@ -246,7 +246,7 @@ impl FungibleToken for UsstToken {
 }
 
 impl_access_control_for!(UsstToken);
-impl_pauser_for!(UsstToken);
+impl_pauser_for!(UsstToken, PAUSE_ROLE);
 
 #[default_impl]
 #[contractimpl]

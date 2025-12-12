@@ -1,5 +1,4 @@
 #![no_std]
-use pauser::impl_pauser_for;
 use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
 
 use crate::{
@@ -571,7 +570,6 @@ impl StblRegister {
 }
 
 impl_access_control_for!(StblRegister);
-impl_pauser_for!(StblRegister);
 
 #[cfg(feature = "test-contract")]
 mod test;

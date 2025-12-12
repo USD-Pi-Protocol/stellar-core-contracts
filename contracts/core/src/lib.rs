@@ -1,6 +1,5 @@
 #![no_std]
 use crate::events::{ContractUpgradedEvent, ExitEvent, PutEvent};
-use pauser::impl_pauser_for;
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
 
 use access_control::{impl_access_control_for, AccessControl};
@@ -238,4 +237,3 @@ impl StblCore {
 }
 
 impl_access_control_for!(StblCore);
-impl_pauser_for!(StblCore);

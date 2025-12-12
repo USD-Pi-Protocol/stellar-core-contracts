@@ -1,5 +1,5 @@
 use soroban_sdk::{contractclient, Address, Env};
-use stbl_core_types::asset_definition::YLDMetadata;
+use stbl_core_types::asset_definition::{VaultStruct, YLDMetadata};
 
 #[contractclient(name = "VaultClient")]
 pub trait VaultTrait {
@@ -15,11 +15,11 @@ pub trait VaultTrait {
 
     fn withdraw_fees(env: Env, caller: Address);
 
-    fn emergency_withdraw(env: &Env, caller: Address);
+    fn emergency_withdraw(env: Env, caller: Address);
 
     fn fetch_asset_id(env: Env) -> u64;
 
     fn fetch_registry(env: Env) -> Address;
 
-    fn fetch_vault_data(env: &Env);
+    fn fetch_vault_data(env: Env) -> VaultStruct;
 }

@@ -195,7 +195,6 @@ impl OracleTrait for AssetOracle {
 }
 
 impl_access_control_for!(AssetOracle);
-impl_pauser_for!(AssetOracle);
 
 #[cfg(feature = "test-contract")]
 mod test;

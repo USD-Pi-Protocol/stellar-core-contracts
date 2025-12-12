@@ -357,7 +357,6 @@ impl YieldDistributorTrait for AssetYieldDistributor {
 }
 
 impl_access_control_for!(AssetYieldDistributor);
-impl_pauser_for!(AssetYieldDistributor);
 
 #[cfg(feature = "test-contract")]
 mod test;

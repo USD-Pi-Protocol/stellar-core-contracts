@@ -121,7 +121,7 @@ impl StblToken {
 }
 
 impl_access_control_for!(StblToken);
-impl_pauser_for!(StblToken);
+impl_pauser_for!(StblToken, PAUSE_ROLE);
 
 #[default_impl]
 #[contractimpl]

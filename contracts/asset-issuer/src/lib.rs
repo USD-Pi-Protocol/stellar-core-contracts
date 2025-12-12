@@ -419,7 +419,6 @@ impl AssetIssuer {
 }
 
 impl_access_control_for!(AssetIssuer);
-impl_pauser_for!(AssetIssuer);
 
 #[cfg(feature = "test-contract")]
 mod test;

@@ -1,8 +1,7 @@
 #![cfg(test)]
 
-use crate::utils::{AssetAddresses, FeeStruct};
 use crate::{StblRegister, StblRegisterClient};
-use soroban_sdk::{Address, Bytes, Env, String};
+use soroban_sdk::{vec, Address, Bytes, Env, String, Vec};
 use stbl_core_types::asset_definition::AssetStatus;
 
 pub const DEPLOYER: &str = "GABE6NH6YU2TQWQGKPHBQ52F5YTT5LZCML6OSK7FTE4Q2BXI3D4KGCLL";
@@ -14,26 +13,20 @@ fn test_constructor_and_init_and_add_asset() {
     let env = Env::default();
     env.mock_all_auths(); // allow require_auth() checks in constructor/init
 
-    // deployer will be the constructor caller which initializes AccessControl
-    let deployer = Address::from_str(&env, DEPLOYER);
-
-    // register contract with constructor arg (single-element tuple needs trailing comma)
-    let contract_id = env.register(StblRegister, (deployer.clone(),));
-    let client = StblRegisterClient::new(&env, &contract_id);
-
     // Prepare admin and token addresses
-    let admin = Address::from_str(&env, DEPLOYER);
+    let deployer = Address::from_str(&env, DEPLOYER);
     let yld = Address::from_str(&env, YLD);
     let usst = Address::from_str(&env, USST);
 
-    // Call init(admin, yld, usst)
-    client.init(&admin, &yld, &usst);
+    // register contract with constructor arg (single-element tuple needs trailing comma)
+    let contract_id = env.register(StblRegister, (deployer.clone(), yld.clone(), usst.clone()));
+    let client = StblRegisterClient::new(&env, &contract_id);
 
     // Add an asset as admin (admin was granted REGISTER_ROLE inside init)
     let name = String::from_str(&env, "USDC");
     let desc = String::from_str(&env, "USD Coin");
 
-    let id = client.add_asset(&admin, &name, &desc, &0u32, &false);
+    let id = client.add_asset(&deployer, &name, &desc, &0u32, &false);
     assert_eq!(id, 1u64);
 
     // Fetch counter and asset
@@ -51,13 +44,13 @@ fn test_empty_fetch_core_call() {
     let env = Env::default();
     env.mock_all_auths(); // allow require_auth() checks in constructor/init
 
-    // deployer will be the constructor caller which initializes AccessControl
     // Prepare admin and token addresses
-    let admin = Address::from_str(&env, DEPLOYER);
+    let deployer = Address::from_str(&env, DEPLOYER);
+    let yld = Address::from_str(&env, YLD);
+    let usst = Address::from_str(&env, USST);
 
-    let contract_id = env.register(StblRegister, (admin.clone(),));
+    let contract_id = env.register(StblRegister, (deployer.clone(), yld.clone(), usst.clone()));
     let register_client = StblRegisterClient::new(&env, &contract_id);
-    register_client.init(&admin, &admin, &admin);
 
     let _ = register_client.fetch_core();
 }
@@ -68,31 +61,13 @@ fn test_empty_fetch_registry_call() {
     let env = Env::default();
     env.mock_all_auths(); // allow require_auth() checks in constructor/init
 
-    // deployer will be the constructor caller which initializes AccessControl
     // Prepare admin and token addresses
-    let admin = Address::from_str(&env, DEPLOYER);
+    let deployer = Address::from_str(&env, DEPLOYER);
+    let yld = Address::from_str(&env, YLD);
+    let usst = Address::from_str(&env, USST);
 
-    let contract_id = env.register(StblRegister, (admin.clone(),));
+    let contract_id = env.register(StblRegister, (deployer.clone(), yld.clone(), usst.clone()));
     let register_client = StblRegisterClient::new(&env, &contract_id);
-    register_client.init(&admin, &admin, &admin);
-
-    let _ = register_client.fetch_treasury();
-}
-
-#[test]
-#[should_panic(expected = "Access denied: missing role")]
-fn test_invalid_init_call_on_register() {
-    let env = Env::default();
-    env.mock_all_auths(); // allow require_auth() checks in constructor/init
-
-    // deployer will be the constructor caller which initializes AccessControl
-    // Prepare admin and token addresses
-    let admin = Address::from_str(&env, DEPLOYER);
-    let bob = Address::from_str(&env, YLD);
-
-    let contract_id = env.register(StblRegister, (admin.clone(),));
-    let register_client = StblRegisterClient::new(&env, &contract_id);
-    register_client.init(&bob, &admin, &admin);
 
     let _ = register_client.fetch_treasury();
 }
@@ -103,30 +78,25 @@ fn test_setup_asset_invalid_id_panics() {
     let env = Env::default();
     env.mock_all_auths();
 
-    let deployer = Address::from_str(&env, DEPLOYER);
-    let contract_id = env.register(StblRegister, (deployer.clone(),));
-    let client = StblRegisterClient::new(&env, &contract_id);
-
+    // Prepare admin and token addresses
     let admin = Address::from_str(&env, DEPLOYER);
     let yld = Address::from_str(&env, YLD);
     let usst = Address::from_str(&env, USST);
-    client.init(&admin, &yld, &usst);
+
+    let contract_id = env.register(StblRegister, (admin.clone(), yld.clone(), usst.clone()));
+    let client = StblRegisterClient::new(&env, &contract_id);
 
     // prepare AssetAddresses and FeeStruct but use invalid id 999
     let zero = Address::from_str(&env, DEPLOYER);
-    let addrs = AssetAddresses {
-        contract_addr: zero.clone(),
-        issuance_addr: zero.clone(),
-        dist_addr: zero.clone(),
-        vault_addr: zero.clone(),
-        oracle: zero.clone(),
-    };
-    let fees = FeeStruct {
-        deposit_fee: 0u128,
-        withdraw_fee: 0u128,
-        yield_fee: 0u128,
-        insurance_fee: 0u128,
-    };
+    let addrs: Vec<Address> = vec![
+        &env,
+        zero.clone(),
+        zero.clone(),
+        zero.clone(),
+        zero.clone(),
+        zero.clone(),
+    ];
+    let fees: Vec<u128> = vec![&env, 0u128, 0u128, 0u128, 0u128];
 
     // this should panic with STBL_InvalidAssetSetup because id 999 does not exist
     client.setup_asset(
@@ -143,19 +113,17 @@ fn test_setup_asset_invalid_id_panics() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_InvalidAssetName")]
+#[should_panic(expected = "Error(Contract, #103)]")]
 fn test_add_asset_invalid_name_panics() {
     let env = Env::default();
     env.mock_all_auths();
 
-    let deployer = Address::from_str(&env, DEPLOYER);
-    let contract_id = env.register(StblRegister, (deployer.clone(),));
-    let client = StblRegisterClient::new(&env, &contract_id);
-
     let admin = Address::from_str(&env, DEPLOYER);
     let yld = Address::from_str(&env, YLD);
     let usst = Address::from_str(&env, USST);
-    client.init(&admin, &yld, &usst);
+
+    let contract_id = env.register(StblRegister, (admin.clone(), yld.clone(), usst.clone()));
+    let client = StblRegisterClient::new(&env, &contract_id);
 
     // // Pass empty name
     let name = String::from_str(&env, "");
@@ -170,14 +138,12 @@ fn test_full_setup_and_limit_check() {
     let env = Env::default();
     env.mock_all_auths();
 
-    let deployer = Address::from_str(&env, DEPLOYER);
-    let contract_id = env.register(StblRegister, (deployer.clone(),));
-    let client = StblRegisterClient::new(&env, &contract_id);
-
     let admin = Address::from_str(&env, DEPLOYER);
     let yld = Address::from_str(&env, YLD);
     let usst = Address::from_str(&env, USST);
-    client.init(&admin, &yld, &usst);
+
+    let contract_id = env.register(StblRegister, (admin.clone(), yld.clone(), usst.clone()));
+    let client = StblRegisterClient::new(&env, &contract_id);
 
     // add asset
     let name = String::from_str(&env, "ASSET");
@@ -185,25 +151,17 @@ fn test_full_setup_and_limit_check() {
     let id = client.add_asset(&admin, &name, &desc, &0u32, &false);
 
     // setup asset with valid addresses
-    let a1 = Address::from_str(&env, DEPLOYER);
-    let a2 = Address::from_str(&env, DEPLOYER);
-    let a3 = Address::from_str(&env, DEPLOYER);
-    let a4 = Address::from_str(&env, DEPLOYER);
-    let a5 = Address::from_str(&env, DEPLOYER);
-    let addrs = AssetAddresses {
-        contract_addr: a1.clone(),
-        issuance_addr: a2.clone(),
-        dist_addr: a3.clone(),
-        vault_addr: a4.clone(),
-        oracle: a5.clone(),
-    };
+    let addr = Address::from_str(&env, DEPLOYER);
+    let addrs: Vec<Address> = vec![
+        &env,
+        addr.clone(),
+        addr.clone(),
+        addr.clone(),
+        addr.clone(),
+        addr.clone(),
+    ];
 
-    let fees = FeeStruct {
-        deposit_fee: 100u128,
-        withdraw_fee: 0u128,
-        yield_fee: 0u128,
-        insurance_fee: 0u128,
-    };
+    let fees = vec![&env, 0u128, 0u128, 0u128, 0u128];
 
     client.setup_asset(
         &admin,
@@ -220,8 +178,8 @@ fn test_full_setup_and_limit_check() {
     // fetch asset and verify fields
     let asset = client.fetch_asset_data(&id).expect("asset exists");
     assert_eq!(asset.id, id);
-    assert_eq!(asset.token.unwrap(), a1);
-    assert_eq!(asset.issuer.unwrap(), a2);
+    assert_eq!(asset.token.unwrap(), addr);
+    assert_eq!(asset.issuer.unwrap(), addr);
     assert_eq!(
         asset.status == AssetStatus::Enabled,
         asset.status == AssetStatus::Enabled

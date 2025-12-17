@@ -7,3 +7,4 @@ CARGO_TARGET_DIR=./ stellar contract build --package asset-issuer
 CARGO_TARGET_DIR=./ stellar contract build --package asset-oracle
 CARGO_TARGET_DIR=./ stellar contract build --package asset-vault
 CARGO_TARGET_DIR=./ stellar contract build --package asset-yield-distributor
+CARGO_TARGET_DIR=./ stellar contract build --package rwa-oracle

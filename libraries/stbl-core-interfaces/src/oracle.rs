@@ -3,11 +3,14 @@ use soroban_sdk::{contractclient, Address, Env};
 #[contractclient(name = "ExternalOracleClient")]
 pub trait ExternalRwaOracle {
     fn get_price_data() -> (u128, u64);
+    fn set_price_data(env: Env, price: u128, timestamp: u64);
 }
 
 #[contractclient(name = "AssetOracleClient")]
 pub trait OracleTrait {
     fn version(env: Env) -> u64;
+
+    fn is_enabled(env: Env) -> bool;
 
     fn enable_oracle(env: Env, caller: Address);
 

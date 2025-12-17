@@ -3,7 +3,9 @@ use crate::events::{BurnEvent, ContractUpgradedEvent, MintEvent, NFTDisabled, NF
 use access_control::{impl_access_control_for, AccessControl};
 use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
-use stbl_core_types::asset_definition::YLDMetadata;
+use stbl_core_types::{
+    asset_definition::YLDMetadata, DEFAULT_ADMIN_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE,
+};
 use stellar_tokens::non_fungible::{Base, NonFungibleToken};
 
 pub mod events;
@@ -18,10 +20,6 @@ pub enum DataKey {
     NftMetaData(u32),
 }
 
-pub const DEFAULT_ADMIN_ROLE: &str = "DEFAULT_ADMIN_ROLE";
-pub const PAUSE_ROLE: &str = "PAUSE_ROLE";
-pub const MINTER_ROLE: &str = "MINTER_ROLE";
-pub const UPGRADER_ROLE: &str = "UPGRADER_ROLE";
 pub const MAX_CAP: u128 = 10u128.pow(28);
 
 // ---------- small helpers for storage ----------

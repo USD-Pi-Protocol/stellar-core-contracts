@@ -2,26 +2,7 @@ use soroban_sdk::{contractclient, Bytes, Env, String};
 
 use stbl_core_types::asset_definition::AssetDefinition;
 
-use soroban_sdk::{contracttype, Address};
-
-#[contracttype]
-#[derive(Clone)]
-pub struct AssetAddresses {
-    pub contract_addr: Address,
-    pub issuance_addr: Address,
-    pub dist_addr: Address,
-    pub vault_addr: Address,
-    pub oracle: Address,
-}
-
-#[contracttype]
-#[derive(Clone)]
-pub struct FeeStruct {
-    pub deposit_fee: u128,
-    pub withdraw_fee: u128,
-    pub yield_fee: u128,
-    pub insurance_fee: u128,
-}
+use soroban_sdk::{Address, Vec};
 
 #[contractclient(name = "StblRegisterClient")]
 pub trait StblRegisterTrait {
@@ -45,10 +26,10 @@ pub trait StblRegisterTrait {
         caller: Address,
         id: u64,
         // contract_addr, issuance_addr, dist_addr, vault_addr, oracle,
-        addresses: AssetAddresses,
+        addresses: Vec<Address>,
         cut: u128,
         limit: u128,
-        fees: FeeStruct,
+        fees: Vec<u128>,
         duration: u64,
         yield_duration: u64,
         additional_bytes: Bytes,

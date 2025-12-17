@@ -15,6 +15,7 @@ members = [
     "libraries/stbl-core-interfaces",
     "libraries/stbl-core-types",
 
+    "mock/rwa-oracle",
 ]
 
 resolver = "2"

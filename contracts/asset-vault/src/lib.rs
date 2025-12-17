@@ -1,4 +1,5 @@
 #![no_std]
+use pauser::impl_pauser_for;
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
 
 use crate::events::{
@@ -10,7 +11,10 @@ use stbl_core_interfaces::{
     access_control::AccessControlClient, oracle::AssetOracleClient, register::StblRegisterClient,
     usst_token::UsstTokenClient, vault::VaultTrait, yield_distributor::YieldDistributorClient,
 };
-use stbl_core_types::asset_definition::{AssetDefinition, VaultStruct, YLDMetadata};
+use stbl_core_types::{
+    asset_definition::{AssetDefinition, VaultStruct, YLDMetadata},
+    PAUSE_ROLE, UPGRADER_ROLE,
+};
 
 pub mod events;
 pub mod utils;
@@ -24,9 +28,6 @@ pub enum DataKey {
     AssetId,
     VaultData,
 }
-
-pub const DEFAULT_ADMIN_ROLE: &str = "DEFAULT_ADMIN_ROLE";
-pub const UPGRADER_ROLE: &str = "UPGRADER_ROLE";
 
 // ---------- small helpers for storage ----------
 
@@ -161,6 +162,7 @@ impl AssetVault {
 }
 
 impl_access_control_for!(AssetVault);
+impl_pauser_for!(AssetVault, PAUSE_ROLE);
 
 #[contractimpl]
 impl VaultTrait for AssetVault {

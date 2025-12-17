@@ -6,7 +6,10 @@ use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_interfaces::register::StblRegisterClient;
 use stbl_core_interfaces::usst_token::UsstTokenClient;
 use stbl_core_interfaces::yld_token::YldTokenClient;
-use stbl_core_types::asset_definition::{AssetDefinition, YLDMetadata};
+use stbl_core_types::{
+    asset_definition::{AssetDefinition, YLDMetadata},
+    UPGRADER_ROLE,
+};
 
 pub mod events;
 pub mod utils;
@@ -20,9 +23,6 @@ pub enum DataKey {
     USST,
     YLD,
 }
-
-pub const DEFAULT_ADMIN_ROLE: &str = "DEFAULT_ADMIN_ROLE";
-pub const UPGRADER_ROLE: &str = "UPGRADER_ROLE";
 
 // ---------- small helpers for storage ----------
 

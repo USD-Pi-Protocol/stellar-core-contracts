@@ -2,6 +2,7 @@
 use crate::events::{Blacklisted, BridgeBurn, BridgeMint, ContractUpgradedEvent, Unblacklisted};
 use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
+use stbl_core_types::{BRIDGE_ROLE, LIST_MANAGER_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE};
 use stellar_macros::default_impl;
 use stellar_tokens::fungible::{burnable::FungibleBurnable, Base, FungibleToken};
 
@@ -17,12 +18,6 @@ pub enum DataKey {
     Blacklisted(Address),
 }
 
-pub const DEFAULT_ADMIN_ROLE: &str = "DEFAULT_ADMIN_ROLE";
-pub const BRIDGE_ROLE: &str = "BRIDGE_ROLE";
-pub const PAUSE_ROLE: &str = "PAUSE_ROLE";
-pub const MINTER_ROLE: &str = "MINTER_ROLE";
-pub const LIST_MANAGER_ROLE: &str = "LIST_MANAGER_ROLE";
-pub const UPGRADER_ROLE: &str = "UPGRADER_ROLE";
 pub const MAX_CAP: u128 = 10u128.pow(28);
 
 // ---------- small helpers for storage ----------

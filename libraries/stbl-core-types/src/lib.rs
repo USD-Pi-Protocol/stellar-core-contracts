@@ -3,3 +3,11 @@
 pub mod asset_definition;
 pub mod decimal_converter;
 pub mod errors;
+
+pub const DEFAULT_ADMIN_ROLE: &str = "DEFAULT_ADMIN_ROLE";
+pub const BRIDGE_ROLE: &str = "BRIDGE_ROLE";
+pub const PAUSE_ROLE: &str = "PAUSE_ROLE";
+pub const MINTER_ROLE: &str = "MINTER_ROLE";
+pub const LIST_MANAGER_ROLE: &str = "LIST_MANAGER_ROLE";
+pub const REGISTER_ROLE: &str = "REGISTER_ROLE";
+pub const UPGRADER_ROLE: &str = "UPGRADER_ROLE";

@@ -1,6 +1,6 @@
 #![no_std]
-use pauser::impl_pauser_for;
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
+use stbl_core_types::{DEFAULT_ADMIN_ROLE, UPGRADER_ROLE};
 
 use crate::events::{
     ContractUpgradedEvent, OracleDisabledEvent, OracleEnabledEvent, OracleSetDecimalsEvent,
@@ -21,9 +21,6 @@ pub enum DataKey {
     PriceThreshold,
     Enabled,
 }
-
-pub const DEFAULT_ADMIN_ROLE: &str = "DEFAULT_ADMIN_ROLE";
-pub const UPGRADER_ROLE: &str = "UPGRADER_ROLE";
 
 // ---------- small helpers for storage ----------
 
@@ -84,6 +81,8 @@ impl AssetOracle {
             &String::from_str(&env, UPGRADER_ROLE),
         );
 
+        // TODO: Should be enabled by default
+        update_flag(&env, true);
         set_rwa_oracle(&env, &rwa_oracle);
         set_price_decimals(&env, &0);
         set_price_threshold(&env, &0);
@@ -110,6 +109,10 @@ impl AssetOracle {
 impl OracleTrait for AssetOracle {
     fn version(_env: Env) -> u64 {
         1
+    }
+
+    fn is_enabled(env: Env) -> bool {
+        is_enabled(&env)
     }
 
     fn enable_oracle(env: Env, caller: Address) {

@@ -11,8 +11,9 @@ use stbl_core_interfaces::{
     register::StblRegisterClient, vault::VaultClient, yield_distributor::YieldDistributorClient,
     yld_token::YldTokenClient,
 };
-use stbl_core_types::asset_definition::{
-    AssetDefinition, YLDMetadata, FEES_CONSTANT, /*, StblError */
+use stbl_core_types::{
+    asset_definition::{AssetDefinition, YLDMetadata, FEES_CONSTANT /*, StblError */},
+    PAUSE_ROLE, UPGRADER_ROLE,
 };
 
 pub mod events;
@@ -26,9 +27,6 @@ pub enum DataKey {
     Registry,
     AssetId,
 }
-
-pub const DEFAULT_ADMIN_ROLE: &str = "DEFAULT_ADMIN_ROLE";
-pub const UPGRADER_ROLE: &str = "UPGRADER_ROLE";
 
 // ---------- small helpers for storage ----------
 
@@ -419,6 +417,7 @@ impl AssetIssuer {
 }
 
 impl_access_control_for!(AssetIssuer);
+impl_pauser_for!(AssetIssuer, PAUSE_ROLE);
 
 #[cfg(feature = "test-contract")]
 mod test;

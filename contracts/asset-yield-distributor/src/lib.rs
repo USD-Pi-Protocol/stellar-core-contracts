@@ -11,7 +11,10 @@ use stbl_core_interfaces::{
     access_control::AccessControlClient, register::StblRegisterClient, usst_token::UsstTokenClient,
     yield_distributor::YieldDistributorTrait,
 };
-use stbl_core_types::asset_definition::{AssetDefinition, StakingStruct};
+use stbl_core_types::{
+    asset_definition::{AssetDefinition, StakingStruct},
+    PAUSE_ROLE, UPGRADER_ROLE,
+};
 
 pub mod errors;
 pub mod events;
@@ -30,8 +33,6 @@ pub enum DataKey {
     StakingData(u64), // token id -> staking struct
 }
 
-pub const DEFAULT_ADMIN_ROLE: &str = "DEFAULT_ADMIN_ROLE";
-pub const UPGRADER_ROLE: &str = "UPGRADER_ROLE";
 const MULTIPLIER: u128 = 1_000_000_000_000_000_000u128; // 1e18
 
 // ---------- small helpers for storage ----------
@@ -357,6 +358,7 @@ impl YieldDistributorTrait for AssetYieldDistributor {
 }
 
 impl_access_control_for!(AssetYieldDistributor);
+impl_pauser_for!(AssetYieldDistributor, PAUSE_ROLE);
 
 #[cfg(feature = "test-contract")]
 mod test;

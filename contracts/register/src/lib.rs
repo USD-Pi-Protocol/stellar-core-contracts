@@ -1,20 +1,23 @@
 #![no_std]
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
+use soroban_sdk::{
+    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
+    Vec,
+};
 
-use crate::{
-    events::{
-        AddAssetEvent, AdditionalBufferUpdateEvent, AssetDepositDecrementEvent,
-        AssetDepositIncrementEvent, AssetStateUpdateEvent, ContractUpgradedEvent, CoreUpdateEvent,
-        CutUpdateEvent, DurationUpdateEvent, FeeUpdateEvent, LimitUpdateEvent, OracleUpdateEvent,
-        SetupAssetEvent, TreasuryUpdateEvent,
-    },
-    utils::{AssetAddresses, FeeStruct},
+use crate::events::{
+    AddAssetEvent, AdditionalBufferUpdateEvent, AssetDepositDecrementEvent,
+    AssetDepositIncrementEvent, AssetStateUpdateEvent, ContractUpgradedEvent, CoreUpdateEvent,
+    CutUpdateEvent, DurationUpdateEvent, FeeUpdateEvent, LimitUpdateEvent, OracleUpdateEvent,
+    SetupAssetEvent, TreasuryUpdateEvent,
 };
 use access_control::{impl_access_control_for, AccessControl};
-use stbl_core_types::asset_definition::{
-    AssetDefinition, AssetStatus, FEES_CONSTANT, /*, StblError */
+use stbl_core_types::{
+    asset_definition::{AssetDefinition, AssetStatus, FEES_CONSTANT /*, StblError */},
+    errors::StblError,
+    DEFAULT_ADMIN_ROLE, REGISTER_ROLE, UPGRADER_ROLE,
 };
 
+pub mod errors;
 pub mod events;
 pub mod utils;
 
@@ -31,10 +34,6 @@ pub enum DataKey {
     Asset(u64),
     AssetDeposits(u64),
 }
-
-pub const DEFAULT_ADMIN_ROLE: &str = "DEFAULT_ADMIN_ROLE";
-pub const REGISTER_ROLE: &str = "REGISTER_ROLE";
-pub const UPGRADER_ROLE: &str = "UPGRADER_ROLE";
 
 // ---------- small helpers for storage ----------
 
@@ -128,25 +127,23 @@ pub struct StblRegister;
 
 #[contractimpl]
 impl StblRegister {
-    pub fn __constructor(env: Env, caller: Address) {
+    pub fn __constructor(env: Env, caller: Address, yld: Address, usst: Address) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
-    }
+        AccessControl::grant_role(
+            &env,
+            &caller,
+            &caller,
+            &String::from_str(&env, REGISTER_ROLE),
+        );
+        AccessControl::grant_role(
+            &env,
+            &caller,
+            &caller,
+            &String::from_str(&env, UPGRADER_ROLE),
+        );
 
-    /// Initializes the STBL Register contract with protocol token addresses
-    pub fn init(env: Env, admin: Address, yld: Address, usst: Address) {
-        // prevent re-init
-        let initialized = get_version(&env) != 0;
-        if initialized {
-            panic!("STBL_AlreadyInitialized");
-        }
-
-        admin.require_auth();
-
-        AccessControl::grant_role(&env, &admin, &admin, &String::from_str(&env, REGISTER_ROLE));
-        AccessControl::grant_role(&env, &admin, &admin, &String::from_str(&env, UPGRADER_ROLE));
-
-        // tokens
+        // addresses
         set_yld_address(&env, &yld);
         set_usst_address(&env, &usst);
 
@@ -202,7 +199,7 @@ impl StblRegister {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
 
         if name.len() == 0 {
-            panic!("STBL_InvalidAssetName");
+            panic_with_error!(&env, StblError::InvalidAssetName);
         }
         if desc.len() == 0 {
             panic!("STBL_InvalidAssetName");
@@ -247,10 +244,11 @@ impl StblRegister {
         caller: Address,
         id: u64,
         // contract_addr, issuance_addr, dist_addr, vault_addr, oracle,
-        addresses: AssetAddresses,
+        addresses: Vec<Address>,
         cut: u128,
         limit: u128,
-        fees: FeeStruct,
+        // deposit_fee, withdraw_fee, yield_fee, insurance_fee
+        fees: Vec<u128>,
         duration: u64,
         yield_duration: u64,
         additional_bytes: Bytes,
@@ -269,10 +267,13 @@ impl StblRegister {
         }
 
         // fee checks
-        let deposit_fee: u128 = fees.deposit_fee;
-        let withdraw_fee: u128 = fees.withdraw_fee;
-        let yield_fee: u128 = fees.yield_fee;
-        let insurance_fee: u128 = fees.insurance_fee;
+        if fees.len() != 4 {
+            panic!("STBL_REGISTER_Invalid_fee_data_length");
+        }
+        let deposit_fee: u128 = fees.get(0).unwrap();
+        let withdraw_fee: u128 = fees.get(1).unwrap();
+        let yield_fee: u128 = fees.get(2).unwrap();
+        let insurance_fee: u128 = fees.get(3).unwrap();
 
         if deposit_fee > FEES_CONSTANT {
             panic!("STBL_InvalidFeePercentage");
@@ -299,11 +300,14 @@ impl StblRegister {
             panic!("STBL_InvalidDuration");
         }
 
-        let contract_addr: Address = addresses.contract_addr.clone();
-        let issuance_addr: Address = addresses.issuance_addr.clone();
-        let dist_addr: Address = addresses.dist_addr.clone();
-        let vault_addr: Address = addresses.vault_addr.clone();
-        let oracle: Address = addresses.oracle.clone();
+        if addresses.len() != 5 {
+            panic!("STBL_REGISTER_Invalid_addresses_data_length");
+        }
+        let contract_addr: Address = addresses.get(0).clone().unwrap();
+        let issuance_addr: Address = addresses.get(1).clone().unwrap();
+        let dist_addr: Address = addresses.get(2).clone().unwrap();
+        let vault_addr: Address = addresses.get(3).clone().unwrap();
+        let oracle: Address = addresses.get(4).clone().unwrap();
 
         asset.token = Some(contract_addr);
         asset.issuer = Some(issuance_addr);

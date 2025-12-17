@@ -1,63 +1,17 @@
-#![cfg(test)]
-
 use asset_issuer::AssetIssuerClient;
-use soroban_sdk::{vec, Bytes, String, Vec};
+use integration_tests::TestIntegratedSystem;
+use soroban_sdk::{vec, Address, Bytes, String, Vec};
 
-use stbl_core::StblCoreClient;
 use stbl_core_interfaces::{
     oracle::{AssetOracleClient, ExternalOracleClient},
     stbl_token::StblTokenClient,
     usst_token::UsstTokenClient,
     yld_token::YldTokenClient,
 };
-use stbl_core_types::{asset_definition::AssetStatus, DEFAULT_ADMIN_ROLE, UPGRADER_ROLE};
-
-use crate::TestIntegratedSystem;
+use stbl_core_types::asset_definition::AssetStatus;
 
 #[test]
-fn test_core_setup() {
-    let system = TestIntegratedSystem::deploy();
-    let env = &system.env;
-
-    let register_client = register::StblRegisterClient::new(env, &system.registry);
-    let core_client = StblCoreClient::new(env, &system.core);
-
-    // Validation of Addresses configured in STBL_CORE contract
-    let registry_address = core_client.fetch_registry();
-    assert_eq!(registry_address, register_client.address);
-
-    let usst_address = core_client.fetch_usst_token();
-    assert_eq!(usst_address, system.usst);
-
-    let yld_address = core_client.fetch_yld_token();
-    assert_eq!(yld_address, system.yld);
-
-    // Validation of Addresses configured in STBL_REGISTER contract
-    let usst_address = register_client.fetch_usst_token();
-    assert_eq!(usst_address, system.usst);
-
-    let yld_address = register_client.fetch_yld_token();
-    assert_eq!(yld_address, system.yld);
-
-    // Validation of version and other numerical details
-    assert_eq!(register_client.version(), 1);
-    assert_eq!(register_client.fetch_counter(), 0);
-    assert_eq!(register_client.fetch_asset_data(&1).is_none(), true);
-    assert_eq!(register_client.fetch_core(), core_client.address);
-    assert_eq!(register_client.fetch_treasury(), system.treasury);
-
-    assert_eq!(
-        register_client.has_role(&system.admin, &String::from_str(env, DEFAULT_ADMIN_ROLE)),
-        true
-    );
-    assert_eq!(
-        register_client.has_role(&system.admin, &String::from_str(env, UPGRADER_ROLE)),
-        true
-    );
-}
-
-#[test]
-fn test_add_and_setup_asset() {
+fn test_deposit_asset() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;
 
@@ -158,4 +112,99 @@ fn test_add_and_setup_asset() {
         usst_token_client.balance(&system.alice),
         usst_before_balance + (deposit_amount - fees) as i128
     );
+    assert_eq!(benji_token_client.balance(&vault), deposit_amount as i128);
+}
+
+#[test]
+#[should_panic(expected = "Error(Contract, #101)")]
+fn test_deposit_without_approval_fails() {
+    let system = TestIntegratedSystem::deploy();
+    let env = &system.env;
+
+    let register_client = register::StblRegisterClient::new(env, &system.registry);
+
+    let asset_name: String = String::from_str(&env, "BenJi");
+    let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
+    let asset_id: u64 = system.deploy_and_setup_asset(asset_name, description);
+
+    let asset = register_client.fetch_asset_data(&asset_id).unwrap();
+
+    let token: Address = asset.token.clone().unwrap();
+    let issuer: Address = asset.issuer.clone().unwrap();
+
+    // log!(env, "Deployed Token State {:?}", token);
+
+    let issuer_client = AssetIssuerClient::new(env, &issuer);
+
+    // Mint issuer tokens
+    system.mint_tokens(&token);
+
+    let deposit_amount: u128 = u128::pow(10, 20);
+
+    // // ❌ No approve() call
+    issuer_client.deposit(&system.alice, &deposit_amount);
+}
+
+#[test]
+#[should_panic(expected = "Error(Contract, #100)")]
+fn test_deposit_with_insufficient_balance_fails() {
+    let system = TestIntegratedSystem::deploy();
+    let env = &system.env;
+
+    let register_client = register::StblRegisterClient::new(env, &system.registry);
+
+    let asset_name: String = String::from_str(&env, "BenJi");
+    let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
+    let asset_id: u64 = system.deploy_and_setup_asset(asset_name, description);
+
+    let asset = register_client.fetch_asset_data(&asset_id).unwrap();
+
+    let token: Address = asset.token.clone().unwrap();
+    let issuer: Address = asset.issuer.clone().unwrap();
+    let vault: Address = asset.vault.clone().unwrap();
+
+    // log!(env, "Deployed Token State {:?}", token);
+
+    let issuer_client = AssetIssuerClient::new(env, &issuer);
+
+    // Mint issuer tokens
+    system.mint_tokens(&token);
+    let token_client = StblTokenClient::new(env, &token);
+    let deposit_amount: u128 = u128::pow(10, 22);
+    token_client.approve(&system.alice, &vault, &(deposit_amount as i128), &60);
+    // // ❌ InsufficientBalance call
+    issuer_client.deposit(&system.alice, &deposit_amount);
+}
+
+#[test]
+#[should_panic(expected = "STBL_MaxLimitReached")]
+fn test_deposit_with_limit_exceeds_fails() {
+    let system = TestIntegratedSystem::deploy();
+    let env = &system.env;
+
+    let register_client = register::StblRegisterClient::new(env, &system.registry);
+
+    let asset_name: String = String::from_str(&env, "BenJi");
+    let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
+    let asset_id: u64 = system.deploy_and_setup_asset(asset_name, description);
+
+    register_client.set_limit(&system.admin, &asset_id, &10);
+
+    let asset = register_client.fetch_asset_data(&asset_id).unwrap();
+
+    let token: Address = asset.token.clone().unwrap();
+    let issuer: Address = asset.issuer.clone().unwrap();
+    let vault: Address = asset.vault.clone().unwrap();
+
+    // log!(env, "Deployed Token State {:?}", token);
+
+    let issuer_client = AssetIssuerClient::new(env, &issuer);
+
+    // Mint issuer tokens
+    system.mint_tokens(&token);
+    let token_client = StblTokenClient::new(env, &token);
+    let deposit_amount: u128 = u128::pow(10, 20);
+    token_client.approve(&system.alice, &vault, &(deposit_amount as i128), &60);
+    // // ❌ InsufficientBalance call
+    issuer_client.deposit(&system.alice, &deposit_amount);
 }

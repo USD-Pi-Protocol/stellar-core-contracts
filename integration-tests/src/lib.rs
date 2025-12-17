@@ -1,16 +1,18 @@
-#![cfg(test)]
-
 pub const ADMIN: &str = "GABE6NH6YU2TQWQGKPHBQ52F5YTT5LZCML6OSK7FTE4Q2BXI3D4KGCLL";
 pub const TREASURY: &str = "GAIH3ULLFQ4DGSECF2AR555KZ4KNDGEKN4AFI4SU2M7B43MGK3QJZNSR";
 pub const ALICE: &str = "GCLZMXG5SN7SFXBBJR7CBH3H6N4OZ6WMDP3YFEUGYCOQRWLFMFPHJN23";
 pub const BOB: &str = "GCAW53HSGW6IM2XOJDSPNZEYJLLFKIBXH2TLIQE7XG2AELKYSJ2D2E3J";
 pub const UNAUTHORIZED_USER: &str = "GDFRU4RUDYDHREKKPVQ7YFQ7PB5RZC3I2K2NMHF4NXDVWGGFUGCNOIF5";
 
-use soroban_sdk::{Address, Env, String};
+use soroban_sdk::{vec, Address, Bytes, Env, String, Vec};
 
 use register::StblRegisterClient;
 use stbl_core::StblCore;
-use stbl_core_interfaces::{access_control::AccessControlClient, stbl_token::StblTokenClient};
+use stbl_core_interfaces::{
+    access_control::AccessControlClient,
+    oracle::{AssetOracleClient, ExternalOracleClient},
+    stbl_token::StblTokenClient,
+};
 use stbl_core_types::MINTER_ROLE;
 
 #[derive(Clone)]
@@ -78,27 +80,88 @@ impl TestIntegratedSystem {
         }
     }
 
+    pub fn deploy_and_setup_asset(&self, asset_name: String, description: String) -> u64 {
+        let system = self;
+        let env = &system.env;
+
+        let register_client = register::StblRegisterClient::new(env, &system.registry);
+
+        let token = env.register(stbl_token::StblToken, (system.admin.clone(),));
+        system.grant_minting_access(&token, &system.admin);
+        // log!(env, "Deployed Token {:?}", token);
+        // 1️⃣ Add asset
+        let asset_id: u64 =
+            register_client.add_asset(&system.admin, &asset_name, &description, &1, &true);
+        assert_eq!(asset_id, 1);
+
+        // --- Asset contracts ---
+        let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
+        let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
+        rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
+        let oracle = env.register(
+            asset_oracle::AssetOracle,
+            (system.admin.clone(), rwa_oracle.clone()),
+        );
+        let oracle_client = AssetOracleClient::new(&env, &oracle);
+        oracle_client.set_price_decimals(&system.admin, &9);
+        oracle_client.set_price_threshold(&system.admin, &60);
+
+        let issuer = env.register(
+            asset_issuer::AssetIssuer,
+            (system.admin.clone(), system.registry.clone(), asset_id),
+        );
+
+        let vault = env.register(
+            asset_vault::AssetVault,
+            (system.admin.clone(), system.registry.clone(), asset_id),
+        );
+
+        let distributor = env.register(
+            asset_yield_distributor::AssetYieldDistributor,
+            (system.admin.clone(), system.registry.clone(), asset_id),
+        );
+
+        let fees: Vec<u128> = vec![env, 10, 10, 10, 10];
+        // // 2️⃣ Setup asset
+        register_client.setup_asset(
+            &system.admin,
+            &asset_id,
+            &vec![
+                &env,
+                token.clone(),
+                issuer.clone(),
+                distributor.clone(),
+                vault.clone(),
+                oracle.clone(),
+            ],
+            &10,
+            &u128::pow(10, 24),
+            &fees,
+            &7200,
+            &3600,
+            &Bytes::new(env),
+        );
+        asset_id
+    }
+
     pub fn mint_tokens(&self, token_address: &Address) {
         let env = &self.env;
 
         // --- Accounts ---
-        let admin = Address::from_str(&env, ADMIN);
-        let alice = Address::from_str(&env, ALICE);
-        let bob = Address::from_str(&env, BOB);
         let token_client = StblTokenClient::new(env, token_address);
 
         // Alice User
-        let before_balance: i128 = token_client.balance(&alice);
+        let before_balance: i128 = token_client.balance(&self.alice);
         let amount = u128::pow(10, 21);
-        token_client.mint(&admin, &alice, &amount);
-        let after_balance: i128 = token_client.balance(&alice);
+        token_client.mint(&self.admin, &self.alice, &amount);
+        let after_balance: i128 = token_client.balance(&self.alice);
         assert_eq!(after_balance - before_balance, amount as i128);
 
         // Bob User
-        let before_balance: i128 = token_client.balance(&bob);
+        let before_balance: i128 = token_client.balance(&self.bob);
         let amount = u128::pow(10, 21);
-        token_client.mint(&admin, &bob, &amount);
-        let after_balance: i128 = token_client.balance(&bob);
+        token_client.mint(&self.admin, &self.bob, &amount);
+        let after_balance: i128 = token_client.balance(&self.bob);
         assert_eq!(after_balance - before_balance, amount as i128);
     }
 
@@ -111,6 +174,3 @@ impl TestIntegratedSystem {
         token_client.grant_role(&admin, minter, &String::from_str(env, MINTER_ROLE));
     }
 }
-
-pub mod setup;
-pub mod test;

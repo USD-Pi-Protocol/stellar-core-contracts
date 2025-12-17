@@ -19,9 +19,8 @@ fn test_init_register_and_core_contract() {
     let yld = Address::from_str(&env, YLD);
     let usst = Address::from_str(&env, USST);
 
-    let contract_id = env.register(StblRegister, (admin.clone(),));
+    let contract_id = env.register(StblRegister, (admin.clone(), yld.clone(), usst.clone()));
     let register_client = StblRegisterClient::new(&env, &contract_id);
-    register_client.init(&admin, &yld, &usst);
 
     let contract_id = env.register(StblCore, (admin.clone(), contract_id.clone()));
     let core_client = StblCoreClient::new(&env, &contract_id);
@@ -67,9 +66,8 @@ fn test_init_register_and_core_contract2() {
     let yld = Address::from_str(&env, YLD);
     let usst = Address::from_str(&env, USST);
 
-    let contract_id = env.register(StblRegister, (admin.clone(),));
+    let contract_id = env.register(StblRegister, (admin.clone(), yld.clone(), usst.clone()));
     let register_client = StblRegisterClient::new(&env, &contract_id);
-    register_client.init(&admin, &yld, &usst);
 
     let contract_id = env.register(StblCore, (admin.clone(), contract_id.clone()));
     let core_client = StblCoreClient::new(&env, &contract_id);
@@ -115,9 +113,8 @@ fn test_init_register_and_core_contract3() {
     let yld = Address::from_str(&env, YLD);
     let usst = Address::from_str(&env, USST);
 
-    let contract_id = env.register(StblRegister, (admin.clone(),));
+    let contract_id = env.register(StblRegister, (admin.clone(), yld.clone(), usst.clone()));
     let register_client = StblRegisterClient::new(&env, &contract_id);
-    register_client.init(&admin, &yld, &usst);
 
     let contract_id = env.register(StblCore, (admin.clone(), contract_id.clone()));
     let core_client = StblCoreClient::new(&env, &contract_id);

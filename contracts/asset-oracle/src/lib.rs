@@ -1,5 +1,5 @@
 #![no_std]
-use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
+use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String, U256};
 use stbl_core_types::{DEFAULT_ADMIN_ROLE, UPGRADER_ROLE};
 
 use crate::events::{
@@ -119,7 +119,7 @@ impl OracleTrait for AssetOracle {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
 
-        assert_eq!(is_enabled(&env), false);
+        assert_eq!(is_enabled(&env), false, "Oracle is already enabled");
         update_flag(&env, true);
         env.events().publish_event(&OracleEnabledEvent {});
     }
@@ -128,7 +128,7 @@ impl OracleTrait for AssetOracle {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
 
-        assert_eq!(is_enabled(&env), true);
+        assert_eq!(is_enabled(&env), true, "Oracle is already disabled");
         update_flag(&env, false);
         env.events().publish_event(&OracleDisabledEvent {});
     }
@@ -186,14 +186,21 @@ impl OracleTrait for AssetOracle {
         let price_decimals = get_price_decimals(&env);
         let current_price = AssetOracle::fetch_price(env.clone());
 
-        (current_price * asset_amount) / (u128::pow(10, price_decimals))
+        let asset_value_with_decimals =
+            U256::from_u128(&env, current_price).mul(&U256::from_u128(&env, asset_amount));
+        let value =
+            asset_value_with_decimals.div(&U256::from_u128(&env, u128::pow(10, price_decimals)));
+        value.to_u128().unwrap()
     }
 
     fn fetch_inverse_price(env: Env, asset_value: u128) -> u128 {
         let price_decimals = get_price_decimals(&env);
         let current_price = AssetOracle::fetch_price(env.clone());
 
-        (asset_value * u128::pow(10, price_decimals)) / current_price
+        let asset_value_with_decimals = U256::from_u128(&env, asset_value)
+            .mul(&U256::from_u128(&env, u128::pow(10, price_decimals)));
+        let value = asset_value_with_decimals.div(&U256::from_u128(&env, current_price));
+        value.to_u128().unwrap()
     }
 }
 

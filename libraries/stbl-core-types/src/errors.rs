@@ -1,86 +1,92 @@
 use soroban_sdk::contracterror;
 
 #[contracterror]
-#[derive(Clone)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
 pub enum StblError {
-    // Unauthorized
+    // =====================================================
+    // 100–199 : Authorization & Access Control
+    // =====================================================
     UnauthorizedCaller = 100,
     UnauthorizedIssuer = 101,
+    MissingRequiredRole = 102,
+    AccessDenied = 103,
 
-    // Invalid inputs
-    InvalidAssetSetup = 102,
-    InvalidAssetName = 103,
-    InvalidAddress = 104,
-    InvalidDuration = 105,
-    InvalidTreasury = 106,
+    // =====================================================
+    // 200–299 : Invalid Inputs & Configuration
+    // =====================================================
+    InvalidAssetSetup = 200,
+    InvalidAssetName = 201,
+    InvalidAddress = 202,
+    InvalidDuration = 203,
+    InvalidTreasury = 204,
+    InvalidDecimals = 205,
+    InvalidAmount = 206,
 
-    // Invalid percentage / cut / fee
-    // InvalidCutPercentage((u64)) = 107,
-    // InvalidFeePercentage(u64) = 108,
+    // Percentages / Fees / Cuts (basis-points based)
+    InvalidPercentage = 210,
+    InvalidFee = 211,
 
-    // Invalid flags
-    // InvalidFlagValue(u32) = 109,
+    // Flags / Params
+    InvalidFlagValue = 220,
+    InvalidExtraData = 221,
 
-    // Asset states
-    SetupAlreadyDone = 110,
-    AssetNotActive = 111,
-    AssetActive = 112,
-    // AssetDisabled(u64) = 113,
-    // AssetEnabled(u64) = 114,
-    MaxLimitReached = 115,
-    // Issuance state
-    // IssuanceAlreadyDisabled(u64) = 116,
-    // IssuanceAlreadyEnabled(u64) = 117,
+    // =====================================================
+    // 300–399 : Asset Lifecycle & State
+    // =====================================================
+    SetupAlreadyDone = 300,
+    AssetNotActive = 301,
+    AssetActive = 302,
+    AssetDisabled = 303,
+    AssetEnabled = 304,
+    AssetNotInitialized = 305,
+    AssetAlreadyInitialized = 306,
 
-    // YLD state
-    // YldDisabled(u64) = 118,
-    // YldNotOwner(u64) = 119,
-    // YldAlreadyEnabled(u64) = 120,
-    // YldAlreadyDisabled(u64) = 121,
-    // YldTransferDisabled(u64) = 122,
+    // =====================================================
+    // 400–499 : Issuance / Vault / Limits
+    // =====================================================
+    MaxLimitReached = 400,
+    DepositLimitReached = 401,
+    WithdrawLimitReached = 402,
+    InsufficientVaultBalance = 403,
+    IssuanceAlreadyDisabled = 404,
+    IssuanceAlreadyEnabled = 405,
+    IssuanceNotAllowed = 406,
 
-    // Blacklisting
-    // UsstSenderBlacklisted(Address) = 123,
-    // UsstRecipientBlacklisted(Address) = 124,
-}
+    // =====================================================
+    // 500–599 : YLD / NFT Errors
+    // =====================================================
+    YldDisabled = 500,
+    YldNotOwner = 501,
+    YldAlreadyEnabled = 502,
+    YldAlreadyDisabled = 503,
+    YldTransferDisabled = 504,
+    YldInvalidAsset = 505,
+    YldLockPeriodNotExpired = 506,
+    YldYieldPeriodNotReached = 507,
 
-#[contracterror]
-#[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
-#[repr(u32)]
-pub enum StblError1 {
-    /// Indicates an error related to the current balance of account from which
-    /// tokens are expected to be transferred.
-    InsufficientBalance = 100,
-    /// Indicates a failure with the allowance mechanism when a given spender
-    /// doesn't have enough allowance.
-    InsufficientAllowance = 101,
-    /// Indicates an invalid value for `live_until_ledger` when setting an
-    /// allowance.
-    InvalidLiveUntilLedger = 102,
-    /// Indicates an error when an input that must be >= 0
-    LessThanZero = 103,
-    /// Indicates overflow when adding two values
-    MathOverflow = 104,
-    /// Indicates access to uninitialized metadata
-    UnsetMetadata = 105,
-    /// Indicates that the operation would have caused `total_supply` to exceed
-    /// the `cap`.
-    ExceededCap = 106,
-    /// Indicates the supplied `cap` is not a valid cap value.
-    InvalidCap = 107,
-    /// Indicates the Cap was not set.
-    CapNotSet = 108,
-    /// Indicates the SAC address was not set.
-    SACNotSet = 109,
-    /// Indicates a SAC address different than expected.
-    SACAddressMismatch = 110,
-    /// Indicates a missing function parameter in the SAC contract context.
-    SACMissingFnParam = 111,
-    /// Indicates an invalid function parameter in the SAC contract context.
-    SACInvalidFnParam = 112,
-    /// The user is not allowed to perform this operation
-    UserNotAllowed = 113,
-    /// The user is blocked and cannot perform this operation
-    UserBlocked = 114,
+    // =====================================================
+    // 600–699 : Blacklist / Compliance
+    // =====================================================
+    SenderBlacklisted = 600,
+    RecipientBlacklisted = 601,
+    AccountBlacklisted = 602,
+    ComplianceViolation = 603,
+
+    // =====================================================
+    // 700–799 : Oracle / Pricing
+    // =====================================================
+    OracleDisabled = 700,
+    OracleStalePrice = 701,
+    OracleInvalidPrice = 702,
+    OracleThresholdBreached = 703,
+    PriceFeedUnavailable = 704,
+
+    // =====================================================
+    // 800–899 : Upgrade / Migration
+    // =====================================================
+    UpgradeUnauthorized = 800,
+    UpgradeFailed = 801,
+    MigrationNotAllowed = 802,
+    VersionMismatch = 803,
 }

@@ -182,7 +182,7 @@ fn test_unauthorized_asset_setup_fails() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #103)")]
+#[should_panic(expected = "Error(Contract, #201)")]
 fn test_invalid_asset_name_fails() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;

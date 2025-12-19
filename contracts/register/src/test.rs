@@ -1,9 +1,12 @@
 #![cfg(test)]
 
 use crate::{StblRegister, StblRegisterClient};
-use soroban_sdk::{vec, Address, Bytes, Env, String, Vec};
+use soroban_sdk::{
+    log,
+    testutils::{Ledger, LedgerInfo},
+    vec, Address, Bytes, Env, String, Vec,
+};
 use stbl_core_types::asset_definition::AssetStatus;
-
 pub const DEPLOYER: &str = "GABE6NH6YU2TQWQGKPHBQ52F5YTT5LZCML6OSK7FTE4Q2BXI3D4KGCLL";
 pub const YLD: &str = "CCQSMLMMROOHOUOE3UG3ANVBMS3FAIIJE7H22SYESCDD57TDCNUX4DX2";
 pub const USST: &str = "CDWW6SDXZBRCQ6QHQ6KGVH6ZVWVB3OOLUIB76MBDMJ2NPECLODDARZMI";
@@ -113,7 +116,7 @@ fn test_setup_asset_invalid_id_panics() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #103)]")]
+#[should_panic(expected = "Error(Contract, #201)]")]
 fn test_add_asset_invalid_name_panics() {
     let env = Env::default();
     env.mock_all_auths();
@@ -188,4 +191,35 @@ fn test_full_setup_and_limit_check() {
     // deposit limit check
     let hit = client.is_deposit_limit_reached(&id, &1_000_001u128);
     assert!(hit);
+}
+
+#[test]
+fn test_storage_persistence() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let admin = Address::from_str(&env, DEPLOYER);
+    let yld = Address::from_str(&env, YLD);
+    let usst = Address::from_str(&env, USST);
+
+    let contract_id = env.register(StblRegister, (admin.clone(), yld.clone(), usst.clone()));
+    let client = StblRegisterClient::new(&env, &contract_id);
+    assert_eq!(client.fetch_usst_token(), usst);
+    assert_eq!(client.fetch_yld_token(), yld);
+
+    const WASM: &[u8] = include_bytes!("../../../wasm32v1-none/release/register.wasm");
+    let new_wasm_hash = env.deployer().upload_contract_wasm(WASM);
+    client.upgrade(&admin, &new_wasm_hash);
+    assert_eq!(client.fetch_usst_token(), usst);
+    assert_eq!(client.version(), 2);
+    assert_eq!(client.fetch_yld_token(), yld);
+
+    log!(&env, "old sequence_number {:?}", env.ledger().sequence());
+    env.ledger().set(LedgerInfo {
+        sequence_number: env.ledger().sequence() + 10000,
+        timestamp: env.ledger().timestamp() + 1000,
+        ..env.ledger().get()
+    });
+    log!(&env, "new sequence_number {:?}", env.ledger().sequence());
+    assert_eq!(client.fetch_usst_token(), usst);
 }

@@ -9,7 +9,7 @@ pub struct WithdrawAssetTreasuryEvent {
     pub yld_metadata: YLDMetadata,
 }
 
-#[contractevent]
+#[contractevent( topics = ["DepositAsset"])]
 #[derive(Clone)]
 pub struct DepositAssetEvent {
     pub yld_receiver: Address,

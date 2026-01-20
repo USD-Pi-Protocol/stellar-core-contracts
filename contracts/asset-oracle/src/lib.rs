@@ -26,42 +26,42 @@ pub enum DataKey {
 
 fn is_enabled(env: &Env) -> bool {
     let key = DataKey::Enabled;
-    env.storage().instance().get(&key).unwrap_or(false)
+    env.storage().persistent().get(&key).unwrap_or(false)
 }
 
 fn get_rwa_oracle(env: &Env) -> Address {
     let key = DataKey::RwaOracle;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn get_price_decimals(env: &Env) -> u32 {
     let key = DataKey::PriceDecimals;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn get_price_threshold(env: &Env) -> u64 {
     let key = DataKey::PriceThreshold;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn update_flag(env: &Env, flag: bool) {
     let key = DataKey::Enabled;
-    env.storage().instance().set(&key, &flag);
+    env.storage().persistent().set(&key, &flag);
 }
 
 fn set_rwa_oracle(env: &Env, rwa_oracle: &Address) {
     let key = DataKey::RwaOracle;
-    env.storage().instance().set(&key, rwa_oracle);
+    env.storage().persistent().set(&key, rwa_oracle);
 }
 
 fn set_price_decimals(env: &Env, decimals: &u32) {
     let key = DataKey::PriceDecimals;
-    env.storage().instance().set(&key, decimals);
+    env.storage().persistent().set(&key, decimals);
 }
 
 fn set_price_threshold(env: &Env, threshold: &u64) {
     let key = DataKey::PriceThreshold;
-    env.storage().instance().set(&key, threshold);
+    env.storage().persistent().set(&key, threshold);
 }
 
 // ----------------- main contract -----------------

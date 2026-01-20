@@ -38,32 +38,32 @@ fn set_version(env: &Env, version: u64) {
 
 fn get_registry_address(env: &Env) -> Address {
     let key = DataKey::Registry;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_registry_address(env: &Env, address: &Address) {
     let key = DataKey::Registry;
-    env.storage().instance().set(&key, address);
+    env.storage().persistent().set(&key, address);
 }
 
 fn get_yld_address(env: &Env) -> Address {
     let key = DataKey::YLD;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_yld_address(env: &Env, address: &Address) {
     let key = DataKey::YLD;
-    env.storage().instance().set(&key, address);
+    env.storage().persistent().set(&key, address);
 }
 
 fn get_usst_address(env: &Env) -> Address {
     let key = DataKey::USST;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_usst_address(env: &Env, address: &Address) {
     let key = DataKey::USST;
-    env.storage().instance().set(&key, address);
+    env.storage().persistent().set(&key, address);
 }
 
 // ----------------- main contract -----------------
@@ -90,6 +90,7 @@ impl StblCore {
 
     /// Authorizes contract upgrades and increments version counter
     pub fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, UPGRADER_ROLE));
 
         let ver = get_version(&env);

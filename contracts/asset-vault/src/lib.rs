@@ -43,27 +43,27 @@ fn set_version(env: &Env, version: u64) {
 
 fn get_registry(env: &Env) -> Address {
     let key = DataKey::Registry;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_registry(env: &Env, address: &Address) {
     let key = DataKey::Registry;
-    env.storage().instance().set(&key, address);
+    env.storage().persistent().set(&key, address);
 }
 
 fn get_asset_id(env: &Env) -> u64 {
     let key = DataKey::AssetId;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_asset_id(env: &Env, asset_id: u64) {
     let key = DataKey::AssetId;
-    env.storage().instance().set(&key, &asset_id);
+    env.storage().persistent().set(&key, &asset_id);
 }
 
 fn get_vault_data(env: &Env) -> VaultStruct {
     let key = DataKey::VaultData;
-    env.storage().instance().get(&key).unwrap_or(VaultStruct {
+    env.storage().persistent().get(&key).unwrap_or(VaultStruct {
         deposit_fees: 0,
         withdraw_fees: 0,
         insurance_fees: 0,
@@ -77,7 +77,7 @@ fn get_vault_data(env: &Env) -> VaultStruct {
 
 fn set_vault_data(env: &Env, data: &VaultStruct) {
     let key = DataKey::VaultData;
-    env.storage().instance().set(&key, data);
+    env.storage().persistent().set(&key, data);
 }
 
 // ----------------- main contract -----------------

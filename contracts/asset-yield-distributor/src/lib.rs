@@ -49,57 +49,57 @@ fn set_version(env: &Env, version: u64) {
 
 fn get_registry(env: &Env) -> Address {
     let key = DataKey::Registry;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_registry(env: &Env, address: &Address) {
     let key = DataKey::Registry;
-    env.storage().instance().set(&key, address);
+    env.storage().persistent().set(&key, address);
 }
 
 fn get_asset_id(env: &Env) -> u64 {
     let key = DataKey::AssetId;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_asset_id(env: &Env, asset_id: u64) {
     let key = DataKey::AssetId;
-    env.storage().instance().set(&key, &asset_id);
+    env.storage().persistent().set(&key, &asset_id);
 }
 
 fn get_previous_distribution(env: &Env) -> u64 {
     let key = DataKey::PreviousDistribution;
-    env.storage().instance().get(&key).unwrap_or(0)
+    env.storage().persistent().get(&key).unwrap_or(0)
 }
 
 fn set_previous_distribution(env: &Env, new_timestamp: u64) {
     let key = DataKey::PreviousDistribution;
-    env.storage().instance().set(&key, &new_timestamp);
+    env.storage().persistent().set(&key, &new_timestamp);
 }
 
 fn get_total_supply(env: &Env) -> u128 {
     let key = DataKey::TotalSupply;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_total_supply(env: &Env, new_total_supply: u128) {
     let key = DataKey::TotalSupply;
-    env.storage().instance().set(&key, &new_total_supply);
+    env.storage().persistent().set(&key, &new_total_supply);
 }
 
 fn get_reward_index(env: &Env) -> u128 {
     let key = DataKey::RewardIndex;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_reward_index(env: &Env, reward_index: u128) {
     let key = DataKey::RewardIndex;
-    env.storage().instance().set(&key, &reward_index);
+    env.storage().persistent().set(&key, &reward_index);
 }
 
 fn get_staking_data(env: &Env, token_id: u64) -> StakingStruct {
     let key = DataKey::StakingData(token_id);
-    env.storage().instance().get(&key).unwrap_or(StakingStruct {
+    env.storage().persistent().get(&key).unwrap_or(StakingStruct {
         balance: 0u128,
         reward_index: 0u128,
         earned: 0u128,
@@ -109,7 +109,7 @@ fn get_staking_data(env: &Env, token_id: u64) -> StakingStruct {
 
 fn set_staking_data(env: &Env, token_id: u64, data: &StakingStruct) {
     let key = DataKey::StakingData(token_id);
-    env.storage().instance().set(&key, data);
+    env.storage().persistent().set(&key, data);
 }
 
 // ----------------- main contract -----------------

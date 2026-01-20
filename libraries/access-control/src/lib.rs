@@ -31,13 +31,13 @@ impl AccessControl {
     pub fn init_access_control(env: &Env, account: &Address) {
         let role: String = String::from_str(env, "DEFAULT_ADMIN_ROLE");
         let key = DataKey::Init;
-        let is_init_already: bool = env.storage().instance().get(&key).unwrap_or(false);
+        let is_init_already: bool = env.storage().persistent().get(&key).unwrap_or(false);
         assert_eq!(
             is_init_already, false,
             "Access Control: State already Initialized"
         );
         AccessControl::_grant_role(env, account, &role);
-        env.storage().instance().set(&key, &true);
+        env.storage().persistent().set(&key, &true);
         env.events().publish_event(&RoleGranted {
             role,
             caller: account.clone(),
@@ -50,7 +50,7 @@ impl AccessControl {
     // -------------------
     pub fn has_role(env: &Env, address: &Address, role: &String) -> bool {
         let key = get_role_key(role, address);
-        env.storage().instance().get(&key).unwrap_or(false)
+        env.storage().persistent().get(&key).unwrap_or(false)
     }
 
     // -------------------
@@ -59,14 +59,14 @@ impl AccessControl {
     pub fn get_role_admin(env: &Env, role: &String) -> String {
         let key = get_role_admin_key(role);
         env.storage()
-            .instance()
+            .persistent()
             .get(&key)
             .unwrap_or(String::from_str(env, "DEFAULT_ADMIN_ROLE"))
     }
 
     fn _update_role_admin(env: &Env, role: &String, new_admin_role: &String) {
         let key = get_role_admin_key(role);
-        env.storage().instance().set(&key, new_admin_role);
+        env.storage().persistent().set(&key, new_admin_role);
     }
 
     // -------------------
@@ -85,7 +85,7 @@ impl AccessControl {
 
     fn _grant_role(env: &Env, account: &Address, role: &String) {
         let key = get_role_key(role, account);
-        env.storage().instance().set(&key, &true);
+        env.storage().persistent().set(&key, &true);
     }
 
     // -------------------
@@ -103,7 +103,7 @@ impl AccessControl {
 
     fn _revoke_role(env: &Env, account: &Address, role: &String) {
         let key = get_role_key(role, account);
-        env.storage().instance().remove(&key);
+        env.storage().persistent().remove(&key);
     }
 
     // -------------------

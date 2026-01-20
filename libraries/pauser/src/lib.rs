@@ -24,14 +24,14 @@ pub struct Pauser;
 impl Pauser {
     pub fn init_pauser(env: &Env) {
         let key = get_key();
-        match env.storage().instance().get(&key) {
+        match env.storage().persistent().get(&key) {
             Some(value) => {
                 if value {}
                 panic!("Pauser: State already Initialized");
             }
             None => {}
         };
-        env.storage().instance().set(&key, &false);
+        env.storage().persistent().set(&key, &false);
     }
 
     // -------------------
@@ -39,12 +39,12 @@ impl Pauser {
     // -------------------
     pub fn is_paused(env: &Env) -> bool {
         let key = get_key();
-        env.storage().instance().get(&key).unwrap_or(false)
+        env.storage().persistent().get(&key).unwrap_or(false)
     }
 
     fn _paused(env: &Env, flag: bool) {
         let key = get_key();
-        env.storage().instance().set(&key, &flag);
+        env.storage().persistent().set(&key, &flag);
     }
 
     // -------------------

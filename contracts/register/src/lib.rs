@@ -49,74 +49,74 @@ fn set_version(env: &Env, version: u64) {
 
 fn get_asset_counter(env: &Env) -> u64 {
     let key = DataKey::AssetCounter;
-    env.storage().instance().get(&key).unwrap_or(0)
+    env.storage().persistent().get(&key).unwrap_or(0)
 }
 
 fn set_asset_counter(env: &Env, ctr: u64) {
     let key = DataKey::AssetCounter;
-    env.storage().instance().set(&key, &ctr);
+    env.storage().persistent().set(&key, &ctr);
 }
 
 fn get_yld_address(env: &Env) -> Address {
     let key = DataKey::YLD;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_yld_address(env: &Env, address: &Address) {
     let key = DataKey::YLD;
-    env.storage().instance().set(&key, address);
+    env.storage().persistent().set(&key, address);
 }
 
 fn get_usst_address(env: &Env) -> Address {
     let key = DataKey::USST;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_usst_address(env: &Env, address: &Address) {
     let key = DataKey::USST;
-    env.storage().instance().set(&key, address);
+    env.storage().persistent().set(&key, address);
 }
 
 fn get_core_address(env: &Env) -> Address {
     let key = DataKey::Core;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_core_address(env: &Env, address: &Address) {
     let key = DataKey::Core;
-    env.storage().instance().set(&key, address);
+    env.storage().persistent().set(&key, address);
 }
 
 fn get_treasury_address(env: &Env) -> Address {
     let key = DataKey::Treasury;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_treasury_address(env: &Env, address: &Address) {
     let key = DataKey::Treasury;
-    env.storage().instance().set(&key, address);
+    env.storage().persistent().set(&key, address);
 }
 
 fn get_asset(env: &Env, id: u64) -> Option<AssetDefinition> {
-    env.storage().instance().get(&DataKey::Asset(id))
+    env.storage().persistent().get(&DataKey::Asset(id))
 }
 
 fn set_asset(env: &Env, asset: &AssetDefinition) {
     env.storage()
-        .instance()
+        .persistent()
         .set(&DataKey::Asset(asset.id), asset);
 }
 
 fn get_asset_deposits(env: &Env, id: u64) -> u128 {
     env.storage()
-        .instance()
+        .persistent()
         .get(&DataKey::AssetDeposits(id))
         .unwrap_or(0)
 }
 
 fn set_asset_deposits(env: &Env, id: u64, val: u128) {
     env.storage()
-        .instance()
+        .persistent()
         .set(&DataKey::AssetDeposits(id), &val);
 }
 
@@ -154,6 +154,7 @@ impl StblRegister {
 
     /// Authorizes contract upgrades and increments version counter
     pub fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, UPGRADER_ROLE));
 
         let ver = get_version(&env);
@@ -174,12 +175,14 @@ impl StblRegister {
     // ---------- core / treasury / tokens ----------
 
     pub fn set_core(env: Env, caller: Address, core: Address) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
         set_core_address(&env, &core);
         env.events().publish_event(&CoreUpdateEvent { core });
     }
 
     pub fn set_treasury(env: Env, caller: Address, treasury: Address) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
         set_treasury_address(&env, &treasury);
         env.events()
@@ -196,6 +199,7 @@ impl StblRegister {
         contract_type: u32,
         agg_type: bool,
     ) -> u64 {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
 
         if name.len() == 0 {
@@ -253,6 +257,7 @@ impl StblRegister {
         yield_duration: u64,
         additional_bytes: Bytes,
     ) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
 
         let ctr = get_asset_counter(&env);
@@ -327,10 +332,11 @@ impl StblRegister {
 
         set_asset(&env, &asset);
         env.events()
-            .publish_event(&SetupAssetEvent { id: ctr, asset });
+            .publish_event(&SetupAssetEvent { id: id, asset });
     }
 
     pub fn set_cut(env: Env, caller: Address, id: u64, cut: u128) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = get_asset(&env, id).expect("asset not found");
 
@@ -352,6 +358,7 @@ impl StblRegister {
     }
 
     pub fn set_limit(env: Env, caller: Address, id: u64, limit: u128) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = get_asset(&env, id).expect("asset not found");
 
@@ -373,6 +380,7 @@ impl StblRegister {
         yield_fee: u128,
         insurance_fee: u128,
     ) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = get_asset(&env, id).expect("asset not found");
 
@@ -409,6 +417,7 @@ impl StblRegister {
     }
 
     pub fn set_durations(env: Env, caller: Address, id: u64, duration: u64, yield_duration: u64) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = get_asset(&env, id).expect("asset not found");
 
@@ -430,6 +439,7 @@ impl StblRegister {
     }
 
     pub fn set_additional_buffer(env: Env, caller: Address, id: u64, data: Bytes) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = get_asset(&env, id).expect("asset not found");
 
@@ -445,6 +455,7 @@ impl StblRegister {
     }
 
     pub fn set_oracle(env: Env, caller: Address, id: u64, oracle: Address) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = get_asset(&env, id).expect("asset not found");
 
@@ -459,6 +470,7 @@ impl StblRegister {
     }
 
     pub fn disable_asset(env: Env, caller: Address, id: u64) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = get_asset(&env, id).expect("asset not found");
 
@@ -475,6 +487,7 @@ impl StblRegister {
     }
 
     pub fn enable_asset(env: Env, caller: Address, id: u64) {
+        caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = get_asset(&env, id).expect("asset not found");
 

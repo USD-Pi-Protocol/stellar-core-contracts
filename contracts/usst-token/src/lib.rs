@@ -35,18 +35,18 @@ fn set_version(env: &Env, version: u64) {
 fn set_blacklist_status(env: &Env, account: &Address, status: bool) {
     if status {
         env.storage()
-            .instance()
+            .persistent()
             .set(&DataKey::Blacklisted(account.clone()), &status);
     } else {
         env.storage()
-            .instance()
+            .persistent()
             .remove(&DataKey::Blacklisted(account.clone()));
     }
 }
 
 fn is_blacklisted(env: &Env, account: &Address) -> bool {
     env.storage()
-        .instance()
+        .persistent()
         .get(&DataKey::Blacklisted(account.clone()))
         .unwrap_or(false)
 }

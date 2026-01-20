@@ -42,22 +42,22 @@ fn set_version(env: &Env, version: u64) {
 
 fn get_registry(env: &Env) -> Address {
     let key = DataKey::Registry;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_registry(env: &Env, address: &Address) {
     let key = DataKey::Registry;
-    env.storage().instance().set(&key, address);
+    env.storage().persistent().set(&key, address);
 }
 
 fn get_asset_id(env: &Env) -> u64 {
     let key = DataKey::AssetId;
-    env.storage().instance().get(&key).unwrap()
+    env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_asset_id(env: &Env, asset_id: u64) {
     let key = DataKey::AssetId;
-    env.storage().instance().set(&key, &asset_id);
+    env.storage().persistent().set(&key, &asset_id);
 }
 
 // ----------------- main contract -----------------

@@ -197,7 +197,7 @@ impl YldToken {
             panic!("STBL_YLD_NotOwner");
         }
 
-        Base::burn_from(&env, &caller, &from, yld_metadata.asset_id as u32);
+        Base::burn_from(&env, &caller, &from, token_id);
         yld_metadata.is_disabled = true;
         set_yld_metadata(&env, token_id, &yld_metadata);
         env.events().publish_event(&BurnEvent {

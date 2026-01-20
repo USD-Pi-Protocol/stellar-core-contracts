@@ -1,5 +1,5 @@
 #![no_std]
-use pauser::impl_pauser_for;
+use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
 
 use crate::events::{
@@ -12,7 +12,8 @@ use stbl_core_interfaces::{
     yld_token::YldTokenClient,
 };
 use stbl_core_types::{
-    asset_definition::{AssetDefinition, YLDMetadata, FEES_CONSTANT /*, StblError */},
+    asset_definition::{AssetDefinition, YLDMetadata /*, StblError */, FEES_CONSTANT},
+    utils::{touch_instance, touch_persistent},
     PAUSE_ROLE, UPGRADER_ROLE,
 };
 
@@ -32,32 +33,38 @@ pub enum DataKey {
 
 fn get_version(env: &Env) -> u64 {
     let key = DataKey::Version;
+    touch_instance(env);
     env.storage().instance().get(&key).unwrap_or(0)
 }
 
 fn set_version(env: &Env, version: u64) {
     let key = DataKey::Version;
     env.storage().instance().set(&key, &version);
+    touch_instance(env);
 }
 
 fn get_registry(env: &Env) -> Address {
     let key = DataKey::Registry;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_registry(env: &Env, address: &Address) {
     let key = DataKey::Registry;
     env.storage().persistent().set(&key, address);
+    touch_persistent(&env, &key);
 }
 
 fn get_asset_id(env: &Env) -> u64 {
     let key = DataKey::AssetId;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_asset_id(env: &Env, asset_id: u64) {
     let key = DataKey::AssetId;
     env.storage().persistent().set(&key, &asset_id);
+    touch_persistent(&env, &key);
 }
 
 // ----------------- main contract -----------------
@@ -76,6 +83,7 @@ impl AssetIssuer {
             &caller,
             &String::from_str(&env, UPGRADER_ROLE),
         );
+        Pauser::init_pauser(&env);
 
         set_version(&env, 1);
         set_registry(&env, &registry);

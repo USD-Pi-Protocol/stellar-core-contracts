@@ -8,6 +8,7 @@ use stbl_core_interfaces::usst_token::UsstTokenClient;
 use stbl_core_interfaces::yld_token::YldTokenClient;
 use stbl_core_types::{
     asset_definition::{AssetDefinition, YLDMetadata},
+    utils::{touch_instance, touch_persistent},
     UPGRADER_ROLE,
 };
 
@@ -28,42 +29,50 @@ pub enum DataKey {
 
 fn get_version(env: &Env) -> u64 {
     let key = DataKey::Version;
+    touch_instance(env);
     env.storage().instance().get(&key).unwrap_or(0)
 }
 
 fn set_version(env: &Env, version: u64) {
     let key = DataKey::Version;
     env.storage().instance().set(&key, &version);
+    touch_instance(env);
 }
 
 fn get_registry_address(env: &Env) -> Address {
     let key = DataKey::Registry;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_registry_address(env: &Env, address: &Address) {
     let key = DataKey::Registry;
     env.storage().persistent().set(&key, address);
+    touch_persistent(&env, &key);
 }
 
 fn get_yld_address(env: &Env) -> Address {
     let key = DataKey::YLD;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_yld_address(env: &Env, address: &Address) {
     let key = DataKey::YLD;
     env.storage().persistent().set(&key, address);
+    touch_persistent(&env, &key);
 }
 
 fn get_usst_address(env: &Env) -> Address {
     let key = DataKey::USST;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_usst_address(env: &Env, address: &Address) {
     let key = DataKey::USST;
     env.storage().persistent().set(&key, address);
+    touch_persistent(&env, &key);
 }
 
 // ----------------- main contract -----------------

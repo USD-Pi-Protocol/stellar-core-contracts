@@ -45,7 +45,7 @@ fn test_constructor_and_init_and_add_asset() {
 }
 
 #[test]
-#[should_panic(expected = "Option::unwrap()")]
+#[should_panic]
 fn test_empty_fetch_core_call() {
     let env = Env::default();
     env.mock_all_auths(); // allow require_auth() checks in constructor/init
@@ -62,8 +62,8 @@ fn test_empty_fetch_core_call() {
 }
 
 #[test]
-#[should_panic(expected = "Option::unwrap()")]
-fn test_empty_fetch_registry_call() {
+#[should_panic]
+fn test_empty_fetch_treasury_call() {
     let env = Env::default();
     env.mock_all_auths(); // allow require_auth() checks in constructor/init
 

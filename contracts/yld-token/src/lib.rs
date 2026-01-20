@@ -4,7 +4,9 @@ use access_control::{impl_access_control_for, AccessControl};
 use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
 use stbl_core_types::{
-    asset_definition::YLDMetadata, DEFAULT_ADMIN_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE,
+    asset_definition::YLDMetadata,
+    utils::{touch_instance, touch_persistent},
+    DEFAULT_ADMIN_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE,
 };
 use stellar_tokens::non_fungible::{Base, NonFungibleToken};
 
@@ -26,38 +28,57 @@ pub const MAX_CAP: u128 = 10u128.pow(28);
 
 fn get_version(env: &Env) -> u64 {
     let key = DataKey::Version;
-    env.storage().instance().get(&key).unwrap_or(0)
+    match env.storage().instance().get(&key) {
+        Some(value) => {
+            touch_persistent(env, &key);
+            value
+        }
+        None => 0,
+    }
 }
 
 fn set_version(env: &Env, version: u64) {
     let key = DataKey::Version;
     env.storage().instance().set(&key, &version);
+    touch_instance(env);
 }
 
 fn get_nft_counter(env: &Env) -> u32 {
     let key = DataKey::NftCtr;
-    env.storage().instance().get(&key).unwrap_or(0)
+    match env.storage().persistent().get(&key) {
+        Some(value) => {
+            touch_persistent(env, &key);
+            value
+        }
+        None => 0,
+    }
 }
 
 fn increase_nft_counter(env: &Env) -> u32 {
     let key = DataKey::Version;
     let current_nft_counter = get_nft_counter(env);
     env.storage()
-        .instance()
+        .persistent()
         .set(&key, &(current_nft_counter + 1));
+    touch_persistent(env, &key);
     current_nft_counter + 1
 }
 
 fn set_yld_metadata(env: &Env, token_id: u32, metadata: &YLDMetadata) {
-    env.storage()
-        .instance()
-        .set(&DataKey::NftMetaData(token_id), metadata);
+    let key = DataKey::NftMetaData(token_id);
+    env.storage().persistent().set(&key, metadata);
+    touch_persistent(env, &key);
 }
 
 fn get_yld_metadata(env: &Env, token_id: u32) -> Option<YLDMetadata> {
-    env.storage()
-        .instance()
-        .get(&DataKey::NftMetaData(token_id))
+    let key = DataKey::NftMetaData(token_id);
+    match env.storage().persistent().get(&key) {
+        Some(value) => {
+            touch_persistent(env, &key);
+            Some(value)
+        }
+        None => None,
+    }
 }
 
 // YLD Metadata Modifier
@@ -90,6 +111,7 @@ impl YldToken {
             &caller,
             &String::from_str(&env, UPGRADER_ROLE),
         );
+        Pauser::init_pauser(&env);
 
         Base::set_metadata(
             &env,

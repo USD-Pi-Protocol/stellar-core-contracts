@@ -1,5 +1,5 @@
 #![no_std]
-use pauser::impl_pauser_for;
+use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
 
 use crate::events::{
@@ -13,6 +13,7 @@ use stbl_core_interfaces::{
 };
 use stbl_core_types::{
     asset_definition::{AssetDefinition, StakingStruct},
+    utils::{touch_instance, touch_persistent},
     PAUSE_ROLE, UPGRADER_ROLE,
 };
 
@@ -39,77 +40,101 @@ const MULTIPLIER: u128 = 1_000_000_000_000_000_000u128; // 1e18
 
 fn get_version(env: &Env) -> u64 {
     let key = DataKey::Version;
+    touch_instance(env);
     env.storage().instance().get(&key).unwrap_or(0)
 }
 
 fn set_version(env: &Env, version: u64) {
     let key = DataKey::Version;
     env.storage().instance().set(&key, &version);
+    touch_instance(env);
 }
 
 fn get_registry(env: &Env) -> Address {
     let key = DataKey::Registry;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_registry(env: &Env, address: &Address) {
     let key = DataKey::Registry;
     env.storage().persistent().set(&key, address);
+    touch_persistent(&env, &key);
 }
 
 fn get_asset_id(env: &Env) -> u64 {
     let key = DataKey::AssetId;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_asset_id(env: &Env, asset_id: u64) {
     let key = DataKey::AssetId;
     env.storage().persistent().set(&key, &asset_id);
+    touch_persistent(&env, &key);
 }
 
 fn get_previous_distribution(env: &Env) -> u64 {
     let key = DataKey::PreviousDistribution;
-    env.storage().persistent().get(&key).unwrap_or(0)
+    match env.storage().persistent().get(&key) {
+        Some(value) => {
+            touch_persistent(&env, &key);
+            value
+        }
+        None => 0,
+    }
 }
 
 fn set_previous_distribution(env: &Env, new_timestamp: u64) {
     let key = DataKey::PreviousDistribution;
     env.storage().persistent().set(&key, &new_timestamp);
+    touch_persistent(&env, &key);
 }
 
 fn get_total_supply(env: &Env) -> u128 {
     let key = DataKey::TotalSupply;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_total_supply(env: &Env, new_total_supply: u128) {
     let key = DataKey::TotalSupply;
     env.storage().persistent().set(&key, &new_total_supply);
+    touch_persistent(&env, &key);
 }
 
 fn get_reward_index(env: &Env) -> u128 {
     let key = DataKey::RewardIndex;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_reward_index(env: &Env, reward_index: u128) {
     let key = DataKey::RewardIndex;
     env.storage().persistent().set(&key, &reward_index);
+    touch_persistent(&env, &key);
 }
 
 fn get_staking_data(env: &Env, token_id: u64) -> StakingStruct {
     let key = DataKey::StakingData(token_id);
-    env.storage().persistent().get(&key).unwrap_or(StakingStruct {
-        balance: 0u128,
-        reward_index: 0u128,
-        earned: 0u128,
-        is_active: true,
-    })
+    match env.storage().persistent().get(&key) {
+        Some(value) => {
+            touch_persistent(&env, &key);
+            value
+        }
+        None => StakingStruct {
+            balance: 0u128,
+            reward_index: 0u128,
+            earned: 0u128,
+            is_active: true,
+        },
+    }
 }
 
 fn set_staking_data(env: &Env, token_id: u64, data: &StakingStruct) {
     let key = DataKey::StakingData(token_id);
     env.storage().persistent().set(&key, data);
+    touch_persistent(&env, &key);
 }
 
 // ----------------- main contract -----------------
@@ -128,6 +153,7 @@ impl AssetYieldDistributor {
             &caller,
             &String::from_str(&env, UPGRADER_ROLE),
         );
+        Pauser::init_pauser(&env);
 
         set_version(&env, 1);
         set_registry(&env, &registry);

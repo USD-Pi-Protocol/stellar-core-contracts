@@ -1,5 +1,5 @@
 #![no_std]
-use pauser::impl_pauser_for;
+use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
 
 use crate::events::{
@@ -13,6 +13,7 @@ use stbl_core_interfaces::{
 };
 use stbl_core_types::{
     asset_definition::{AssetDefinition, VaultStruct, YLDMetadata},
+    utils::{touch_instance, touch_persistent},
     PAUSE_ROLE, UPGRADER_ROLE,
 };
 
@@ -33,51 +34,64 @@ pub enum DataKey {
 
 fn get_version(env: &Env) -> u64 {
     let key = DataKey::Version;
+    touch_instance(env);
     env.storage().instance().get(&key).unwrap_or(0)
 }
 
 fn set_version(env: &Env, version: u64) {
     let key = DataKey::Version;
     env.storage().instance().set(&key, &version);
+    touch_instance(env);
 }
 
 fn get_registry(env: &Env) -> Address {
     let key = DataKey::Registry;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_registry(env: &Env, address: &Address) {
     let key = DataKey::Registry;
     env.storage().persistent().set(&key, address);
+    touch_persistent(&env, &key);
 }
 
 fn get_asset_id(env: &Env) -> u64 {
     let key = DataKey::AssetId;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_asset_id(env: &Env, asset_id: u64) {
     let key = DataKey::AssetId;
     env.storage().persistent().set(&key, &asset_id);
+    touch_persistent(&env, &key);
 }
 
 fn get_vault_data(env: &Env) -> VaultStruct {
     let key = DataKey::VaultData;
-    env.storage().persistent().get(&key).unwrap_or(VaultStruct {
-        deposit_fees: 0,
-        withdraw_fees: 0,
-        insurance_fees: 0,
-        yield_fees: 0,
-        cumulative_hair_cut_value: 0,
-        deposit_value_usd: 0,
-        asset_deposit_gross: 0,
-        asset_deposit_net: 0,
-    })
+    match env.storage().persistent().get(&key) {
+        Some(value) => {
+            touch_persistent(&env, &key);
+            return value;
+        }
+        None => VaultStruct {
+            deposit_fees: 0,
+            withdraw_fees: 0,
+            insurance_fees: 0,
+            yield_fees: 0,
+            cumulative_hair_cut_value: 0,
+            deposit_value_usd: 0,
+            asset_deposit_gross: 0,
+            asset_deposit_net: 0,
+        },
+    }
 }
 
 fn set_vault_data(env: &Env, data: &VaultStruct) {
     let key = DataKey::VaultData;
     env.storage().persistent().set(&key, data);
+    touch_persistent(&env, &key);
 }
 
 // ----------------- main contract -----------------
@@ -96,6 +110,7 @@ impl AssetVault {
             &caller,
             &String::from_str(&env, UPGRADER_ROLE),
         );
+        Pauser::init_pauser(&env);
 
         set_version(&env, 1);
         set_registry(&env, &registry);

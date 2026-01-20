@@ -1,5 +1,6 @@
 #![no_std]
 use soroban_sdk::{contracttype, Address, Env, String};
+use stbl_core_types::utils::touch_persistent;
 
 use crate::events::{RoleAdminChanged, RoleGranted, RoleRevoked};
 
@@ -38,6 +39,7 @@ impl AccessControl {
         );
         AccessControl::_grant_role(env, account, &role);
         env.storage().persistent().set(&key, &true);
+        touch_persistent(&env, &key);
         env.events().publish_event(&RoleGranted {
             role,
             caller: account.clone(),
@@ -50,7 +52,13 @@ impl AccessControl {
     // -------------------
     pub fn has_role(env: &Env, address: &Address, role: &String) -> bool {
         let key = get_role_key(role, address);
-        env.storage().persistent().get(&key).unwrap_or(false)
+        match env.storage().persistent().get(&key) {
+            Some(value) => {
+                touch_persistent(&env, &key);
+                value
+            }
+            None => false,
+        }
     }
 
     // -------------------
@@ -58,15 +66,19 @@ impl AccessControl {
     // -------------------
     pub fn get_role_admin(env: &Env, role: &String) -> String {
         let key = get_role_admin_key(role);
-        env.storage()
-            .persistent()
-            .get(&key)
-            .unwrap_or(String::from_str(env, "DEFAULT_ADMIN_ROLE"))
+        match env.storage().persistent().get(&key) {
+            Some(value) => {
+                touch_persistent(&env, &key);
+                value
+            }
+            None => String::from_str(env, "DEFAULT_ADMIN_ROLE"),
+        }
     }
 
     fn _update_role_admin(env: &Env, role: &String, new_admin_role: &String) {
         let key = get_role_admin_key(role);
         env.storage().persistent().set(&key, new_admin_role);
+        touch_persistent(&env, &key);
     }
 
     // -------------------
@@ -86,6 +98,7 @@ impl AccessControl {
     fn _grant_role(env: &Env, account: &Address, role: &String) {
         let key = get_role_key(role, account);
         env.storage().persistent().set(&key, &true);
+        touch_persistent(&env, &key);
     }
 
     // -------------------

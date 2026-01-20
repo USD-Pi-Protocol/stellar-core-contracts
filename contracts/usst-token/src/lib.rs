@@ -2,7 +2,10 @@
 use crate::events::{Blacklisted, BridgeBurn, BridgeMint, ContractUpgradedEvent, Unblacklisted};
 use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
-use stbl_core_types::{BRIDGE_ROLE, LIST_MANAGER_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE};
+use stbl_core_types::{
+    utils::{touch_instance, touch_persistent},
+    BRIDGE_ROLE, LIST_MANAGER_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE,
+};
 use stellar_macros::default_impl;
 use stellar_tokens::fungible::{burnable::FungibleBurnable, Base, FungibleToken};
 
@@ -24,31 +27,35 @@ pub const MAX_CAP: u128 = 10u128.pow(28);
 
 fn get_version(env: &Env) -> u64 {
     let key = DataKey::Version;
+    touch_instance(env);
     env.storage().instance().get(&key).unwrap_or(0)
 }
 
 fn set_version(env: &Env, version: u64) {
     let key = DataKey::Version;
     env.storage().instance().set(&key, &version);
+    touch_instance(env);
 }
 
 fn set_blacklist_status(env: &Env, account: &Address, status: bool) {
+    let key = DataKey::Blacklisted(account.clone());
     if status {
-        env.storage()
-            .persistent()
-            .set(&DataKey::Blacklisted(account.clone()), &status);
+        env.storage().persistent().set(&key, &status);
+        touch_persistent(&env, &key);
     } else {
-        env.storage()
-            .persistent()
-            .remove(&DataKey::Blacklisted(account.clone()));
+        env.storage().persistent().remove(&key);
     }
 }
 
 fn is_blacklisted(env: &Env, account: &Address) -> bool {
-    env.storage()
-        .persistent()
-        .get(&DataKey::Blacklisted(account.clone()))
-        .unwrap_or(false)
+    let key = DataKey::Blacklisted(account.clone());
+    match env.storage().persistent().get(&key) {
+        Some(value) => {
+            touch_persistent(&env, &key);
+            value
+        }
+        None => false,
+    }
 }
 
 // blacklisted address modifier
@@ -83,6 +90,7 @@ impl UsstToken {
             &caller,
             &String::from_str(&env, UPGRADER_ROLE),
         );
+        Pauser::init_pauser(&env);
 
         Base::set_metadata(
             &env,

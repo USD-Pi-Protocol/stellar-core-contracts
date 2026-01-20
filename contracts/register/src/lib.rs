@@ -14,6 +14,7 @@ use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_types::{
     asset_definition::{AssetDefinition, AssetStatus, FEES_CONSTANT /*, StblError */},
     errors::StblError,
+    utils::{touch_instance, touch_persistent},
     DEFAULT_ADMIN_ROLE, REGISTER_ROLE, UPGRADER_ROLE,
 };
 
@@ -39,85 +40,113 @@ pub enum DataKey {
 
 fn get_version(env: &Env) -> u64 {
     let key = DataKey::Version;
+    touch_instance(env);
     env.storage().instance().get(&key).unwrap_or(0)
 }
 
 fn set_version(env: &Env, version: u64) {
     let key = DataKey::Version;
     env.storage().instance().set(&key, &version);
+    touch_instance(env);
 }
 
 fn get_asset_counter(env: &Env) -> u64 {
     let key = DataKey::AssetCounter;
-    env.storage().persistent().get(&key).unwrap_or(0)
+    match env.storage().persistent().get(&key) {
+        Some(value) => {
+            touch_persistent(&env, &key);
+            value
+        }
+        None => 0,
+    }
 }
 
 fn set_asset_counter(env: &Env, ctr: u64) {
     let key = DataKey::AssetCounter;
     env.storage().persistent().set(&key, &ctr);
+    touch_persistent(&env, &key);
 }
 
 fn get_yld_address(env: &Env) -> Address {
     let key = DataKey::YLD;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_yld_address(env: &Env, address: &Address) {
     let key = DataKey::YLD;
     env.storage().persistent().set(&key, address);
+    touch_persistent(&env, &key);
 }
 
 fn get_usst_address(env: &Env) -> Address {
     let key = DataKey::USST;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_usst_address(env: &Env, address: &Address) {
     let key = DataKey::USST;
     env.storage().persistent().set(&key, address);
+    touch_persistent(&env, &key);
 }
 
 fn get_core_address(env: &Env) -> Address {
     let key = DataKey::Core;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_core_address(env: &Env, address: &Address) {
     let key = DataKey::Core;
     env.storage().persistent().set(&key, address);
+    touch_persistent(&env, &key);
 }
 
 fn get_treasury_address(env: &Env) -> Address {
     let key = DataKey::Treasury;
+    touch_persistent(&env, &key);
     env.storage().persistent().get(&key).unwrap()
 }
 
 fn set_treasury_address(env: &Env, address: &Address) {
     let key = DataKey::Treasury;
     env.storage().persistent().set(&key, address);
+    touch_persistent(&env, &key);
 }
 
 fn get_asset(env: &Env, id: u64) -> Option<AssetDefinition> {
-    env.storage().persistent().get(&DataKey::Asset(id))
+    let key = DataKey::Asset(id);
+    match env.storage().persistent().get(&key) {
+        Some(value) => {
+            touch_persistent(&env, &key);
+            Some(value)
+        }
+        None => None,
+    }
 }
 
 fn set_asset(env: &Env, asset: &AssetDefinition) {
-    env.storage()
-        .persistent()
-        .set(&DataKey::Asset(asset.id), asset);
+    let key = DataKey::Asset(asset.id);
+    env.storage().persistent().set(&key, asset);
+    touch_persistent(&env, &key);
 }
 
 fn get_asset_deposits(env: &Env, id: u64) -> u128 {
-    env.storage()
-        .persistent()
-        .get(&DataKey::AssetDeposits(id))
-        .unwrap_or(0)
+    let key = DataKey::AssetDeposits(id);
+    match env.storage().persistent().get(&DataKey::AssetDeposits(id)) {
+        Some(value) => {
+            touch_persistent(&env, &key);
+            value
+        }
+        None => 0,
+    }
 }
 
 fn set_asset_deposits(env: &Env, id: u64, val: u128) {
-    env.storage()
-        .persistent()
-        .set(&DataKey::AssetDeposits(id), &val);
+    let key = DataKey::AssetDeposits(id);
+    env.storage().persistent().set(&key, &val);
+    touch_persistent(&env, &key);
 }
 
 // ----------------- main contract -----------------

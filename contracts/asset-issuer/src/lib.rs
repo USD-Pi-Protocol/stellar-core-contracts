@@ -12,7 +12,7 @@ use stbl_core_interfaces::{
     yld_token::YldTokenClient,
 };
 use stbl_core_types::{
-    asset_definition::{AssetDefinition, YLDMetadata /*, StblError */, FEES_CONSTANT},
+    asset_definition::{AssetDefinition, ContractType, YLDMetadata, FEES_CONSTANT},
     utils::{touch_instance, touch_persistent},
     PAUSE_ROLE, UPGRADER_ROLE,
 };
@@ -322,11 +322,9 @@ impl AssetIssuer {
 
         let now = env.ledger().timestamp();
 
-        // withdraw window: yieldDuration <= now <= duration
-        // Solidity:
-        // if (deposit + duration) < now) revert
-        // if (deposit + yieldDuration) > now) revert
-        if yld_metadata.deposit_timestamp + yld_metadata.fees.duration < now {
+        if asset.contract_type == ContractType::LT
+            && yld_metadata.deposit_timestamp + yld_metadata.fees.duration < now
+        {
             panic!("STBL_Asset_WithdrawDurationNotReached");
         }
         if yld_metadata.deposit_timestamp + yld_metadata.fees.yield_duration > now {

@@ -9,10 +9,10 @@ use crate::events::{
 use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_interfaces::{
     access_control::AccessControlClient, register::StblRegisterClient, usst_token::UsstTokenClient,
-    yield_distributor::YieldDistributorTrait,
+    yield_distributor::YieldDistributorTrait, yld_token::YldTokenClient,
 };
 use stbl_core_types::{
-    asset_definition::{AssetDefinition, StakingStruct},
+    asset_definition::{AssetDefinition, StakingStruct, YLDMetadata},
     utils::{touch_instance, touch_persistent},
     PAUSE_ROLE, UPGRADER_ROLE,
 };
@@ -187,7 +187,7 @@ impl AssetYieldDistributor {
     }
 
     // ---------- is_setup_done modifier ----------
-    fn assert_issuer(env: &Env, caller: &Address) -> AssetDefinition {
+    fn fetch_asset_data(env: &Env) -> AssetDefinition {
         let asset_id: u64 = get_asset_id(env);
         let registry: Address = get_registry(env);
         let stbl_register_client = StblRegisterClient::new(&env, &registry);
@@ -201,19 +201,53 @@ impl AssetYieldDistributor {
         if !asset_data.is_active() {
             panic!("STBL_Asset_NotInitialized");
         }
+        asset_data
+    }
+
+    fn assert_issuer(env: &Env, caller: &Address) -> AssetDefinition {
+        let asset_data: AssetDefinition = Self::fetch_asset_data(env);
         if !asset_data.is_issuer(caller) {
             panic!("STBL_Asset_InvalidIssuer");
         }
         asset_data
     }
 
-    fn _calculate_pending(env: &Env, id: u64) -> u128 {
+    fn fetch_yld_token(env: &Env) -> Address {
+        let registry: Address = get_registry(env);
+        let stbl_register_client = StblRegisterClient::new(&env, &registry);
+        let yld_token: Address = stbl_register_client.fetch_yld_token();
+
+        yld_token
+    }
+
+    fn yld_owner_of(env: &Env, yld_token: &Address, id: u32) -> Address {
+        let yld_token_client = YldTokenClient::new(&env, yld_token);
+        let owner: Address = yld_token_client.owner_of(&id);
+
+        owner
+    }
+
+    fn fetch_yld_metadata(env: &Env, yld_token: &Address, id: u32) -> YLDMetadata {
+        let yld_token_client = YldTokenClient::new(&env, yld_token);
+        let metadata: Option<YLDMetadata> = yld_token_client.get_nft_data(&id);
+        if metadata.is_none() {
+            panic!("STBL_Asset_YldMetadatNotFound");
+        }
+        let metadata: YLDMetadata = metadata.unwrap();
+        if metadata.is_valid() {
+            panic!("STBL_YLD_Disabled");
+        }
+        metadata
+    }
+
+    fn _calculate_pending_rewards(env: &Env, id: u64) -> u128 {
         let st = get_staking_data(&env, id);
         let rindex = get_reward_index(&env);
         if st.balance == 0 {
             return 0u128;
         }
         // (balance * (rewardIndex - st.reward_index)) / MULTIPLIER
+        // TODO: 256
         let diff = rindex.checked_sub(st.reward_index).unwrap_or(0u128);
         let pending = st
             .balance
@@ -222,12 +256,24 @@ impl AssetYieldDistributor {
             .unwrap_or(0u128);
         pending
     }
+
+    fn _update_rewards(env: &Env, mut staking_struct: StakingStruct, id: u64) -> StakingStruct {
+        let pending = Self::_calculate_pending_rewards(&env, id);
+        staking_struct.earned = staking_struct
+            .earned
+            .checked_add(pending)
+            .expect("earned overflow");
+        // update reward_index to current
+        let rindex = get_reward_index(&env);
+        staking_struct.reward_index = rindex;
+        staking_struct
+    }
 }
 
 #[contractimpl]
 impl YieldDistributorTrait for AssetYieldDistributor {
-    fn version(_env: Env) -> u64 {
-        1
+    fn version(env: Env) -> u64 {
+        get_version(&env)
     }
 
     fn distribute_reward(env: Env, caller: Address, reward: u128) {
@@ -239,6 +285,10 @@ impl YieldDistributorTrait for AssetYieldDistributor {
         // revert if not enough time
         if previous_distribution_timestamp + asset.yield_duration >= now {
             panic!("STBL_Asset_YieldDurationNotReached");
+        }
+
+        if !asset.is_vault(&caller) {
+            panic!("STBL_Asset_InvalidVault");
         }
 
         let token_client = UsstTokenClient::new(&env, &asset.token.clone().unwrap());
@@ -259,6 +309,7 @@ impl YieldDistributorTrait for AssetYieldDistributor {
 
         // new rewardIndex = rewardIndex + (reward * MULTIPLIER) / total_supply
         let mut reward_index = get_reward_index(&env);
+        // TODO: 256
         let reward_index_delta = (reward
             .checked_mul(MULTIPLIER)
             .expect("mul overflow")
@@ -277,99 +328,84 @@ impl YieldDistributorTrait for AssetYieldDistributor {
 
     fn calculate_rewards_earned(env: Env, id: u64) -> u128 {
         let st = get_staking_data(&env, id);
-        let pending = Self::_calculate_pending(&env, id);
+        let pending = Self::_calculate_pending_rewards(&env, id);
         st.earned.checked_add(pending).unwrap_or(st.earned)
     }
 
-    fn enable_staking(env: Env, caller: Address, asset_id: u64, value: u128) {
-        // check issuer: registry.fetch_asset_data(asset_id).issuer == caller
+    fn enable_staking(env: Env, caller: Address, id: u64, value: u128) {
         caller.require_auth();
         let _asset: AssetDefinition = Self::assert_issuer(&env, &caller);
 
         // update pending earned and reward index
-        let mut st = get_staking_data(&env, asset_id);
-        // update earned
-        let pending = Self::_calculate_pending(&env, asset_id);
-        st.earned = st.earned.checked_add(pending).expect("earned overflow");
-        // update reward_index to current
-        let rindex = get_reward_index(&env);
-        st.reward_index = rindex;
+        let staking_struct = get_staking_data(&env, id);
+        let mut staking_struct: StakingStruct = Self::_update_rewards(&env, staking_struct, id);
+
         // update balance and total supply
-        st.balance = st.balance.checked_add(value).expect("balance overflow");
+        staking_struct.balance = staking_struct
+            .balance
+            .checked_add(value)
+            .expect("balance overflow");
         let total = get_total_supply(&env);
         set_total_supply(&env, total.checked_add(value).expect("total overflow"));
-        set_staking_data(&env, asset_id, &st);
+        set_staking_data(&env, id, &staking_struct);
 
         env.events().publish_event(&StakingEnabledEvent {
-            id: asset_id,
+            id: id,
             amount: value,
         });
     }
 
-    fn disable_staking(env: Env, caller: Address, asset_id: u64, value: u128) {
-        // check issuer: registry.fetch_asset_data(asset_id).issuer == caller
+    fn disable_staking(env: Env, caller: Address, id: u64, value: u128) {
         caller.require_auth();
         let _asset: AssetDefinition = Self::assert_issuer(&env, &caller);
 
-        let mut st = get_staking_data(&env, asset_id);
-        // update pending earned
-        let pending = Self::_calculate_pending(&env, asset_id);
-        st.earned = st.earned.checked_add(pending).expect("earned overflow");
+        let staking_struct = get_staking_data(&env, id);
+        let mut staking_struct: StakingStruct = Self::_update_rewards(&env, staking_struct, id);
 
         // decrement balance & total supply
-        if value > st.balance {
+        if value > staking_struct.balance {
             panic!("balance underflow");
         }
-        st.balance = st.balance.checked_sub(value).expect("underflow");
+        staking_struct.balance = staking_struct
+            .balance
+            .checked_sub(value)
+            .expect("underflow");
         let total = get_total_supply(&env);
         set_total_supply(&env, total.checked_sub(value).expect("underflow"));
 
-        // update reward index snapshot for this staker
-        let rindex = get_reward_index(&env);
-        st.reward_index = rindex;
-
-        set_staking_data(&env, asset_id, &st);
+        set_staking_data(&env, id, &staking_struct);
         env.events().publish_event(&StakingDisabledEvent {
-            id: asset_id,
+            id: id,
             amount: value,
         });
     }
 
-    fn claim(env: Env, caller: Address, asset_id: u64) -> u128 {
-        // check issuer: registry.fetch_asset_data(asset_id).issuer == caller
+    fn claim(env: Env, caller: Address, id: u64) -> u128 {
         caller.require_auth();
-        let _asset: AssetDefinition = Self::assert_issuer(&env, &caller);
+        let asset: AssetDefinition = Self::fetch_asset_data(&env);
 
-        let mut st = get_staking_data(&env, asset_id);
-        // if NFT disabled and caller != issuer, revert -> we can't fetch NFT metadata here without YLD client
-        // Update pending:
-        let pending = Self::_calculate_pending(&env, asset_id);
-        st.earned = st.earned.checked_add(pending).expect("earned overflow");
-        st.reward_index = get_reward_index(&env);
+        let yld_token: Address = Self::fetch_yld_token(&env);
 
-        let reward = st.earned;
+        let _metadata: YLDMetadata = Self::fetch_yld_metadata(&env, &yld_token, id as u32);
+        let staking_struct: StakingStruct = get_staking_data(&env, id);
+
+        let mut staking_struct: StakingStruct = Self::_update_rewards(&env, staking_struct, id);
+
+        let reward = staking_struct.earned;
         if reward > 0 {
-            st.earned = 0u128;
-            set_staking_data(&env, asset_id, &st);
+            staking_struct.earned = 0u128;
 
-            // ** NOTE **
-            // Transfer reward tokens to NFT owner:
-            // You should use your project's token client to transfer token to NFT owner:
-            // let token_addr = asset.token.expect("token missing");
-            // let yld_addr = reg_client.fetch_yld_token();
-            // let yld_client = YldClient::new(&env, &yld_addr);
-            // let owner = yld_client.owner_of(&id);
-            // let ft = MyFungibleClient::new(&env, &token_addr);
-            // ft.transfer(&env.current_contract_address(), &owner, reward);
+            let owner: Address = Self::yld_owner_of(&env, &yld_token, id as u32);
+            let token_client = UsstTokenClient::new(&env, &asset.token.clone().unwrap());
+            let _: () =
+                token_client.transfer(&env.current_contract_address(), &owner, &(reward as i128));
 
             env.events().publish_event(&RewardClaimedEvent {
-                token_id: asset_id,
+                token_id: id,
                 amount: reward,
             });
-        } else {
-            // still update stored struct
-            set_staking_data(&env, asset_id, &st);
         }
+        set_staking_data(&env, id, &staking_struct);
 
         reward
     }

@@ -151,7 +151,7 @@ impl YLDMetadata {
 
     /// Check if YLD metadata is valid
     pub fn is_valid(&self) -> bool {
-        self.asset_id != 0 && self.is_disabled == false
+        self.is_disabled == false
     }
 
     /// Calculate deposit, haircut, insurance, withdraw fees

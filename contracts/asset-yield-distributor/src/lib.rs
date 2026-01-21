@@ -1,6 +1,6 @@
 #![no_std]
 use pauser::{impl_pauser_for, Pauser};
-use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
+use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String, U256};
 
 use crate::events::{
     ContractUpgradedEvent, RewardClaimedEvent, RewardDistributedEvent, StakingDisabledEvent,
@@ -247,14 +247,11 @@ impl AssetYieldDistributor {
             return 0u128;
         }
         // (balance * (rewardIndex - st.reward_index)) / MULTIPLIER
-        // TODO: 256
-        let diff = rindex.checked_sub(st.reward_index).unwrap_or(0u128);
-        let pending = st
-            .balance
-            .checked_mul(diff)
-            .and_then(|v| v.checked_div(MULTIPLIER))
-            .unwrap_or(0u128);
-        pending
+        let diff: U256 = U256::from_u128(env, rindex).sub(&U256::from_u128(env, st.reward_index));
+        let pending: U256 = U256::from_u128(env, st.balance)
+            .mul(&diff)
+            .div(&U256::from_u128(env, MULTIPLIER));
+        pending.to_u128().unwrap()
     }
 
     fn _update_rewards(env: &Env, mut staking_struct: StakingStruct, id: u64) -> StakingStruct {
@@ -307,17 +304,14 @@ impl YieldDistributorTrait for AssetYieldDistributor {
             return;
         }
 
-        // new rewardIndex = rewardIndex + (reward * MULTIPLIER) / total_supply
         let mut reward_index = get_reward_index(&env);
-        // TODO: 256
-        let reward_index_delta = (reward
-            .checked_mul(MULTIPLIER)
-            .expect("mul overflow")
-            .checked_div(current_total_supply)
-            .expect("div by zero"))
-        .into();
+
+        let reward_index_delta: U256 = U256::from_u128(&env, reward)
+            .mul(&U256::from_u128(&env, MULTIPLIER))
+            .div(&U256::from_u128(&env, current_total_supply));
+
         reward_index = reward_index
-            .checked_add(reward_index_delta)
+            .checked_add(reward_index_delta.to_u128().unwrap())
             .expect("reward index add overflow");
         set_reward_index(&env, reward_index);
         set_previous_distribution(&env, now);

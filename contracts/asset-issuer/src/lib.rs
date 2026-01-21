@@ -92,6 +92,7 @@ impl AssetIssuer {
 
     /// Explicit upgrade, using registry’s AccessControl for UPGRADER_ROLE
     pub fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
+        caller.require_auth();
         let registry = get_registry(&env);
         let reg = AccessControlClient::new(&env, &registry);
 
@@ -145,27 +146,31 @@ impl AssetIssuer {
     // ---------- deposit ----------
 
     pub fn deposit(env: Env, caller: Address, asset_value: u128) -> u32 {
+        caller.require_auth();
         Self::internal_deposit(&env, asset_value, caller.clone(), caller)
     }
 
     pub fn deposit_for(env: Env, caller: Address, asset_value: u128, yld_receiver: Address) -> u32 {
+        caller.require_auth();
         Self::internal_deposit(&env, asset_value, caller, yld_receiver)
     }
 
     /// withdraw(tokenId) – user withdraw for themselves
     pub fn withdraw(env: Env, caller: Address, token_id: u32) {
+        caller.require_auth();
         Self::internal_withdraw(&env, token_id, caller);
     }
 
     /// withdraw(tokenId, owner) – caller triggers withdraw for `_owner`
-    pub fn withdraw_for(env: Env, caller: Address, token_id: u32, owner: Address) {
-        // Caller can be some authorized actor; ownership is still checked within.
-        let _ = caller;
-        Self::internal_withdraw(&env, token_id, owner);
-    }
+    // pub fn withdraw_for(env: Env, caller: Address, token_id: u32, owner: Address) {
+    //     // Caller can be some authorized actor; ownership is still checked within.
+    //     let _ = caller;
+    //     Self::internal_withdraw(&env, token_id, owner);
+    // }
 
     /// withdrawExpired(tokenId) – treasury-only
     pub fn withdraw_expired(env: Env, caller: Address, token_id: u32) {
+        caller.require_auth();
         let asset = Self::assert_setup_done(&env);
         let registry = get_registry(&env);
         let reg = StblRegisterClient::new(&env, &registry);

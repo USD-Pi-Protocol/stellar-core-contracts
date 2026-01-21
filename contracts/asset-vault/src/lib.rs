@@ -119,6 +119,7 @@ impl AssetVault {
 
     /// Explicit upgrade, using registry’s AccessControl for UPGRADER_ROLE
     pub fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
+        caller.require_auth();
         let registry = get_registry(&env);
         let reg = AccessControlClient::new(&env, &registry);
 

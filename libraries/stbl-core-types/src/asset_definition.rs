@@ -17,6 +17,80 @@ pub enum AssetStatus {
 }
 
 // ========================================
+//  AssetType Enum
+// ========================================
+#[contracttype]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AssetType {
+    ERC20,
+    ERC721,
+    Unknown,
+}
+
+// ========================================
+//  ContractType Enum
+// ========================================
+#[contracttype]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ContractType {
+    LT,
+    PT,
+    Unknown,
+}
+
+impl AssetType {
+    pub fn from_code(asset_type: u32) -> Self {
+        match asset_type {
+            1 => AssetType::ERC20,
+            2 => AssetType::ERC721,
+            _ => AssetType::Unknown,
+        }
+    }
+
+    pub fn get_code(&self) -> u32 {
+        match self {
+            AssetType::ERC20 => 1,
+            AssetType::ERC721 => 2,
+            _ => u32::MAX,
+        }
+    }
+
+    pub fn get_string_type(&self, env: &Env) -> String {
+        match self {
+            AssetType::ERC20 => String::from_str(env, "ERC20"),
+            AssetType::ERC721 => String::from_str(env, "ERC721"),
+            AssetType::Unknown => String::from_str(env, "Unknown"),
+        }
+    }
+}
+
+impl ContractType {
+    pub fn from_code(contract_type: u32) -> Self {
+        match contract_type {
+            1 => ContractType::LT,
+            2 => ContractType::PT,
+            _ => ContractType::Unknown,
+        }
+    }
+
+    pub fn get_code(&self) -> u32 {
+        match self {
+            ContractType::LT => 1,
+            ContractType::PT => 2,
+            _ => u32::MAX,
+        }
+    }
+
+    pub fn get_string_type(&self, env: &Env) -> String {
+        match self {
+            ContractType::LT => String::from_str(env, "LT"),
+            ContractType::PT => String::from_str(env, "PT"),
+            ContractType::Unknown => String::from_str(env, "Unknown"),
+        }
+    }
+}
+
+// ========================================
 //  FeeStruct
 // ========================================
 
@@ -105,7 +179,8 @@ pub struct AssetDefinition {
     pub id: u64,
     pub name: String,
     pub description: String,
-    pub contract_type: u32, // uint8 → u32/u16 ok
+    pub asset_type: AssetType,
+    pub contract_type: ContractType,
     pub is_aggregated: bool,
     pub status: AssetStatus,
 
@@ -213,16 +288,6 @@ impl AssetDefinition {
         match &self.reward_distributor {
             Some(addr) => addr == account,
             None => false,
-        }
-    }
-
-    /// Get contract type as string ("ERC20", "ERC721", "Custom", "Unknown")
-    pub fn get_contract_type_string(&self, env: &Env) -> String {
-        match self.contract_type {
-            0 => String::from_str(env, "ERC20"),
-            1 => String::from_str(env, "ERC721"),
-            2 => String::from_str(env, "Custom"),
-            _ => String::from_str(env, "Unknown"),
         }
     }
 }

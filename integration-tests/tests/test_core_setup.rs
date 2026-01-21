@@ -4,7 +4,10 @@ use soroban_sdk::{vec, Bytes, String, Vec};
 
 use stbl_core::StblCoreClient;
 use stbl_core_interfaces::oracle::{AssetOracleClient, ExternalOracleClient};
-use stbl_core_types::{asset_definition::AssetStatus, DEFAULT_ADMIN_ROLE, UPGRADER_ROLE};
+use stbl_core_types::{
+    asset_definition::{AssetStatus, ContractType},
+    DEFAULT_ADMIN_ROLE, UPGRADER_ROLE,
+};
 
 #[test]
 fn test_core_setup() {
@@ -62,7 +65,7 @@ fn test_add_and_setup_asset() {
     let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
     // 1️⃣ Add asset
     let asset_id: u64 =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &true);
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
     assert_eq!(asset_id, 1);
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
     assert_eq!(asset.status, AssetStatus::Initialized);
@@ -127,7 +130,7 @@ fn test_add_and_setup_asset() {
     let asset_data = is_asset_available.unwrap();
     assert_eq!(asset_data.status, AssetStatus::Enabled);
     assert_eq!(asset_data.is_aggregated, true);
-    assert_eq!(asset_data.contract_type, 1);
+    assert_eq!(asset_data.contract_type, ContractType::LT);
     assert_eq!(asset_data.issuer, Some(issuer));
     assert_eq!(asset_data.token, Some(benji_token));
     assert_eq!(asset_data.reward_distributor, Some(distributor));
@@ -150,20 +153,20 @@ fn test_unauthorized_asset_setup_fails() {
 
     assert_eq!(
         register_client
-            .try_add_asset(&system.unauthorized_user, &asset_name, &desc, &1, &true,)
+            .try_add_asset(&system.unauthorized_user, &asset_name, &desc, &1, &1, &true,)
             .is_err(),
         true
     );
 
     assert_eq!(
         register_client
-            .try_add_asset(&system.treasury, &asset_name, &desc, &1, &true,)
+            .try_add_asset(&system.treasury, &asset_name, &desc, &1, &1, &true,)
             .is_err(),
         true
     );
 
     let present_asset_ctr = register_client.fetch_counter();
-    let asset_id = register_client.add_asset(&system.admin, &asset_name, &desc, &1, &true);
+    let asset_id = register_client.add_asset(&system.admin, &asset_name, &desc, &1, &1, &true);
     assert_eq!(present_asset_ctr + 1, asset_id);
     assert_eq!(register_client.fetch_counter(), asset_id);
 
@@ -192,7 +195,7 @@ fn test_invalid_asset_name_fails() {
     let asset_name = String::from_str(env, "");
     let desc = String::from_str(env, "Test Token Description");
 
-    let _asset_id = register_client.add_asset(&system.admin, &asset_name, &desc, &1, &true);
+    let _asset_id = register_client.add_asset(&system.admin, &asset_name, &desc, &1, &1, &true);
 }
 
 #[test]
@@ -206,5 +209,5 @@ fn test_invalid_asset_description_fails() {
     let asset_name = String::from_str(env, "Test Token");
     let desc = String::from_str(env, "");
 
-    let _asset_id = register_client.add_asset(&system.admin, &asset_name, &desc, &1, &true);
+    let _asset_id = register_client.add_asset(&system.admin, &asset_name, &desc, &1, &1, &true);
 }

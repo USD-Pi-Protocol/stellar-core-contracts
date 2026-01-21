@@ -109,7 +109,6 @@ impl StblToken {
     /// bridge_burn: burn tokens using BRIDGE_ROLE access
     pub fn bridge_burn(env: Env, caller: Address, from: Address, amount: u128, data: Bytes) {
         // Skipping auth call since BurnFrom will do that part
-        // caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, BRIDGE_ROLE));
         Pauser::when_not_paused(&env);
 

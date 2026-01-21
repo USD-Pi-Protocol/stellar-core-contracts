@@ -32,7 +32,7 @@ fn test_constructor_and_init_and_add_asset() {
     let name = String::from_str(&env, "USDC");
     let desc = String::from_str(&env, "USD Coin");
 
-    let id = client.add_asset(&deployer, &name, &desc, &0u32, &false);
+    let id = client.add_asset(&deployer, &name, &desc, &1, &1u32, &false);
     assert_eq!(id, 1u64);
 
     // Fetch counter and asset
@@ -136,7 +136,7 @@ fn test_add_asset_invalid_name_panics() {
     let desc = String::from_str(&env, "desc");
 
     // This should panic because name.len() == 0
-    client.add_asset(&admin, &name, &desc, &0u32, &false);
+    client.add_asset(&admin, &name, &desc, &1, &1u32, &false);
 }
 
 #[test]
@@ -154,7 +154,7 @@ fn test_full_setup_and_limit_check() {
     // add asset
     let name = String::from_str(&env, "ASSET");
     let desc = String::from_str(&env, "asset desc");
-    let id = client.add_asset(&admin, &name, &desc, &0u32, &false);
+    let id = client.add_asset(&admin, &name, &desc, &1, &1u32, &false);
 
     // setup asset with valid addresses
     let addr = Address::from_str(&env, DEPLOYER);
@@ -269,6 +269,7 @@ fn test_contract_access_control() {
                 &unauthorized_user,
                 &String::from_str(&env, ""),
                 &String::from_str(&env, ""),
+                &1,
                 &0,
                 &false
             )

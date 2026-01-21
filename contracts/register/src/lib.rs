@@ -12,7 +12,9 @@ use crate::events::{
 };
 use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_types::{
-    asset_definition::{AssetDefinition, AssetStatus, FEES_CONSTANT /*, StblError */},
+    asset_definition::{
+        AssetDefinition, AssetStatus, AssetType, ContractType, FEES_CONSTANT, /*, StblError */
+    },
     errors::StblError,
     utils::{touch_instance, touch_persistent},
     DEFAULT_ADMIN_ROLE, REGISTER_ROLE, UPGRADER_ROLE,
@@ -225,6 +227,7 @@ impl StblRegister {
         caller: Address,
         name: String,
         desc: String,
+        asset_type: u32,
         contract_type: u32,
         agg_type: bool,
     ) -> u64 {
@@ -246,7 +249,8 @@ impl StblRegister {
             id: ctr,
             name,
             description: desc,
-            contract_type,
+            asset_type: AssetType::from_code(asset_type),
+            contract_type: ContractType::from_code(contract_type),
             is_aggregated: agg_type,
             status: AssetStatus::Initialized,
             // the rest remains default/empty for now

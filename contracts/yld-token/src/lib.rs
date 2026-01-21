@@ -55,7 +55,7 @@ fn get_nft_counter(env: &Env) -> u32 {
 }
 
 fn increase_nft_counter(env: &Env) -> u32 {
-    let key = DataKey::Version;
+    let key = DataKey::NftCtr;
     let current_nft_counter = get_nft_counter(env);
     env.storage()
         .persistent()

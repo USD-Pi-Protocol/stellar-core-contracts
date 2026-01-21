@@ -234,7 +234,7 @@ impl AssetYieldDistributor {
             panic!("STBL_Asset_YldMetadatNotFound");
         }
         let metadata: YLDMetadata = metadata.unwrap();
-        if metadata.is_valid() {
+        if !metadata.is_valid() {
             panic!("STBL_YLD_Disabled");
         }
         metadata

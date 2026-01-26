@@ -275,7 +275,7 @@ impl YieldDistributorTrait for AssetYieldDistributor {
 
     fn distribute_reward(env: Env, caller: Address, reward: u128) {
         caller.require_auth();
-        let asset: AssetDefinition = Self::assert_issuer(&env, &caller);
+        let asset: AssetDefinition = Self::fetch_asset_data(&env);
 
         let previous_distribution_timestamp = get_previous_distribution(&env);
         let now = env.ledger().timestamp();

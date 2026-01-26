@@ -1,5 +1,4 @@
 #![no_std]
-use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String, U256};
 
 use crate::events::{
@@ -14,7 +13,7 @@ use stbl_core_interfaces::{
 use stbl_core_types::{
     asset_definition::{AssetDefinition, StakingStruct, YLDMetadata},
     utils::{touch_instance, touch_persistent},
-    PAUSE_ROLE, UPGRADER_ROLE,
+    UPGRADER_ROLE,
 };
 
 pub mod errors;
@@ -147,7 +146,6 @@ impl AssetYieldDistributor {
     pub fn __constructor(env: Env, caller: Address, registry: Address, asset_id: u64) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
-        Pauser::init_pauser(&env);
 
         set_version(&env, 1);
         set_registry(&env, &registry);
@@ -408,7 +406,6 @@ impl YieldDistributorTrait for AssetYieldDistributor {
 }
 
 impl_access_control_for!(AssetYieldDistributor);
-impl_pauser_for!(AssetYieldDistributor, PAUSE_ROLE);
 
 #[cfg(feature = "test-contract")]
 mod test;

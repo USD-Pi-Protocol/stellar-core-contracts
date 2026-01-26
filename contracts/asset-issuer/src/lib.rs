@@ -1,5 +1,4 @@
 #![no_std]
-use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
 
 use crate::events::{
@@ -14,7 +13,7 @@ use stbl_core_interfaces::{
 use stbl_core_types::{
     asset_definition::{AssetDefinition, ContractType, YLDMetadata, FEES_CONSTANT},
     utils::{touch_instance, touch_persistent},
-    PAUSE_ROLE, UPGRADER_ROLE,
+    UPGRADER_ROLE,
 };
 
 pub mod events;
@@ -77,7 +76,6 @@ impl AssetIssuer {
     pub fn __constructor(env: Env, caller: Address, registry: Address, asset_id: u64) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
-        Pauser::init_pauser(&env);
 
         set_version(&env, 1);
         set_registry(&env, &registry);
@@ -422,7 +420,6 @@ impl AssetIssuer {
 }
 
 impl_access_control_for!(AssetIssuer);
-impl_pauser_for!(AssetIssuer, PAUSE_ROLE);
 
 #[cfg(feature = "test-contract")]
 mod test;

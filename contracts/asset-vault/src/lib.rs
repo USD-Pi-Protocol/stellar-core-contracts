@@ -314,6 +314,14 @@ impl VaultTrait for AssetVault {
         let distributor = asset.reward_distributor.unwrap();
         let distributor_client = YieldDistributorClient::new(&env, &distributor);
 
+        let token_client = UsstTokenClient::new(&env, &asset.token.clone().unwrap());
+        let _: () = token_client.approve(
+            &env.current_contract_address(), // token owner
+            &distributor,                    // token spender
+            &(yield_asset as i128),          // fund amount
+            &(env.ledger().sequence() + 100),
+        );
+
         distributor_client.distribute_reward(&env.current_contract_address(), &yield_asset);
 
         set_vault_data(&env, &vault);

@@ -77,12 +77,6 @@ impl AssetIssuer {
     pub fn __constructor(env: Env, caller: Address, registry: Address, asset_id: u64) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
-        AccessControl::grant_role(
-            &env,
-            &caller,
-            &caller,
-            &String::from_str(&env, UPGRADER_ROLE),
-        );
         Pauser::init_pauser(&env);
 
         set_version(&env, 1);

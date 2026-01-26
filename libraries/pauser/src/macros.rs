@@ -5,11 +5,13 @@ macro_rules! impl_pauser_for {
         impl $contract {
             // ---------- Pauser ----------
             pub fn pause(env: soroban_sdk::Env, caller: soroban_sdk::Address) -> bool {
+                caller.require_auth();
                 $crate::Pauser::pause(&env, &caller);
                 true
             }
 
             pub fn unpause(env: soroban_sdk::Env, caller: soroban_sdk::Address) -> bool {
+                caller.require_auth();
                 $crate::Pauser::unpause(&env, &caller);
                 true
             }
@@ -25,12 +27,14 @@ macro_rules! impl_pauser_for {
         impl $contract {
             // ---------- Pauser ----------
             pub fn pause(env: soroban_sdk::Env, caller: soroban_sdk::Address) -> bool {
+                caller.require_auth();
                 AccessControl::require_role(&env, &caller, &String::from_str(&env, $role));
                 $crate::Pauser::pause(&env, &caller);
                 true
             }
 
             pub fn unpause(env: soroban_sdk::Env, caller: soroban_sdk::Address) -> bool {
+                caller.require_auth();
                 AccessControl::require_role(&env, &caller, &String::from_str(&env, $role));
                 $crate::Pauser::unpause(&env, &caller);
                 true

@@ -10,6 +10,7 @@ macro_rules! impl_access_control_for {
                 account: soroban_sdk::Address,
                 role: soroban_sdk::String,
             ) -> bool {
+                caller.require_auth();
                 $crate::AccessControl::grant_role(&env, &caller, &account, &role);
                 true
             }
@@ -20,6 +21,7 @@ macro_rules! impl_access_control_for {
                 account: soroban_sdk::Address,
                 role: soroban_sdk::String,
             ) -> bool {
+                caller.require_auth();
                 $crate::AccessControl::revoke_role(&env, &caller, &account, &role);
                 true
             }
@@ -30,6 +32,7 @@ macro_rules! impl_access_control_for {
                 account: soroban_sdk::Address,
                 role: soroban_sdk::String,
             ) -> bool {
+                caller.require_auth();
                 $crate::AccessControl::renounce_role(&env, &caller, &account, &role);
                 true
             }
@@ -55,6 +58,7 @@ macro_rules! impl_access_control_for {
                 role: soroban_sdk::String,
                 new_admin: soroban_sdk::String,
             ) -> bool {
+                caller.require_auth();
                 $crate::AccessControl::update_role_admin(&env, &caller, &role, &new_admin);
                 true
             }

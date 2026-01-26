@@ -149,9 +149,6 @@ impl AssetVault {
     // ---------- is_valid_issuer modifier ----------
     fn assert_issuer(env: &Env, caller: &Address) -> AssetDefinition {
         let asset_data: AssetDefinition = Self::fetch_asset_data(env);
-        if !asset_data.is_active() {
-            panic!("STBL_Asset_NotInitialized");
-        }
         if !asset_data.is_issuer(caller) {
             panic!("STBL_Asset_InvalidIssuer");
         }

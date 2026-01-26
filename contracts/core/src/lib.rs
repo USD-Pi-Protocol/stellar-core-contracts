@@ -138,9 +138,6 @@ impl StblCore {
         if !asset_data.is_issuer(&caller) {
             panic!("STBL_UnauthorizedIssuer");
         }
-        if !asset_data.is_active() {
-            panic!("STBL_AssetDisabled");
-        }
 
         // Check deposit limit via registry.isDepositLimitReached(_id, amount)
         let limit_reached: bool =
@@ -202,9 +199,6 @@ impl StblCore {
 
         if !asset_data.is_issuer(&caller) {
             panic!("STBL_UnauthorizedIssuer");
-        }
-        if !asset_data.is_active() {
-            panic!("STBL_AssetDisabled");
         }
 
         // burn USST and YLD

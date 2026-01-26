@@ -9,9 +9,7 @@ use soroban_sdk::{vec, Address, Bytes, Env, String, Vec};
 use register::StblRegisterClient;
 use stbl_core::StblCore;
 use stbl_core_interfaces::{
-    access_control::AccessControlClient,
-    oracle::{AssetOracleClient, ExternalOracleClient},
-    stbl_token::StblTokenClient,
+    access_control::AccessControlClient, oracle::ExternalOracleClient, stbl_token::StblTokenClient,
 };
 use stbl_core_types::MINTER_ROLE;
 
@@ -98,13 +96,17 @@ impl TestIntegratedSystem {
         let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
         let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
         rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
+        let init_price_decimal: u32 = 9;
+        let init_price_threshold: u64 = 60;
         let oracle = env.register(
             asset_oracle::AssetOracle,
-            (system.admin.clone(), rwa_oracle.clone()),
+            (
+                system.admin.clone(),
+                rwa_oracle.clone(),
+                &init_price_decimal,
+                &init_price_threshold,
+            ),
         );
-        let oracle_client = AssetOracleClient::new(&env, &oracle);
-        oracle_client.set_price_decimals(&system.admin, &9);
-        oracle_client.set_price_threshold(&system.admin, &60);
 
         let issuer = env.register(
             asset_issuer::AssetIssuer,

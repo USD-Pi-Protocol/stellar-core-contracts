@@ -19,16 +19,25 @@ fn test_oracle_config() {
 
     // Prepare admin and token addresses
     let admin = Address::from_str(&env, ADMIN);
+    let init_price_decimal: u32 = 1;
+    let init_price_threshold: u64 = 1;
 
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(&env, &rwa_oracle);
     rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
     let oracle = env.register(
         asset_oracle::AssetOracle,
-        (admin.clone(), rwa_oracle.clone()),
+        (
+            admin.clone(),
+            rwa_oracle.clone(),
+            &init_price_decimal,
+            &init_price_threshold,
+        ),
     );
     let oracle_client = AssetOracleClient::new(&env, &oracle);
     assert_eq!(oracle_client.is_enabled(), true);
+    assert_eq!(oracle_client.fetch_price_threshold(), init_price_threshold);
+    assert_eq!(oracle_client.get_price_decimals(), init_price_decimal);
     oracle_client.set_price_decimals(&admin, &9);
     oracle_client.set_price_threshold(&admin, &60);
 
@@ -56,13 +65,20 @@ fn test_enable_flag_update() {
 
     // Prepare admin and token addresses
     let admin = Address::from_str(&env, ADMIN);
+    let init_price_decimal: u32 = 1;
+    let init_price_threshold: u64 = 1;
 
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(&env, &rwa_oracle);
     rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
     let oracle = env.register(
         asset_oracle::AssetOracle,
-        (admin.clone(), rwa_oracle.clone()),
+        (
+            admin.clone(),
+            rwa_oracle.clone(),
+            &init_price_decimal,
+            &init_price_threshold,
+        ),
     );
     let oracle_client = AssetOracleClient::new(&env, &oracle);
     assert_eq!(oracle_client.is_enabled(), true);
@@ -76,6 +92,8 @@ fn test_unauthorized_calls() {
 
     // Prepare admin and token addresses
     let admin = Address::from_str(&env, ADMIN);
+    let init_price_decimal: u32 = 1;
+    let init_price_threshold: u64 = 1;
     let unauthorized_user: Address = Address::from_str(&env, UNAUTHORIZED_USER);
 
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (admin.clone(),));
@@ -83,7 +101,12 @@ fn test_unauthorized_calls() {
     rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
     let oracle = env.register(
         asset_oracle::AssetOracle,
-        (admin.clone(), rwa_oracle.clone()),
+        (
+            admin.clone(),
+            rwa_oracle.clone(),
+            &init_price_decimal,
+            &init_price_threshold,
+        ),
     );
     let oracle_client = AssetOracleClient::new(&env, &oracle);
 
@@ -129,6 +152,8 @@ fn test_price_calculation() {
 
     // Prepare admin and token addresses
     let admin = Address::from_str(&env, ADMIN);
+    let init_price_decimal: u32 = 1;
+    let init_price_threshold: u64 = 1;
 
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(&env, &rwa_oracle);
@@ -136,7 +161,12 @@ fn test_price_calculation() {
     rwa_oracle_client.set_price_data(&current_price, &env.ledger().timestamp());
     let oracle = env.register(
         asset_oracle::AssetOracle,
-        (admin.clone(), rwa_oracle.clone()),
+        (
+            admin.clone(),
+            rwa_oracle.clone(),
+            &init_price_decimal,
+            &init_price_threshold,
+        ),
     );
 
     let oracle_client = AssetOracleClient::new(&env, &oracle);
@@ -206,13 +236,20 @@ fn try_price_threshold() {
 
     // Prepare admin and token addresses
     let admin = Address::from_str(&env, ADMIN);
+    let init_price_decimal: u32 = 1;
+    let init_price_threshold: u64 = 1;
 
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(&env, &rwa_oracle);
     rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
     let oracle = env.register(
         asset_oracle::AssetOracle,
-        (admin.clone(), rwa_oracle.clone()),
+        (
+            admin.clone(),
+            rwa_oracle.clone(),
+            &init_price_decimal,
+            &init_price_threshold,
+        ),
     );
     let oracle_client = AssetOracleClient::new(&env, &oracle);
     oracle_client.set_price_decimals(&admin, &9);

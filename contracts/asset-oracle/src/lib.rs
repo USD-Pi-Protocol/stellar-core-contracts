@@ -84,7 +84,13 @@ pub struct AssetOracle;
 
 #[contractimpl]
 impl AssetOracle {
-    pub fn __constructor(env: Env, caller: Address, rwa_oracle: Address) {
+    pub fn __constructor(
+        env: Env,
+        caller: Address,
+        rwa_oracle: Address,
+        price_decimals: u32,
+        price_threshold: u64,
+    ) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
         AccessControl::grant_role(
@@ -94,11 +100,10 @@ impl AssetOracle {
             &String::from_str(&env, UPGRADER_ROLE),
         );
 
-        // TODO: Should be enabled by default
         update_flag(&env, true);
         set_rwa_oracle(&env, &rwa_oracle);
-        set_price_decimals(&env, &0);
-        set_price_threshold(&env, &0);
+        set_price_decimals(&env, &price_decimals);
+        set_price_threshold(&env, &price_threshold);
     }
 
     /// Explicit upgrade, using registry’s AccessControl for UPGRADER_ROLE

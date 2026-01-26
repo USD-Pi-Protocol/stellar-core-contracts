@@ -193,7 +193,7 @@ impl YldToken {
         Pauser::when_not_paused(&env);
 
         let mut yld_metadata: YLDMetadata = is_yld_transferable(&env, token_id);
-        if Base::owner_of(&env, yld_metadata.asset_id as u32) != from {
+        if Base::owner_of(&env, token_id) != from {
             panic!("STBL_YLD_NotOwner");
         }
 

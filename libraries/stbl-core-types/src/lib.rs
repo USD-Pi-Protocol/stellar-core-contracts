@@ -12,3 +12,4 @@ pub const MINTER_ROLE: &str = "MINTER_ROLE";
 pub const LIST_MANAGER_ROLE: &str = "LIST_MANAGER_ROLE";
 pub const REGISTER_ROLE: &str = "REGISTER_ROLE";
 pub const UPGRADER_ROLE: &str = "UPGRADER_ROLE";
+pub const EMERGENCY_ROLE: &str = "EMERGENCY_ROLE";

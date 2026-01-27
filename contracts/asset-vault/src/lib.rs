@@ -13,7 +13,7 @@ use stbl_core_interfaces::{
 use stbl_core_types::{
     asset_definition::{AssetDefinition, ContractType, VaultStruct, YLDMetadata},
     utils::{touch_instance, touch_persistent},
-    UPGRADER_ROLE,
+    EMERGENCY_ROLE, UPGRADER_ROLE,
 };
 
 pub mod events;
@@ -351,6 +351,9 @@ impl VaultTrait for AssetVault {
         let reg_client = StblRegisterClient::new(&env, &registry);
 
         let treasury = reg_client.fetch_treasury();
+        if treasury != caller {
+            panic!("STBL_UnauthorizedCaller");
+        }
 
         let asset_id = get_asset_id(&env);
         let asset: AssetDefinition = reg_client.fetch_asset_data(&asset_id).unwrap();
@@ -359,6 +362,7 @@ impl VaultTrait for AssetVault {
 
         let total_fees =
             vault.deposit_fees + vault.withdraw_fees + vault.yield_fees + vault.insurance_fees;
+        assert_eq!(total_fees != 0, true, "WithdrawFees: Zero Fees to withdraw");
 
         let token = asset.token.unwrap();
         let token_client = UsstTokenClient::new(&env, &token);
@@ -392,6 +396,7 @@ impl VaultTrait for AssetVault {
 
     fn emergency_withdraw(env: Env, caller: Address) {
         caller.require_auth();
+        AccessControl::require_role(&env, &caller, &String::from_str(&env, EMERGENCY_ROLE));
 
         let registry = get_registry(&env);
         let reg_client = StblRegisterClient::new(&env, &registry);
@@ -404,6 +409,15 @@ impl VaultTrait for AssetVault {
         if asset.is_active() {
             panic!("STBL_AssetActive");
         }
+        let vault: VaultStruct = get_vault_data(&env);
+
+        let total_fees =
+            vault.deposit_fees + vault.withdraw_fees + vault.yield_fees + vault.insurance_fees;
+        assert_eq!(
+            total_fees == 0,
+            true,
+            "EmergencyWithdraw: Can not continue due to non-zero Fees"
+        );
 
         let token = asset.token.unwrap();
         let token_client = UsstTokenClient::new(&env, &token);

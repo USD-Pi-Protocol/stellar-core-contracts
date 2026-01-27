@@ -180,7 +180,6 @@ impl OracleTrait for AssetOracle {
     fn fetch_price(env: Env) -> u128 {
         if !is_enabled(&env) {
             panic!("OracleError::OracleDisabled");
-            // panic_with_error!(env, OracleError::OracleDisabled);
         }
         // Load external oracle
         let rwa_addr = get_rwa_oracle(&env);
@@ -188,13 +187,16 @@ impl OracleTrait for AssetOracle {
 
         let (price, timestamp) = rwa.get_price_data();
 
+        if price == 0 {
+            panic!("OracleError::OracleInvalidPrice");
+        }
+
         let threshold = get_price_threshold(&env);
         let now = env.ledger().timestamp();
 
         // Stale price check
         if timestamp + threshold <= now {
             panic!("OracleError::OracleStalePrice");
-            // panic_with_error!(env, OracleError::OracleStalePrice);
         }
 
         price

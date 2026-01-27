@@ -1,7 +1,7 @@
 #![no_std]
 
 use soroban_sdk::{contracttype, Address, Env};
-use stbl_core_types::utils::touch_persistent;
+use stbl_core_types::utils::touch_instance;
 
 use crate::events::{Paused, Unpaused};
 pub mod events;
@@ -25,15 +25,15 @@ pub struct Pauser;
 impl Pauser {
     pub fn init_pauser(env: &Env) {
         let key = get_key();
-        match env.storage().persistent().get(&key) {
+        match env.storage().instance().get(&key) {
             Some(value) => {
                 if value {}
                 panic!("Pauser: State already Initialized");
             }
             None => {}
         };
-        env.storage().persistent().set(&key, &false);
-        touch_persistent(&env, &key);
+        env.storage().instance().set(&key, &false);
+        touch_instance(&env);
     }
 
     // -------------------
@@ -41,14 +41,14 @@ impl Pauser {
     // -------------------
     pub fn is_paused(env: &Env) -> bool {
         let key = get_key();
-        touch_persistent(&env, &key);
-        env.storage().persistent().get(&key).unwrap_or(false)
+        touch_instance(&env);
+        env.storage().instance().get(&key).unwrap_or(false)
     }
 
     fn _paused(env: &Env, flag: bool) {
         let key = get_key();
-        env.storage().persistent().set(&key, &flag);
-        touch_persistent(&env, &key);
+        env.storage().instance().set(&key, &flag);
+        touch_instance(&env);
     }
 
     // -------------------

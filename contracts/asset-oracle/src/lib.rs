@@ -1,6 +1,6 @@
 #![no_std]
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String, U256};
-use stbl_core_types::{utils::touch_persistent, DEFAULT_ADMIN_ROLE, UPGRADER_ROLE};
+use stbl_core_types::{utils::touch_instance, DEFAULT_ADMIN_ROLE, UPGRADER_ROLE};
 
 use crate::events::{
     ContractUpgradedEvent, OracleDisabledEvent, OracleEnabledEvent, OracleSetDecimalsEvent,
@@ -26,9 +26,9 @@ pub enum DataKey {
 
 fn is_enabled(env: &Env) -> bool {
     let key = DataKey::Enabled;
-    match env.storage().persistent().get(&key) {
+    match env.storage().instance().get(&key) {
         Some(value) => {
-            touch_persistent(&env, &key);
+            touch_instance(&env);
             value
         }
         None => false,
@@ -37,44 +37,44 @@ fn is_enabled(env: &Env) -> bool {
 
 fn get_rwa_oracle(env: &Env) -> Address {
     let key = DataKey::RwaOracle;
-    touch_persistent(&env, &key);
-    env.storage().persistent().get(&key).unwrap()
+    touch_instance(&env);
+    env.storage().instance().get(&key).unwrap()
 }
 
 fn get_price_decimals(env: &Env) -> u32 {
     let key = DataKey::PriceDecimals;
-    touch_persistent(&env, &key);
-    env.storage().persistent().get(&key).unwrap()
+    touch_instance(&env);
+    env.storage().instance().get(&key).unwrap()
 }
 
 fn get_price_threshold(env: &Env) -> u64 {
     let key = DataKey::PriceThreshold;
-    touch_persistent(&env, &key);
-    env.storage().persistent().get(&key).unwrap()
+    touch_instance(&env);
+    env.storage().instance().get(&key).unwrap()
 }
 
 fn update_flag(env: &Env, flag: bool) {
     let key = DataKey::Enabled;
-    env.storage().persistent().set(&key, &flag);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, &flag);
+    touch_instance(&env);
 }
 
 fn set_rwa_oracle(env: &Env, rwa_oracle: &Address) {
     let key = DataKey::RwaOracle;
-    env.storage().persistent().set(&key, rwa_oracle);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, rwa_oracle);
+    touch_instance(&env);
 }
 
 fn set_price_decimals(env: &Env, decimals: &u32) {
     let key = DataKey::PriceDecimals;
-    env.storage().persistent().set(&key, decimals);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, decimals);
+    touch_instance(&env);
 }
 
 fn set_price_threshold(env: &Env, threshold: &u64) {
     let key = DataKey::PriceThreshold;
-    env.storage().persistent().set(&key, threshold);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, threshold);
+    touch_instance(&env);
 }
 
 // ----------------- main contract -----------------

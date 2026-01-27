@@ -4,7 +4,6 @@ use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, St
 use crate::events::{
     ContractUpgradedEvent, DepositAssetEvent, WithdrawAssetEvent, WithdrawAssetTreasuryEvent,
 };
-use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_interfaces::{
     access_control::AccessControlClient, core::StblCoreClient, oracle::AssetOracleClient,
     register::StblRegisterClient, vault::VaultClient, yield_distributor::YieldDistributorClient,
@@ -12,7 +11,7 @@ use stbl_core_interfaces::{
 };
 use stbl_core_types::{
     asset_definition::{AssetDefinition, ContractType, YLDMetadata, FEES_CONSTANT},
-    utils::{touch_instance, touch_persistent},
+    utils::touch_instance,
     UPGRADER_ROLE,
 };
 
@@ -44,26 +43,26 @@ fn set_version(env: &Env, version: u64) {
 
 fn get_registry(env: &Env) -> Address {
     let key = DataKey::Registry;
-    touch_persistent(&env, &key);
-    env.storage().persistent().get(&key).unwrap()
+    touch_instance(env);
+    env.storage().instance().get(&key).unwrap()
 }
 
 fn set_registry(env: &Env, address: &Address) {
     let key = DataKey::Registry;
-    env.storage().persistent().set(&key, address);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, address);
+    touch_instance(env);
 }
 
 fn get_asset_id(env: &Env) -> u64 {
     let key = DataKey::AssetId;
-    touch_persistent(&env, &key);
-    env.storage().persistent().get(&key).unwrap()
+    touch_instance(env);
+    env.storage().instance().get(&key).unwrap()
 }
 
 fn set_asset_id(env: &Env, asset_id: u64) {
     let key = DataKey::AssetId;
-    env.storage().persistent().set(&key, &asset_id);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, &asset_id);
+    touch_instance(env);
 }
 
 // ----------------- main contract -----------------
@@ -75,7 +74,6 @@ pub struct AssetIssuer;
 impl AssetIssuer {
     pub fn __constructor(env: Env, caller: Address, registry: Address, asset_id: u64) {
         caller.require_auth();
-        AccessControl::init_access_control(&env, &caller);
 
         set_version(&env, 1);
         set_registry(&env, &registry);
@@ -418,8 +416,6 @@ impl AssetIssuer {
         meta
     }
 }
-
-impl_access_control_for!(AssetIssuer);
 
 #[cfg(feature = "test-contract")]
 mod test;

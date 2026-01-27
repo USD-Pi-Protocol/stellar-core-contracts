@@ -28,13 +28,8 @@ pub const MAX_CAP: u128 = 10u128.pow(28);
 
 fn get_version(env: &Env) -> u64 {
     let key = DataKey::Version;
-    match env.storage().instance().get(&key) {
-        Some(value) => {
-            touch_persistent(env, &key);
-            value
-        }
-        None => 0,
-    }
+    touch_instance(env);
+    env.storage().instance().get(&key).unwrap_or(0)
 }
 
 fn set_version(env: &Env, version: u64) {
@@ -45,9 +40,9 @@ fn set_version(env: &Env, version: u64) {
 
 fn get_nft_counter(env: &Env) -> u32 {
     let key = DataKey::NftCtr;
-    match env.storage().persistent().get(&key) {
+    match env.storage().instance().get(&key) {
         Some(value) => {
-            touch_persistent(env, &key);
+            touch_instance(env);
             value
         }
         None => 0,
@@ -58,9 +53,9 @@ fn increase_nft_counter(env: &Env) -> u32 {
     let key = DataKey::NftCtr;
     let current_nft_counter = get_nft_counter(env);
     env.storage()
-        .persistent()
+        .instance()
         .set(&key, &(current_nft_counter + 1));
-    touch_persistent(env, &key);
+    touch_instance(env);
     current_nft_counter + 1
 }
 
@@ -113,6 +108,7 @@ impl YldToken {
         );
         Pauser::init_pauser(&env);
 
+        set_version(&env, 1);
         Base::set_metadata(
             &env,
             base_uri,
@@ -150,6 +146,10 @@ impl YldToken {
 
     pub fn get_nft_data(env: Env, token_id: u32) -> Option<YLDMetadata> {
         get_yld_metadata(&env, token_id)
+    }
+
+    pub fn get_nft_counter(env: Env) -> u32 {
+        get_nft_counter(&env)
     }
 
     pub fn version(env: Env) -> u64 {

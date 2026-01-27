@@ -54,9 +54,9 @@ fn set_version(env: &Env, version: u64) {
 
 fn get_asset_counter(env: &Env) -> u64 {
     let key = DataKey::AssetCounter;
-    match env.storage().persistent().get(&key) {
+    match env.storage().instance().get(&key) {
         Some(value) => {
-            touch_persistent(&env, &key);
+            touch_instance(&env);
             value
         }
         None => 0,
@@ -65,56 +65,56 @@ fn get_asset_counter(env: &Env) -> u64 {
 
 fn set_asset_counter(env: &Env, ctr: u64) {
     let key = DataKey::AssetCounter;
-    env.storage().persistent().set(&key, &ctr);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, &ctr);
+    touch_instance(&env);
 }
 
 fn get_yld_address(env: &Env) -> Address {
     let key = DataKey::YLD;
-    touch_persistent(&env, &key);
-    env.storage().persistent().get(&key).unwrap()
+    touch_instance(&env);
+    env.storage().instance().get(&key).unwrap()
 }
 
 fn set_yld_address(env: &Env, address: &Address) {
     let key = DataKey::YLD;
-    env.storage().persistent().set(&key, address);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, address);
+    touch_instance(&env);
 }
 
 fn get_usst_address(env: &Env) -> Address {
     let key = DataKey::USST;
-    touch_persistent(&env, &key);
-    env.storage().persistent().get(&key).unwrap()
+    touch_instance(&env);
+    env.storage().instance().get(&key).unwrap()
 }
 
 fn set_usst_address(env: &Env, address: &Address) {
     let key = DataKey::USST;
-    env.storage().persistent().set(&key, address);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, address);
+    touch_instance(&env);
 }
 
 fn get_core_address(env: &Env) -> Address {
     let key = DataKey::Core;
-    touch_persistent(&env, &key);
-    env.storage().persistent().get(&key).unwrap()
+    touch_instance(&env);
+    env.storage().instance().get(&key).unwrap()
 }
 
 fn set_core_address(env: &Env, address: &Address) {
     let key = DataKey::Core;
-    env.storage().persistent().set(&key, address);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, address);
+    touch_instance(&env);
 }
 
 fn get_treasury_address(env: &Env) -> Address {
     let key = DataKey::Treasury;
-    touch_persistent(&env, &key);
-    env.storage().persistent().get(&key).unwrap()
+    touch_instance(&env);
+    env.storage().instance().get(&key).unwrap()
 }
 
 fn set_treasury_address(env: &Env, address: &Address) {
     let key = DataKey::Treasury;
-    env.storage().persistent().set(&key, address);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, address);
+    touch_instance(&env);
 }
 
 fn get_asset(env: &Env, id: u64) -> Option<AssetDefinition> {
@@ -197,6 +197,15 @@ impl StblRegister {
         env.events().publish_event(&ContractUpgradedEvent {
             new_impl: new_wasm_hash,
         });
+    }
+
+    /// Authorizes contract upgrades and increments version counter
+    pub fn update_state_ttl(env: Env, is_instance: bool, key: BytesN<32>) {
+        if is_instance {
+            touch_instance(&env);
+        } else {
+            touch_persistent(&env, &key);
+        }
     }
 
     pub fn version(env: Env) -> u64 {

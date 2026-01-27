@@ -1,6 +1,6 @@
 #![no_std]
 use soroban_sdk::{contracttype, Address, Env, String};
-use stbl_core_types::utils::touch_persistent;
+use stbl_core_types::utils::{touch_instance, touch_persistent};
 
 use crate::events::{RoleAdminChanged, RoleGranted, RoleRevoked};
 
@@ -32,14 +32,14 @@ impl AccessControl {
     pub fn init_access_control(env: &Env, account: &Address) {
         let role: String = String::from_str(env, "DEFAULT_ADMIN_ROLE");
         let key = DataKey::Init;
-        let is_init_already: bool = env.storage().persistent().get(&key).unwrap_or(false);
+        let is_init_already: bool = env.storage().instance().get(&key).unwrap_or(false);
         assert_eq!(
             is_init_already, false,
             "Access Control: State already Initialized"
         );
         AccessControl::_grant_role(env, account, &role);
-        env.storage().persistent().set(&key, &true);
-        touch_persistent(&env, &key);
+        env.storage().instance().set(&key, &true);
+        touch_instance(&env);
         env.events().publish_event(&RoleGranted {
             role,
             caller: account.clone(),
@@ -66,9 +66,9 @@ impl AccessControl {
     // -------------------
     pub fn get_role_admin(env: &Env, role: &String) -> String {
         let key = get_role_admin_key(role);
-        match env.storage().persistent().get(&key) {
+        match env.storage().instance().get(&key) {
             Some(value) => {
-                touch_persistent(&env, &key);
+                touch_instance(&env);
                 value
             }
             None => String::from_str(env, "DEFAULT_ADMIN_ROLE"),
@@ -77,8 +77,8 @@ impl AccessControl {
 
     fn _update_role_admin(env: &Env, role: &String, new_admin_role: &String) {
         let key = get_role_admin_key(role);
-        env.storage().persistent().set(&key, new_admin_role);
-        touch_persistent(&env, &key);
+        env.storage().instance().set(&key, new_admin_role);
+        touch_instance(&env);
     }
 
     // -------------------

@@ -12,7 +12,7 @@ use stbl_core_interfaces::{
 };
 use stbl_core_types::{
     asset_definition::{AssetDefinition, ContractType, VaultStruct, YLDMetadata},
-    utils::{touch_instance, touch_persistent},
+    utils::touch_instance,
     EMERGENCY_ROLE, UPGRADER_ROLE,
 };
 
@@ -45,33 +45,33 @@ fn set_version(env: &Env, version: u64) {
 
 fn get_registry(env: &Env) -> Address {
     let key = DataKey::Registry;
-    touch_persistent(&env, &key);
-    env.storage().persistent().get(&key).unwrap()
+    touch_instance(env);
+    env.storage().instance().get(&key).unwrap()
 }
 
 fn set_registry(env: &Env, address: &Address) {
     let key = DataKey::Registry;
-    env.storage().persistent().set(&key, address);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, address);
+    touch_instance(env);
 }
 
 fn get_asset_id(env: &Env) -> u64 {
     let key = DataKey::AssetId;
-    touch_persistent(&env, &key);
-    env.storage().persistent().get(&key).unwrap()
+    touch_instance(env);
+    env.storage().instance().get(&key).unwrap()
 }
 
 fn set_asset_id(env: &Env, asset_id: u64) {
     let key = DataKey::AssetId;
-    env.storage().persistent().set(&key, &asset_id);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, &asset_id);
+    touch_instance(env);
 }
 
 fn get_vault_data(env: &Env) -> VaultStruct {
     let key = DataKey::VaultData;
-    match env.storage().persistent().get(&key) {
+    match env.storage().instance().get(&key) {
         Some(value) => {
-            touch_persistent(&env, &key);
+            touch_instance(env);
             return value;
         }
         None => VaultStruct {
@@ -89,8 +89,8 @@ fn get_vault_data(env: &Env) -> VaultStruct {
 
 fn set_vault_data(env: &Env, data: &VaultStruct) {
     let key = DataKey::VaultData;
-    env.storage().persistent().set(&key, data);
-    touch_persistent(&env, &key);
+    env.storage().instance().set(&key, data);
+    touch_instance(env);
 }
 
 // ----------------- main contract -----------------

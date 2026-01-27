@@ -92,6 +92,7 @@ impl UsstToken {
         );
         Pauser::init_pauser(&env);
 
+        set_version(&env, 1);
         Base::set_metadata(
             &env,
             18,

@@ -101,9 +101,16 @@ fn test_deposit_asset() {
     benji_token_client.approve(&system.alice, &vault, &(deposit_amount as i128), &60);
 
     // 4️⃣ Deposit Issuer Token to Mint Usst (core → usst + yld)
+    env.cost_estimate().budget().reset_unlimited();
     let token_id = asset_issuer.deposit(&system.alice, &deposit_amount);
 
     assert_eq!(token_id, 1);
+
+    let cpu = env.cost_estimate().budget().cpu_instruction_cost();
+    let mem = env.cost_estimate().budget().memory_bytes_cost();
+
+    println!("CPU instructions used: {}", cpu);
+    println!("Memory bytes used: {}", mem);
 
     let is_yld_metadata = yld_nft_client.get_nft_data(&token_id);
     assert_eq!(is_yld_metadata.is_some(), true);

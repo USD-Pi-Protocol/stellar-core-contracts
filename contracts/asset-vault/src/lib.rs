@@ -11,7 +11,7 @@ use stbl_core_interfaces::{
     usst_token::UsstTokenClient, vault::VaultTrait, yield_distributor::YieldDistributorClient,
 };
 use stbl_core_types::{
-    asset_definition::{AssetDefinition, VaultStruct, YLDMetadata},
+    asset_definition::{AssetDefinition, ContractType, VaultStruct, YLDMetadata},
     utils::{touch_instance, touch_persistent},
     UPGRADER_ROLE,
 };
@@ -286,6 +286,14 @@ impl VaultTrait for AssetVault {
 
         let asset: AssetDefinition = Self::fetch_asset_data(&env);
 
+        if asset.contract_type == ContractType::LT || asset.contract_type == ContractType::PT {
+            let registry = get_registry(&env);
+            let reg_client = StblRegisterClient::new(&env, &registry);
+            let treasury = reg_client.fetch_treasury();
+            if caller != treasury {
+                panic!("STBL_UnauthorizedCaller");
+            }
+        }
         let mut vault = get_vault_data(&env);
 
         let oracle = asset.oracle.clone().unwrap();

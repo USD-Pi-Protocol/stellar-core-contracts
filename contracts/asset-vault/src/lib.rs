@@ -324,7 +324,7 @@ impl VaultTrait for AssetVault {
             &env.current_contract_address(), // token owner
             &distributor,                    // token spender
             &(yield_asset as i128),          // fund amount
-            &(env.ledger().sequence() + 100),
+            &(env.ledger().max_live_until_ledger()),
         );
 
         distributor_client.distribute_reward(&env.current_contract_address(), &yield_asset);

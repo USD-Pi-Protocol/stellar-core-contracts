@@ -112,6 +112,9 @@ fn test_deposit_asset() {
     println!("CPU instructions used: {}", cpu);
     println!("Memory bytes used: {}", mem);
 
+    assert!(cpu < 3_000_000, "deposit gas too high");
+    assert!(mem < 500_000, "deposit memory too high");
+
     let is_yld_metadata = yld_nft_client.get_nft_data(&token_id);
     assert_eq!(is_yld_metadata.is_some(), true);
     let yld_metadata = is_yld_metadata.unwrap();

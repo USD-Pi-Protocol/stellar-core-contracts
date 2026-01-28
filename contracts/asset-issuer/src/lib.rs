@@ -313,7 +313,7 @@ impl AssetIssuer {
         let now = env.ledger().timestamp();
 
         if asset.contract_type == ContractType::LT
-            && yld_metadata.deposit_timestamp + yld_metadata.fees.duration < now
+            && yld_metadata.deposit_timestamp + yld_metadata.fees.duration > now
         {
             panic!("STBL_Asset_WithdrawDurationNotReached");
         }

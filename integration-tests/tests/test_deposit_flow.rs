@@ -102,7 +102,7 @@ fn test_deposit_asset() {
 
     // 4️⃣ Deposit Issuer Token to Mint Usst (core → usst + yld)
     env.cost_estimate().budget().reset_unlimited();
-    let token_id = asset_issuer.deposit(&system.alice, &deposit_amount);
+    let token_id = asset_issuer.deposit(&system.alice, &deposit_amount, &None);
 
     assert_eq!(token_id, 1);
 
@@ -157,7 +157,7 @@ fn test_deposit_without_approval_fails() {
     let deposit_amount: u128 = u128::pow(10, 20);
 
     // // ❌ No approve() call
-    issuer_client.deposit(&system.alice, &deposit_amount);
+    issuer_client.deposit(&system.alice, &deposit_amount, &None);
 }
 
 #[test]
@@ -188,7 +188,7 @@ fn test_deposit_with_insufficient_balance_fails() {
     let deposit_amount: u128 = u128::pow(10, 22);
     token_client.approve(&system.alice, &vault, &(deposit_amount as i128), &60);
     // // ❌ InsufficientBalance call
-    issuer_client.deposit(&system.alice, &deposit_amount);
+    issuer_client.deposit(&system.alice, &deposit_amount, &None);
 }
 
 #[test]
@@ -221,5 +221,38 @@ fn test_deposit_with_limit_exceeds_fails() {
     let deposit_amount: u128 = u128::pow(10, 20);
     token_client.approve(&system.alice, &vault, &(deposit_amount as i128), &60);
     // // ❌ InsufficientBalance call
-    issuer_client.deposit(&system.alice, &deposit_amount);
+    issuer_client.deposit(&system.alice, &deposit_amount, &None);
+}
+
+#[test]
+#[should_panic(expected = "STBL_SlippageExceeded")]
+fn test_deposit_with_slippage_exceeded() {
+    let system = TestIntegratedSystem::deploy();
+    let env = &system.env;
+
+    let register_client = register::StblRegisterClient::new(env, &system.registry);
+
+    let asset_name: String = String::from_str(&env, "BenJi");
+    let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
+    let asset_id: u64 = system.deploy_and_setup_asset(asset_name, description);
+
+    register_client.set_limit(&system.admin, &asset_id, &10);
+
+    let asset = register_client.fetch_asset_data(&asset_id).unwrap();
+
+    let token: Address = asset.token.clone().unwrap();
+    let issuer: Address = asset.issuer.clone().unwrap();
+    let vault: Address = asset.vault.clone().unwrap();
+
+    // log!(env, "Deployed Token State {:?}", token);
+
+    let issuer_client = AssetIssuerClient::new(env, &issuer);
+
+    // Mint issuer tokens
+    system.mint_tokens(&token);
+    let token_client = StblTokenClient::new(env, &token);
+    let deposit_amount: u128 = u128::pow(10, 20);
+    token_client.approve(&system.alice, &vault, &(deposit_amount as i128), &60);
+    // // ❌ InsufficientBalance call
+    issuer_client.deposit(&system.alice, &deposit_amount, &Some(deposit_amount));
 }

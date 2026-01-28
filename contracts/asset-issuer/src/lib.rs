@@ -135,20 +135,36 @@ impl AssetIssuer {
 
     // ---------- deposit ----------
 
-    pub fn deposit(env: Env, caller: Address, asset_value: u128) -> u32 {
+    pub fn deposit(
+        env: Env,
+        caller: Address,
+        asset_value: u128,
+        min_usst_receive: Option<u128>,
+    ) -> u32 {
         caller.require_auth();
-        Self::internal_deposit(&env, asset_value, caller.clone(), caller)
+        Self::internal_deposit(&env, asset_value, caller.clone(), caller, min_usst_receive)
     }
 
-    pub fn deposit_for(env: Env, caller: Address, asset_value: u128, yld_receiver: Address) -> u32 {
+    pub fn deposit_for(
+        env: Env,
+        caller: Address,
+        asset_value: u128,
+        yld_receiver: Address,
+        min_usst_receive: Option<u128>,
+    ) -> u32 {
         caller.require_auth();
-        Self::internal_deposit(&env, asset_value, caller, yld_receiver)
+        Self::internal_deposit(&env, asset_value, caller, yld_receiver, min_usst_receive)
     }
 
     /// withdraw(tokenId) – user withdraw for themselves
-    pub fn withdraw(env: Env, caller: Address, token_id: u32) {
+    pub fn withdraw(env: Env, caller: Address, token_id: u32, min_asset_receive: Option<u128>) {
         caller.require_auth();
-        Self::internal_withdraw(&env, token_id, caller);
+        let asset_out_value = Self::internal_withdraw(&env, token_id, caller);
+        if min_asset_receive.is_some() {
+            if asset_out_value < min_asset_receive.unwrap() {
+                panic!("STBL_SlippageExceeded");
+            }
+        }
     }
 
     /// withdraw(tokenId, owner) – caller triggers withdraw for `_owner`
@@ -232,6 +248,7 @@ impl AssetIssuer {
         asset_value: u128,
         sender: Address,
         yld_receiver: Address,
+        min_usst_receive: Option<u128>,
     ) -> u32 {
         if asset_value == 0 {
             // STBL_Asset_InvalidDepositAmount(assetID, assetValue)
@@ -243,6 +260,11 @@ impl AssetIssuer {
         let reg = StblRegisterClient::new(env, &registry);
 
         let yld_metadata = Self::generate_metadata(env, &asset, asset_value);
+        if min_usst_receive.is_some() {
+            if yld_metadata.stable_value_net < min_usst_receive.unwrap() {
+                panic!("STBL_SlippageExceeded");
+            }
+        }
 
         // Vault deposit
         let vault_addr = asset.vault.clone().expect("vault not set");
@@ -280,7 +302,7 @@ impl AssetIssuer {
         token_id
     }
 
-    fn internal_withdraw(env: &Env, token_id: u32, owner: Address) {
+    fn internal_withdraw(env: &Env, token_id: u32, owner: Address) -> u128 {
         let asset = Self::assert_setup_done(env);
         let registry = get_registry(env);
         let reg = StblRegisterClient::new(env, &registry);
@@ -353,11 +375,13 @@ impl AssetIssuer {
             &yld_metadata.stable_value_net,
         );
 
+        let asset_out_value: u128 = yld_metadata.stable_value_net;
         env.events().publish_event(&WithdrawAssetEvent {
             owner,
             token_id,
             yld_metadata,
         });
+        asset_out_value
     }
 
     // ------------- metadata generation -------------

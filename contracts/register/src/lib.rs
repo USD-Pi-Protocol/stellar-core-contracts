@@ -161,18 +161,8 @@ impl StblRegister {
     pub fn __constructor(env: Env, caller: Address, yld: Address, usst: Address) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
-        AccessControl::grant_role(
-            &env,
-            &caller,
-            &caller,
-            &String::from_str(&env, REGISTER_ROLE),
-        );
-        AccessControl::grant_role(
-            &env,
-            &caller,
-            &caller,
-            &String::from_str(&env, UPGRADER_ROLE),
-        );
+        AccessControl::_grant_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
+        AccessControl::_grant_role(&env, &caller, &String::from_str(&env, UPGRADER_ROLE));
 
         // addresses
         set_yld_address(&env, &yld);

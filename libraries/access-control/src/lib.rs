@@ -85,6 +85,7 @@ impl AccessControl {
     // Set role (no auth check here - caller handles it)
     // -------------------
     pub fn update_role_admin(env: &Env, caller: &Address, role: &String, new_admin_role: &String) {
+        caller.require_auth();
         AccessControl::require_admin_role(env, caller, role);
         let previous_admin_role = AccessControl::get_role_admin(env, role);
         AccessControl::_update_role_admin(env, role, new_admin_role);
@@ -95,7 +96,7 @@ impl AccessControl {
         });
     }
 
-    fn _grant_role(env: &Env, account: &Address, role: &String) {
+    pub fn _grant_role(env: &Env, account: &Address, role: &String) {
         let key = get_role_key(role, account);
         env.storage().persistent().set(&key, &true);
         touch_persistent(&env, &key);
@@ -105,6 +106,7 @@ impl AccessControl {
     // Grant role (only Admin can grant)
     // -------------------
     pub fn grant_role(env: &Env, caller: &Address, account: &Address, role: &String) {
+        caller.require_auth();
         AccessControl::require_admin_role(env, caller, role);
         AccessControl::_grant_role(env, account, role);
         env.events().publish_event(&RoleGranted {
@@ -123,6 +125,7 @@ impl AccessControl {
     // Revoke role - only admin can revoke
     // -------------------
     pub fn revoke_role(env: &Env, caller: &Address, account: &Address, role: &String) {
+        caller.require_auth();
         AccessControl::require_admin_role(env, caller, role);
         AccessControl::_revoke_role(env, account, role);
         env.events().publish_event(&RoleRevoked {
@@ -136,6 +139,7 @@ impl AccessControl {
     // Renounce role - revoke own role access
     // -------------------
     pub fn renounce_role(env: &Env, caller: &Address, account: &Address, role: &String) {
+        caller.require_auth();
         assert_eq!(caller, account);
         AccessControl::require_role(env, caller, role);
         AccessControl::_revoke_role(env, account, role);

@@ -100,12 +100,7 @@ impl YldToken {
     pub fn __constructor(env: Env, caller: Address, base_uri: String) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
-        AccessControl::grant_role(
-            &env,
-            &caller,
-            &caller,
-            &String::from_str(&env, UPGRADER_ROLE),
-        );
+        AccessControl::_grant_role(&env, &caller, &String::from_str(&env, UPGRADER_ROLE));
         Pauser::init_pauser(&env);
 
         set_version(&env, 1);

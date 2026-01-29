@@ -93,12 +93,7 @@ impl AssetOracle {
     ) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
-        AccessControl::grant_role(
-            &env,
-            &caller,
-            &caller,
-            &String::from_str(&env, UPGRADER_ROLE),
-        );
+        AccessControl::_grant_role(&env, &caller, &String::from_str(&env, UPGRADER_ROLE));
 
         update_flag(&env, true);
         set_rwa_oracle(&env, &rwa_oracle);

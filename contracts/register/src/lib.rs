@@ -189,15 +189,6 @@ impl StblRegister {
         });
     }
 
-    /// Authorizes contract upgrades and increments version counter
-    pub fn update_state_ttl(env: Env, is_instance: bool, key: BytesN<32>) {
-        if is_instance {
-            touch_instance(&env);
-        } else {
-            touch_persistent(&env, &key);
-        }
-    }
-
     pub fn version(env: Env) -> u64 {
         get_version(&env)
     }

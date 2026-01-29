@@ -231,7 +231,7 @@ impl VaultTrait for AssetVault {
     //                  WITHDRAW
     //////////////////////////////////////////////////////
 
-    fn withdraw_erc20(env: Env, caller: Address, to: Address, metadata: YLDMetadata) {
+    fn withdraw_erc20(env: Env, caller: Address, to: Address, metadata: YLDMetadata) -> u128 {
         caller.require_auth();
 
         let asset: AssetDefinition = Self::assert_issuer(&env, &caller);
@@ -287,6 +287,7 @@ impl VaultTrait for AssetVault {
             withdraw_fee_asset_value,
             haircut: metadata.haircut_amount,
         });
+        withdraw_amount
     }
 
     //////////////////////////////////////////////////////

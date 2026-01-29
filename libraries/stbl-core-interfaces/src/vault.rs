@@ -7,7 +7,7 @@ pub trait VaultTrait {
 
     fn deposit_erc20(env: Env, caller: Address, from: Address, yld_metadata: YLDMetadata);
 
-    fn withdraw_erc20(env: Env, caller: Address, to: Address, yld_metadata: YLDMetadata);
+    fn withdraw_erc20(env: Env, caller: Address, to: Address, yld_metadata: YLDMetadata) -> u128;
 
     fn distribute_yield(env: Env, caller: Address);
 

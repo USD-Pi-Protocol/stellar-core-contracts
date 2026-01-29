@@ -355,7 +355,8 @@ impl AssetIssuer {
         // Vault withdraw to owner
         let vault_addr = asset.vault.clone().expect("vault not set");
         let vault = VaultClient::new(env, &vault_addr);
-        vault.withdraw_erc20(&env.current_contract_address(), &owner, &yld_metadata);
+        let asset_out_value =
+            vault.withdraw_erc20(&env.current_contract_address(), &owner, &yld_metadata);
 
         // Disable staking
         let total_stake = yld_metadata.stable_value_net + yld_metadata.haircut_amount;
@@ -376,7 +377,6 @@ impl AssetIssuer {
             &yld_metadata.stable_value_net,
         );
 
-        let asset_out_value: u128 = yld_metadata.stable_value_net;
         env.events().publish_event(&WithdrawAssetEvent {
             owner,
             token_id,

@@ -333,14 +333,21 @@ impl VaultTrait for AssetVault {
         let distributor_client = YieldDistributorClient::new(&env, &distributor);
 
         let token_client = UsstTokenClient::new(&env, &asset.token.clone().unwrap());
+        let token_decimals = token_client.decimals();
+
+        let decimal_adjusted_yield_asset_value =
+            DecimalConverter::convert_from_18_decimals(yield_asset, token_decimals);
         let _: () = token_client.approve(
-            &env.current_contract_address(), // token owner
-            &distributor,                    // token spender
-            &(yield_asset as i128),          // fund amount
+            &env.current_contract_address(),               // token owner
+            &distributor,                                  // token spender
+            &(decimal_adjusted_yield_asset_value as i128), // fund amount
             &(env.ledger().max_live_until_ledger()),
         );
 
-        distributor_client.distribute_reward(&env.current_contract_address(), &yield_asset);
+        distributor_client.distribute_reward(
+            &env.current_contract_address(),
+            &decimal_adjusted_yield_asset_value,
+        );
 
         set_vault_data(&env, &vault);
 
@@ -379,10 +386,14 @@ impl VaultTrait for AssetVault {
 
         let token = asset.token.unwrap();
         let token_client = UsstTokenClient::new(&env, &token);
+        let token_decimals = token_client.decimals();
+
+        let decimal_adjusted_total_fees =
+            DecimalConverter::convert_from_18_decimals(total_fees, token_decimals);
         token_client.transfer(
             &env.current_contract_address(),
             &treasury,
-            &(total_fees as i128),
+            &(decimal_adjusted_total_fees as i128),
         );
 
         env.events().publish_event(&FeesWithdrawnEvent {

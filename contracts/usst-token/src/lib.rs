@@ -81,7 +81,7 @@ pub struct UsstToken;
 
 #[contractimpl]
 impl UsstToken {
-    pub fn __constructor(env: Env, caller: Address) {
+    pub fn __constructor(env: Env, caller: Address, decimals: Option<u32>) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
         AccessControl::grant_role(
@@ -92,10 +92,11 @@ impl UsstToken {
         );
         Pauser::init_pauser(&env);
 
+        let decimals: u32 = decimals.unwrap_or(18);
         set_version(&env, 1);
         Base::set_metadata(
             &env,
-            18,
+            decimals,
             String::from_str(&env, "STBL_USST - USST Token"),
             String::from_str(&env, "USST"),
         );

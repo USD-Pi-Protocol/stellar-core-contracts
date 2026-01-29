@@ -177,6 +177,10 @@ impl OracleTrait for AssetOracle {
         get_price_threshold(&env)
     }
 
+    fn get_rwa_oracle(env: Env) -> Address {
+        get_rwa_oracle(&env)
+    }
+
     fn fetch_price(env: Env) -> u128 {
         if !is_enabled(&env) {
             panic!("OracleError::OracleDisabled");

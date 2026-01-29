@@ -95,7 +95,7 @@ impl ContractType {
 // ========================================
 
 #[contracttype]
-#[derive(Clone, Default)]
+#[derive(Clone, Default, Debug)]
 pub struct FeeStruct {
     pub deposit_fee: u128,   // uint256
     pub hair_cut: u128,      // uint256
@@ -110,7 +110,7 @@ pub struct FeeStruct {
 // ========================================
 
 #[contracttype]
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct YLDMetadata {
     pub asset_id: u64,                    // uint256
     pub uri: String,                      // string
@@ -209,7 +209,7 @@ pub struct AssetDefinition {
 // ========================================
 
 #[contracttype]
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct StakingStruct {
     pub balance: u128,
     pub reward_index: u128,

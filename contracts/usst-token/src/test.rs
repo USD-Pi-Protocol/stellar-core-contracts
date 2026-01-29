@@ -18,7 +18,7 @@ fn test_constructor_and_metadata() {
 
     let admin = addr(&env, ADMIN);
 
-    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
     let client = UsstTokenClient::new(&env, &contract_id);
 
     assert_eq!(client.decimals(), 18);
@@ -37,7 +37,7 @@ fn test_grant_roles_and_mint() {
     let admin = addr(&env, ADMIN);
     let user1 = addr(&env, USER1);
 
-    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
     let client = UsstTokenClient::new(&env, &contract_id);
 
     // Grant MINTER role
@@ -58,7 +58,7 @@ fn test_mint_exceeds_cap_panics() {
     let admin = addr(&env, ADMIN);
     let user1 = addr(&env, USER1);
 
-    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
     let client = UsstTokenClient::new(&env, &contract_id);
 
     client.grant_role(&admin, &admin, &String::from_str(&env, MINTER_ROLE));
@@ -76,7 +76,7 @@ fn test_mint_without_role_panics() {
     let admin = addr(&env, ADMIN);
     let user1 = addr(&env, USER1);
 
-    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
     let client = UsstTokenClient::new(&env, &contract_id);
 
     // No minter role assigned → should panic
@@ -91,7 +91,7 @@ fn test_bridge_mint_and_burn() {
     let admin = addr(&env, ADMIN);
     let user1 = addr(&env, USER1);
 
-    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
     let client = UsstTokenClient::new(&env, &contract_id);
 
     // Grant BRIDGE_ROLE
@@ -118,7 +118,7 @@ fn test_bridge_mint_without_access() {
     let admin = addr(&env, ADMIN);
     let user1 = addr(&env, USER1);
 
-    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
     let client = UsstTokenClient::new(&env, &contract_id);
 
     // Mint some tokens
@@ -135,7 +135,7 @@ fn test_pause_and_unpause() {
     let admin = addr(&env, ADMIN);
     let _user1 = addr(&env, USER1);
 
-    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
     let client = UsstTokenClient::new(&env, &contract_id);
 
     // Grant required roles
@@ -162,7 +162,7 @@ fn test_pause_without_role_panics() {
 
     let admin = addr(&env, ADMIN);
 
-    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
     let client = UsstTokenClient::new(&env, &contract_id);
 
     client.pause(&admin); // should panic because PAUSE_ROLE missing
@@ -176,7 +176,7 @@ fn test_blacklisted_without_access() {
 
     let admin = addr(&env, ADMIN);
 
-    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
     let client = UsstTokenClient::new(&env, &contract_id);
 
     assert_eq!(client.is_blacklisted(&admin), false);
@@ -201,7 +201,7 @@ fn test_already_blacklisted() {
 
     let admin = addr(&env, ADMIN);
 
-    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
     let client = UsstTokenClient::new(&env, &contract_id);
 
     assert_eq!(client.is_blacklisted(&admin), false);
@@ -222,7 +222,7 @@ fn test_already_unblacklisted() {
 
     let admin = addr(&env, ADMIN);
 
-    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
     let client = UsstTokenClient::new(&env, &contract_id);
 
     assert_eq!(client.is_blacklisted(&admin), false);
@@ -240,7 +240,7 @@ fn test_blacklist_effect_on_transfers() {
     let admin = addr(&env, ADMIN);
     let user1 = addr(&env, USER1);
 
-    let contract_id = env.register(UsstToken, (admin.clone(),));
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
     let client = UsstTokenClient::new(&env, &contract_id);
 
     assert_eq!(client.is_blacklisted(&admin), false);

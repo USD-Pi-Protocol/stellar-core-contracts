@@ -6,11 +6,12 @@ use crate::events::{
 };
 use stbl_core_interfaces::{
     access_control::AccessControlClient, core::StblCoreClient, oracle::AssetOracleClient,
-    register::StblRegisterClient, vault::VaultClient, yield_distributor::YieldDistributorClient,
-    yld_token::YldTokenClient,
+    register::StblRegisterClient, usst_token::UsstTokenClient, vault::VaultClient,
+    yield_distributor::YieldDistributorClient, yld_token::YldTokenClient,
 };
 use stbl_core_types::{
     asset_definition::{AssetDefinition, ContractType, YLDMetadata, FEES_CONSTANT},
+    decimal_converter::DecimalConverter,
     utils::touch_instance,
     UPGRADER_ROLE,
 };
@@ -334,13 +335,13 @@ impl AssetIssuer {
 
         let now = env.ledger().timestamp();
 
-        if asset.contract_type == ContractType::LT
-            && yld_metadata.deposit_timestamp + yld_metadata.fees.duration > now
-        {
-            panic!("STBL_Asset_WithdrawDurationNotReached");
-        }
         if yld_metadata.deposit_timestamp + yld_metadata.fees.yield_duration > now {
             panic!("STBL_Asset_YieldDurationNotReached");
+        }
+        if asset.contract_type == ContractType::LT
+            && yld_metadata.deposit_timestamp + yld_metadata.fees.duration < now
+        {
+            panic!("STBL_Asset_WithdrawDurationExceeded");
         }
 
         // Claim rewards
@@ -394,15 +395,9 @@ impl AssetIssuer {
         meta.is_disabled = false;
         meta.deposit_timestamp = env.ledger().timestamp();
 
-        // 🔢 Normalize asset value to 18 decimals
-        // You already ported DecimalConverter; use that here.
-        // Pseudo-call, adjust to your actual API:
-        //
-        // let token_decimals = your_decimal_helper_to_get_decimals(asset.token.unwrap());
-        // meta.asset_value = DecimalConverter::normalize_to_decimals_18(asset_value, token_decimals);
-        //
-        // For now, if you want to keep it simple, you can just:
-        meta.asset_value = asset_value;
+        let token_client = UsstTokenClient::new(env, &asset.token.clone().unwrap());
+        let token_decimals = token_client.decimals();
+        meta.asset_value = DecimalConverter::normalize_to_decimals_18(asset_value, token_decimals);
 
         // Snapshot fee struct from asset
         meta.fees.deposit_fee = asset.deposit_fees;

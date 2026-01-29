@@ -403,6 +403,22 @@ impl YieldDistributorTrait for AssetYieldDistributor {
     fn fetch_registry(env: Env) -> Address {
         get_registry(&env)
     }
+
+    fn fetch_previous_distribution(env: Env) -> u64 {
+        get_previous_distribution(&env)
+    }
+
+    fn fetch_total_supply(env: Env) -> u128 {
+        get_total_supply(&env)
+    }
+
+    fn fetch_reward_index(env: Env) -> u128 {
+        get_reward_index(&env)
+    }
+
+    fn fetch_staking_data(env: Env, id: u64) -> StakingStruct {
+        get_staking_data(&env, id)
+    }
 }
 
 impl_access_control_for!(AssetYieldDistributor);

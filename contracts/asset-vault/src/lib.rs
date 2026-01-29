@@ -12,6 +12,7 @@ use stbl_core_interfaces::{
 };
 use stbl_core_types::{
     asset_definition::{AssetDefinition, ContractType, VaultStruct, YLDMetadata},
+    decimal_converter::DecimalConverter,
     utils::touch_instance,
     EMERGENCY_ROLE, UPGRADER_ROLE,
 };
@@ -178,11 +179,16 @@ impl VaultTrait for AssetVault {
         // Transfer asset to vault (your token must support transfer())
         let token = asset.token.unwrap();
         let token_client = UsstTokenClient::new(&env, &token);
+
+        let token_decimals = token_client.decimals();
+
+        let token_amount =
+            DecimalConverter::convert_from_18_decimals(metadata.asset_value, token_decimals);
         token_client.transfer_from(
             &env.current_contract_address(),
             &from,
             &env.current_contract_address(),
-            &(metadata.asset_value as i128),
+            &(token_amount as i128),
         );
 
         // Calculate fee asset values
@@ -251,10 +257,14 @@ impl VaultTrait for AssetVault {
         // Transfer out
         let token = asset.token.unwrap();
         let token_client = UsstTokenClient::new(&env, &token);
+        let token_decimals = token_client.decimals();
+
+        let withdraw_amount =
+            DecimalConverter::convert_from_18_decimals(withdraw_asset_value, token_decimals);
         token_client.transfer(
             &env.current_contract_address(),
             &to,
-            &(withdraw_asset_value as i128),
+            &(withdraw_amount as i128),
         );
 
         // Update vault

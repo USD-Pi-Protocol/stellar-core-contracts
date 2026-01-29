@@ -43,7 +43,7 @@ impl TestIntegratedSystem {
         let unauthorized_user = Address::from_str(&env, UNAUTHORIZED_USER);
 
         // --- Tokens ---
-        let usst = env.register(usst_token::UsstToken, (admin.clone(),));
+        let usst = env.register(usst_token::UsstToken, (admin.clone(), None::<u32>));
         let base_uri: String = String::from_str(&env, "baase_uri");
         let yld = env.register(yld_token::YldToken, (admin.clone(), base_uri));
 

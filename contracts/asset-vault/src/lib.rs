@@ -11,7 +11,7 @@ use stbl_core_interfaces::{
     usst_token::UsstTokenClient, vault::VaultTrait, yield_distributor::YieldDistributorClient,
 };
 use stbl_core_types::{
-    asset_definition::{AssetDefinition, ContractType, VaultStruct, YLDMetadata},
+    asset_definition::{AssetDefinition, ContractType, VaultStruct, YLDMetadata, FEES_CONSTANT},
     decimal_converter::DecimalConverter,
     utils::touch_instance,
     EMERGENCY_ROLE, UPGRADER_ROLE,
@@ -247,12 +247,14 @@ impl VaultTrait for AssetVault {
             panic!("STBL_Asset_InsufficientVaultValue");
         }
 
+        // calculate withdraw fee based on new Configuration
+        let withdraw_fee_amount =
+            (metadata.stable_value_gross * asset.withdraw_fees) / FEES_CONSTANT;
         let withdraw_asset_value = oracle_client.fetch_inverse_price(
-            &(metadata.stable_value_net + metadata.haircut_amount - metadata.withdraw_fee_amount),
+            &(metadata.stable_value_net + metadata.haircut_amount - withdraw_fee_amount),
         );
 
-        let withdraw_fee_asset_value =
-            oracle_client.fetch_inverse_price(&metadata.withdraw_fee_amount);
+        let withdraw_fee_asset_value = oracle_client.fetch_inverse_price(&withdraw_fee_amount);
 
         // Transfer out
         let token = asset.token.unwrap();
@@ -281,7 +283,7 @@ impl VaultTrait for AssetVault {
             token,
             to,
             net_value: withdraw_asset_value,
-            withdraw_fee: metadata.withdraw_fee_amount,
+            withdraw_fee: withdraw_fee_amount,
             withdraw_fee_asset_value,
             haircut: metadata.haircut_amount,
         });

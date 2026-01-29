@@ -260,7 +260,7 @@ impl AssetIssuer {
         let registry = get_registry(env);
         let reg = StblRegisterClient::new(env, &registry);
 
-        let yld_metadata = Self::generate_metadata(env, &asset, asset_value);
+        let yld_metadata: YLDMetadata = Self::generate_metadata(env, &asset, asset_value);
         if min_usst_receive.is_some() {
             if yld_metadata.stable_value_net < min_usst_receive.unwrap() {
                 panic!("STBL_SlippageExceeded");

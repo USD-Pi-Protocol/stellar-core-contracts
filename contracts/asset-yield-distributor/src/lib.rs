@@ -371,6 +371,11 @@ impl YieldDistributorTrait for AssetYieldDistributor {
         let asset: AssetDefinition = Self::fetch_asset_data(&env);
 
         let yld_token: Address = Self::fetch_yld_token(&env);
+        let owner: Address = Self::yld_owner_of(&env, &yld_token, id as u32);
+
+        if caller != owner && caller != asset.issuer.unwrap() {
+            panic!("STBL_Asset_InvalidCaller");
+        }
 
         let _metadata: YLDMetadata = Self::fetch_yld_metadata(&env, &yld_token, id as u32);
         let staking_struct: StakingStruct = get_staking_data(&env, id);
@@ -381,7 +386,6 @@ impl YieldDistributorTrait for AssetYieldDistributor {
         if reward > 0 {
             staking_struct.earned = 0u128;
 
-            let owner: Address = Self::yld_owner_of(&env, &yld_token, id as u32);
             let token_client = UsstTokenClient::new(&env, &asset.token.clone().unwrap());
             let _: () =
                 token_client.transfer(&env.current_contract_address(), &owner, &(reward as i128));

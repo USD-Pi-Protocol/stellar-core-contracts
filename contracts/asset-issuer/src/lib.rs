@@ -186,6 +186,9 @@ impl AssetIssuer {
         if caller != treasury {
             panic!("STBL_InvalidTreasury");
         }
+        if asset.contract_type != ContractType::LT {
+            panic!("STBL_Asset_WithrawExpiredNotAllowed");
+        }
 
         let yld_addr = reg.fetch_yld_token();
         let yld = YldTokenClient::new(&env, &yld_addr);

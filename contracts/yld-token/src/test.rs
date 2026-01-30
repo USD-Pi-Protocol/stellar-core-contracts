@@ -4,7 +4,10 @@ extern crate std;
 
 use crate::{YldToken, YldTokenClient, MINTER_ROLE, PAUSE_ROLE};
 use soroban_sdk::{Address, Bytes, Env, String};
-use stbl_core_types::asset_definition::{FeeStruct, YLDMetadata};
+use stbl_core_types::{
+    asset_definition::{FeeStruct, YLDMetadata},
+    UPGRADER_ROLE,
+};
 
 // Dummy addresses for testing
 pub const ADMIN: &str = "GABE6NH6YU2TQWQGKPHBQ52F5YTT5LZCML6OSK7FTE4Q2BXI3D4KGCLL";
@@ -371,4 +374,34 @@ fn test_override_feature() {
     client.transfer_from(&admin, &user1, &admin, &token_id);
     assert_eq!(client.balance(&admin), 1);
     assert_eq!(client.balance(&user1), 0);
+}
+
+#[test]
+fn test_upgrade_call() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let admin = Address::from_str(&env, ADMIN);
+    let unauthorized_user = Address::from_str(&env, USER1);
+
+    let base_uri: String = String::from_str(&env, "base_uri");
+    let contract_id = env.register(YldToken, (admin.clone(), base_uri));
+    let client = YldTokenClient::new(&env, &contract_id);
+    assert_eq!(client.version(), 1);
+
+    const WASM: &[u8] = include_bytes!("../../../wasm32v1-none/release/yld_token.wasm");
+    let new_wasm_hash = env.deployer().upload_contract_wasm(WASM);
+
+    assert_eq!(
+        client
+            .try_upgrade(&unauthorized_user, &new_wasm_hash)
+            .is_err(),
+        true
+    );
+    client.upgrade(&admin, &new_wasm_hash);
+
+    client.upgrade(&admin, &new_wasm_hash);
+    assert_eq!(client.symbol(), String::from_str(&env, "YLD"));
+    client.revoke_role(&admin, &admin, &String::from_str(&env, UPGRADER_ROLE));
+    assert_eq!(client.try_upgrade(&admin, &new_wasm_hash).is_err(), true);
 }

@@ -2,6 +2,7 @@
 
 use crate::{UsstToken, UsstTokenClient, BRIDGE_ROLE, LIST_MANAGER_ROLE, MINTER_ROLE, PAUSE_ROLE};
 use soroban_sdk::{Address, Bytes, Env, String};
+use stbl_core_types::UPGRADER_ROLE;
 
 // Dummy addresses for testing
 pub const ADMIN: &str = "GABE6NH6YU2TQWQGKPHBQ52F5YTT5LZCML6OSK7FTE4Q2BXI3D4KGCLL";
@@ -300,4 +301,33 @@ fn test_blacklist_effect_on_transfers() {
             .is_err(),
         true
     );
+}
+
+#[test]
+fn test_upgrade_call() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let admin = Address::from_str(&env, ADMIN);
+    let unauthorized_user = Address::from_str(&env, USER1);
+
+    let contract_id = env.register(UsstToken, (admin.clone(), None::<u32>));
+    let client = UsstTokenClient::new(&env, &contract_id);
+    assert_eq!(client.version(), 1);
+
+    const WASM: &[u8] = include_bytes!("../../../wasm32v1-none/release/usst_token.wasm");
+    let new_wasm_hash = env.deployer().upload_contract_wasm(WASM);
+
+    assert_eq!(
+        client
+            .try_upgrade(&unauthorized_user, &new_wasm_hash)
+            .is_err(),
+        true
+    );
+    client.upgrade(&admin, &new_wasm_hash);
+
+    client.upgrade(&admin, &new_wasm_hash);
+    assert_eq!(client.symbol(), String::from_str(&env, "USST"));
+    client.revoke_role(&admin, &admin, &String::from_str(&env, UPGRADER_ROLE));
+    assert_eq!(client.try_upgrade(&admin, &new_wasm_hash).is_err(), true);
 }

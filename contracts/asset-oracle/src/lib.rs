@@ -225,5 +225,5 @@ impl OracleTrait for AssetOracle {
 
 impl_access_control_for!(AssetOracle);
 
-#[cfg(feature = "test-contract")]
+#[cfg(test)]
 mod test;

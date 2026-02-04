@@ -353,7 +353,6 @@ impl AssetIssuer {
             .clone()
             .expect("reward_distributor not set");
         let dist = YieldDistributorClient::new(env, &dist_addr);
-        dist.claim(&env.current_contract_address(), &(token_id as u64));
 
         // Vault withdraw to owner
         let vault_addr = asset.vault.clone().expect("vault not set");

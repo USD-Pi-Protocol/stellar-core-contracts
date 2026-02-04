@@ -3,7 +3,7 @@ use soroban_sdk::{contractclient, Address, Env};
 #[contractclient(name = "ExternalOracleClient")]
 pub trait ExternalRwaOracle {
     fn get_price_data() -> (u128, u64);
-    fn set_price_data(env: Env, price: u128, timestamp: u64);
+    fn set_price_data(env: Env, price: u128);
 }
 
 #[contractclient(name = "AssetOracleClient")]
@@ -31,4 +31,6 @@ pub trait OracleTrait {
     fn fetch_inverse_price(env: Env, asset_value: u128) -> u128;
 
     fn get_rwa_oracle(env: Env) -> Address;
+
+    fn get_cached_price(env: Env) -> u128;
 }

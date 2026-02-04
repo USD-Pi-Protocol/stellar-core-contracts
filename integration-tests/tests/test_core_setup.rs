@@ -73,7 +73,7 @@ fn test_add_and_setup_asset() {
     // --- Asset contracts ---
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&1000_000_000);
     let init_price_decimal: u32 = 9;
     let init_price_threshold: u64 = 60;
     let oracle = env.register(
@@ -135,7 +135,10 @@ fn test_add_and_setup_asset() {
     let asset_data = is_asset_available.unwrap();
     assert_eq!(asset_data.status, AssetStatus::Enabled);
     assert_eq!(asset_data.is_aggregated, true);
-    assert_eq!(asset_data.contract_type, ContractType::LT);
+    assert_eq!(
+        asset_data.contract_type.get_code(),
+        ContractType::LT.get_code()
+    );
     assert_eq!(asset_data.issuer, Some(issuer));
     assert_eq!(asset_data.token, Some(benji_token));
     assert_eq!(asset_data.reward_distributor, Some(distributor));

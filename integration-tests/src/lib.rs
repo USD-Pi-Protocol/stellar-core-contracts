@@ -95,7 +95,7 @@ impl TestIntegratedSystem {
         // --- Asset contracts ---
         let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
         let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-        rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
+        rwa_oracle_client.set_price_data(&1000_000_000);
         let init_price_decimal: u32 = 9;
         let init_price_threshold: u64 = 60;
         let oracle = env.register(

@@ -1,21 +1,12 @@
 use asset_issuer::AssetIssuerClient;
 use integration_tests::TestIntegratedSystem;
 use soroban_sdk::testutils::{Ledger, LedgerInfo};
-use soroban_sdk::{vec, Address, Bytes, String, Vec};
+use soroban_sdk::{vec, Bytes, String, Vec};
 use stbl_core_interfaces::vault::VaultClient;
 use stbl_core_interfaces::{
-    oracle::{AssetOracleClient, ExternalOracleClient},
-    stbl_token::StblTokenClient,
-    usst_token::UsstTokenClient,
-    yield_distributor::{self, YieldDistributorClient},
-    yld_token::YldTokenClient,
+    oracle::ExternalOracleClient, stbl_token::StblTokenClient, usst_token::UsstTokenClient,
+    yield_distributor::YieldDistributorClient, yld_token::YldTokenClient,
 };
-use stbl_core_types::asset_definition::{AssetDefinition, AssetStatus};
-
-const MINUTE: u64 = 60;
-const HOUR: u64 = MINUTE * 60;
-const DAY: u64 = HOUR * 24;
-const DEPOSIT_AMOUNT: u128 = u128::pow(10, 20);
 
 #[test]
 fn test_deposit_yield_and_withdraw_flow() {
@@ -47,7 +38,7 @@ fn test_deposit_yield_and_withdraw_flow() {
     // ======================================================
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1_000_000_000, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&1_000_000_000);
 
     let oracle = env.register(
         asset_oracle::AssetOracle,
@@ -141,7 +132,7 @@ fn test_deposit_yield_and_withdraw_flow() {
             ..system.env.ledger().get()
         });
         price = price + 100_000_000;
-        rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+        rwa_oracle_client.set_price_data(&price);
         let yield_amount: u128 = u128::from(10u128) * u128::pow(10, benji_decimals); // mock yield per month
 
         asset_vault_client.distribute_yield(&system.treasury);

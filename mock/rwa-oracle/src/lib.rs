@@ -38,8 +38,8 @@ impl RwaOracle {
 
     // ---------- update oracle value ----------
 
-    pub fn set_price_data(env: Env, price: u128, timestamp: u64) {
-        set_price(&env, price, timestamp)
+    pub fn set_price_data(env: Env, price: u128) {
+        set_price(&env, price, env.ledger().timestamp())
     }
 }
 

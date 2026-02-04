@@ -31,7 +31,7 @@ pub enum AssetType {
 //  ContractType Enum
 // ========================================
 #[contracttype]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum ContractType {
     LT,
     PT,
@@ -95,7 +95,7 @@ impl ContractType {
 // ========================================
 
 #[contracttype]
-#[derive(Clone, Default, Debug)]
+#[derive(Clone, Default)]
 pub struct FeeStruct {
     pub deposit_fee: u128,   // uint256
     pub hair_cut: u128,      // uint256
@@ -110,7 +110,7 @@ pub struct FeeStruct {
 // ========================================
 
 #[contracttype]
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct YLDMetadata {
     pub asset_id: u64,                    // uint256
     pub uri: String,                      // string
@@ -174,7 +174,7 @@ impl YLDMetadata {
 // ========================================
 
 #[contracttype]
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct AssetDefinition {
     pub id: u64,
     pub name: String,
@@ -209,7 +209,7 @@ pub struct AssetDefinition {
 // ========================================
 
 #[contracttype]
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct StakingStruct {
     pub balance: u128,
     pub reward_index: u128,

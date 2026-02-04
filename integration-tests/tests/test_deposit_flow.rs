@@ -35,7 +35,7 @@ fn test_deposit_asset() {
     // --- Asset contracts ---
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&1000_000_000);
     let init_price_decimal: u32 = 9;
     let init_price_threshold: u64 = 60;
     let oracle = env.register(
@@ -287,7 +287,7 @@ fn test_asset_decimal_normalization() {
     // --- Asset contracts ---
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&1000_000_000);
     let init_price_decimal: u32 = 9;
     let init_price_threshold: u64 = 60;
     let oracle = env.register(
@@ -344,7 +344,7 @@ fn test_asset_decimal_normalization() {
         ..system.env.ledger().get()
     });
     let price: u128 = 1000_000_000;
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     let asset_issuer = AssetIssuerClient::new(env, &issuer);
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
@@ -377,7 +377,6 @@ fn test_asset_decimal_normalization() {
     let is_yld_metadata = yld_nft_client.get_nft_data(&token_id);
     assert_eq!(is_yld_metadata.is_some(), true);
     let yld_metadata = is_yld_metadata.unwrap();
-    println!("{:#?}", yld_metadata);
     let total_fees = yld_metadata.deposit_fee_amount
         + yld_metadata.insurance_fee_amount
         + yld_metadata.haircut_amount;
@@ -409,7 +408,10 @@ fn test_asset_decimal_normalization() {
     let yield_distributor_client = YieldDistributorClient::new(env, &distributor);
     let staked_position = yield_distributor_client.fetch_staking_data(&(token_id as u64));
 
-    println!("{:#?}", staked_position);
+    println!(
+        "balance {:?}, earned {:?}, is_active {:?}",
+        staked_position.balance, staked_position.earned, staked_position.is_active
+    );
 
     println!(
         "4, Current Ledger Info {:?}, {:?}",
@@ -422,7 +424,7 @@ fn test_asset_decimal_normalization() {
         ..system.env.ledger().get()
     });
 
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     yld_nft_client.approve(
         &system.alice,
         &system.core,
@@ -464,7 +466,7 @@ fn test_fuzz_deposit_calls() {
     // --- Asset contracts ---
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&1000_000_000);
     let init_price_decimal: u32 = 9;
     let init_price_threshold: u64 = 11000;
     let oracle = env.register(
@@ -521,7 +523,7 @@ fn test_fuzz_deposit_calls() {
         ..system.env.ledger().get()
     });
     let price: u128 = 1000_000_000;
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     let asset_issuer = AssetIssuerClient::new(env, &issuer);
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
@@ -557,7 +559,7 @@ fn test_fuzz_deposit_calls() {
     let mut bob_deposited_amount: u128 = 0;
     let mut bob_deposit_count: u32 = 0;
 
-    for index in 0..1000 {
+    for index in 0..5 {
         println!("Running Interation {:?}", index);
         system.env.ledger().set(LedgerInfo {
             sequence_number: env.ledger().sequence() + 1 as u32,

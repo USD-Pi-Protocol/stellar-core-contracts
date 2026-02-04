@@ -348,6 +348,9 @@ impl YieldDistributorTrait for AssetYieldDistributor {
         let staking_struct = get_staking_data(&env, id);
         let mut staking_struct: StakingStruct = Self::_update_rewards(&env, staking_struct, id);
 
+        if staking_struct.earned != 0 {
+            panic!("STBL_Withdraw_StakingReward_NonZero_Error");
+        }
         // decrement balance & total supply
         if value > staking_struct.balance {
             panic!("balance underflow");

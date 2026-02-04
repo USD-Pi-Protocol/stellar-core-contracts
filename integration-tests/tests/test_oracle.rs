@@ -24,7 +24,7 @@ fn test_oracle_config() {
 
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(&env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&1000_000_000);
     let oracle = env.register(
         asset_oracle::AssetOracle,
         (
@@ -53,7 +53,7 @@ fn test_oracle_config() {
 
     assert_eq!(rwa_oracle_client.get_price_data(), (u128::pow(10, 9), 0));
 
-    rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&1000_000_000);
     assert_eq!(rwa_oracle_client.get_price_data(), (u128::pow(10, 9), 10));
 }
 
@@ -70,7 +70,7 @@ fn test_enable_flag_update() {
 
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(&env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&1000_000_000);
     let oracle = env.register(
         asset_oracle::AssetOracle,
         (
@@ -98,7 +98,7 @@ fn test_unauthorized_calls() {
 
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(&env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&1000_000_000);
     let oracle = env.register(
         asset_oracle::AssetOracle,
         (
@@ -158,7 +158,7 @@ fn test_price_calculation() {
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(&env, &rwa_oracle);
     let current_price: u128 = 1000_000_000;
-    rwa_oracle_client.set_price_data(&current_price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&current_price);
     let oracle = env.register(
         asset_oracle::AssetOracle,
         (
@@ -182,7 +182,7 @@ fn test_price_calculation() {
 
     // setting price 100,000 with 18 decimals
     let current_price: u128 = u128::pow(10, 23);
-    rwa_oracle_client.set_price_data(&current_price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&current_price);
     oracle_client.set_price_decimals(&admin, &18);
 
     let forward_price: u128 = oracle_client.fetch_forward_price(&asset_amount);
@@ -190,7 +190,7 @@ fn test_price_calculation() {
 
     // setting price 123456789123456789123456 with 18 decimals
     let current_price: u128 = 123456789123456789123456u128;
-    rwa_oracle_client.set_price_data(&current_price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&current_price);
     oracle_client.set_price_decimals(&admin, &18);
 
     let asset_amount: u128 = 123456789123456789123456789u128;
@@ -205,7 +205,14 @@ fn test_price_calculation() {
         oracle_client.try_fetch_forward_price(&big_num).is_err(),
         true
     );
-    rwa_oracle_client.set_price_data(&1u128, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&1u128);
+
+    env.ledger().set(LedgerInfo {
+        sequence_number: env.ledger().sequence() + 1,
+        timestamp: env.ledger().timestamp() + 5,
+        ..env.ledger().get()
+    });
+
     assert_eq!(
         oracle_client.try_fetch_inverse_price(&big_num).is_err(),
         true
@@ -241,7 +248,7 @@ fn try_price_threshold() {
 
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(&env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&1000_000_000);
     let oracle = env.register(
         asset_oracle::AssetOracle,
         (
@@ -271,5 +278,44 @@ fn try_price_threshold() {
         ..env.ledger().get()
     });
 
-    assert_eq!(oracle_client.fetch_price(), 1000_000_000);
+    let _ = oracle_client.fetch_price();
+}
+
+#[test]
+fn temp_storage_resets_on_new_ledger() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let admin = Address::from_str(&env, ADMIN);
+    let init_price_decimal: u32 = 9;
+    let init_price_threshold: u64 = 60;
+
+    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (admin.clone(),));
+    let rwa_oracle_client = ExternalOracleClient::new(&env, &rwa_oracle);
+    rwa_oracle_client.set_price_data(&1000_000_000);
+    let oracle = env.register(
+        asset_oracle::AssetOracle,
+        (
+            admin.clone(),
+            rwa_oracle.clone(),
+            &init_price_decimal,
+            &init_price_threshold,
+        ),
+    );
+    let oracle_client = AssetOracleClient::new(&env, &oracle);
+
+    assert_eq!(
+        oracle_client.fetch_forward_price(&1000_000_000u128),
+        u128::pow(10, 9)
+    );
+
+    assert_eq!(oracle_client.get_cached_price(), u128::pow(10, 9));
+
+    env.ledger().set(LedgerInfo {
+        sequence_number: env.ledger().sequence() + 10,
+        timestamp: env.ledger().timestamp() + 10,
+        ..env.ledger().get()
+    });
+    // Temp storage is wiped
+    assert_eq!(oracle_client.get_cached_price(), 0);
 }

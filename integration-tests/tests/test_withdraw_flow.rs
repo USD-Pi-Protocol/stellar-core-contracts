@@ -42,7 +42,7 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
     let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
     let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
     let price: u128 = 1000_000_000;
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     let init_price_decimal: u32 = 9;
     let init_price_threshold: u64 = 60;
     let oracle = env.register(
@@ -170,7 +170,7 @@ fn test_withdraw_pt_asset() {
         timestamp: env.ledger().timestamp() + DAY,
         ..system.env.ledger().get()
     });
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     benji_token_client.approve(
         &system.alice,
         &vault,
@@ -199,7 +199,7 @@ fn test_withdraw_pt_asset() {
         timestamp: env.ledger().timestamp() + DAY,
         ..system.env.ledger().get()
     });
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     benji_token_client.approve(
         &system.alice,
         &vault,
@@ -260,7 +260,7 @@ fn test_withdraw_pt_asset() {
         );
     }
 
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     yld_nft_client.approve(
         &system.alice,
         &system.core,
@@ -309,7 +309,7 @@ fn test_withdraw_pt_asset() {
         );
     }
 
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     yld_nft_client.approve(
         &system.alice,
         &system.core,
@@ -324,7 +324,7 @@ fn test_withdraw_pt_asset() {
     );
     asset_issuer.withdraw(&system.alice, &second_deposit_id, &None);
 
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     yld_nft_client.approve(
         &system.alice,
         &system.core,
@@ -371,7 +371,7 @@ fn test_withdraw_lt_asset() {
         timestamp: env.ledger().timestamp() + DAY,
         ..system.env.ledger().get()
     });
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     benji_token_client.approve(
         &system.alice,
         &vault,
@@ -400,7 +400,7 @@ fn test_withdraw_lt_asset() {
         timestamp: env.ledger().timestamp() + DAY,
         ..system.env.ledger().get()
     });
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     benji_token_client.approve(
         &system.alice,
         &vault,
@@ -453,7 +453,7 @@ fn test_withdraw_lt_asset() {
         );
     }
 
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     yld_nft_client.approve(
         &system.alice,
         &system.core,
@@ -476,7 +476,7 @@ fn test_withdraw_lt_asset() {
     );
     asset_issuer.withdraw(&system.alice, &second_deposit_id, &None);
 
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     yld_nft_client.approve(
         &system.alice,
         &system.core,
@@ -520,7 +520,7 @@ fn test_withdraw_asset_before_yield_duration() {
         );
     }
 
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     yld_nft_client.approve(
         &system.alice,
         &system.core,
@@ -561,7 +561,7 @@ fn test_withdraw_pt_asset_with_slippage_exceeded() {
         ..system.env.ledger().get()
     });
 
-    rwa_oracle_client.set_price_data(&price, &env.ledger().timestamp());
+    rwa_oracle_client.set_price_data(&price);
     yld_nft_client.approve(
         &system.alice,
         &system.core,

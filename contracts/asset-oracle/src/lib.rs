@@ -12,14 +12,53 @@ use stbl_core_interfaces::oracle::{ExternalOracleClient, OracleTrait};
 pub mod events;
 pub mod utils;
 
+#[contracttype]
+#[derive(Clone)]
+pub struct OracleCache {
+    pub price: u128,
+    pub price_decimals: u32,
+    pub expires_at: u32,
+}
+
 /// Internal storage keys
 #[derive(Clone)]
 #[contracttype]
 pub enum DataKey {
+    Cache,
     RwaOracle,
     PriceDecimals,
     PriceThreshold,
     Enabled,
+}
+
+fn get_cache(env: &Env) -> Option<OracleCache> {
+    let key = DataKey::Cache;
+    match env.storage().temporary().get::<DataKey, OracleCache>(&key) {
+        Some(value) => {
+            if env.ledger().sequence() == value.expires_at {
+                return Some(value);
+            }
+            None
+        }
+        None => None,
+    }
+}
+
+fn set_cache(env: &Env, price: u128, price_decimals: u32) {
+    let key = DataKey::Cache;
+    env.storage().temporary().set(
+        &key,
+        &OracleCache {
+            expires_at: env.ledger().sequence(),
+            price,
+            price_decimals,
+        },
+    );
+}
+
+fn delete_cache(env: &Env) {
+    let key = DataKey::Cache;
+    env.storage().temporary().remove(&key);
 }
 
 // ---------- small helpers for storage ----------
@@ -56,24 +95,28 @@ fn get_price_threshold(env: &Env) -> u64 {
 fn update_flag(env: &Env, flag: bool) {
     let key = DataKey::Enabled;
     env.storage().instance().set(&key, &flag);
+    delete_cache(&env);
     touch_instance(&env);
 }
 
 fn set_rwa_oracle(env: &Env, rwa_oracle: &Address) {
     let key = DataKey::RwaOracle;
     env.storage().instance().set(&key, rwa_oracle);
+    delete_cache(&env);
     touch_instance(&env);
 }
 
 fn set_price_decimals(env: &Env, decimals: &u32) {
     let key = DataKey::PriceDecimals;
     env.storage().instance().set(&key, decimals);
+    delete_cache(&env);
     touch_instance(&env);
 }
 
 fn set_price_threshold(env: &Env, threshold: &u64) {
     let key = DataKey::PriceThreshold;
     env.storage().instance().set(&key, threshold);
+    delete_cache(&env);
     touch_instance(&env);
 }
 
@@ -202,9 +245,19 @@ impl OracleTrait for AssetOracle {
     }
 
     fn fetch_forward_price(env: Env, asset_amount: u128) -> u128 {
-        let price_decimals = get_price_decimals(&env);
-        let current_price = AssetOracle::fetch_price(env.clone());
-
+        let price_decimals: u32;
+        let current_price: u128;
+        match get_cache(&env) {
+            Some(oracle_cache) => {
+                current_price = oracle_cache.price;
+                price_decimals = oracle_cache.price_decimals;
+            }
+            None => {
+                price_decimals = get_price_decimals(&env);
+                current_price = AssetOracle::fetch_price(env.clone());
+                set_cache(&env, current_price, price_decimals);
+            }
+        };
         let asset_value_with_decimals =
             U256::from_u128(&env, current_price).mul(&U256::from_u128(&env, asset_amount));
         let value =
@@ -213,13 +266,35 @@ impl OracleTrait for AssetOracle {
     }
 
     fn fetch_inverse_price(env: Env, asset_value: u128) -> u128 {
-        let price_decimals = get_price_decimals(&env);
-        let current_price = AssetOracle::fetch_price(env.clone());
+        let price_decimals: u32;
+        let current_price: u128;
+        match get_cache(&env) {
+            Some(oracle_cache) => {
+                current_price = oracle_cache.price;
+                price_decimals = oracle_cache.price_decimals;
+            }
+            None => {
+                price_decimals = get_price_decimals(&env);
+                current_price = AssetOracle::fetch_price(env.clone());
+                set_cache(&env, current_price, price_decimals);
+            }
+        };
 
         let asset_value_with_decimals = U256::from_u128(&env, asset_value)
             .mul(&U256::from_u128(&env, u128::pow(10, price_decimals)));
         let value = asset_value_with_decimals.div(&U256::from_u128(&env, current_price));
         value.to_u128().unwrap()
+    }
+
+    fn get_cached_price(env: Env) -> u128 {
+        match get_cache(&env) {
+            Some(oracle_cache) => {
+                return oracle_cache.price;
+            }
+            None => {
+                return 0;
+            }
+        }
     }
 }
 

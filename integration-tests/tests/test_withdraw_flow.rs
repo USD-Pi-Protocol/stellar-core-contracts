@@ -1,5 +1,5 @@
-use asset_issuer::AssetIssuerClient;
 use integration_tests::TestIntegratedSystem;
+use issuer::AssetIssuerClient;
 use soroban_sdk::testutils::{Ledger, LedgerInfo};
 use soroban_sdk::{vec, Address, Bytes, String, Vec};
 use stbl_core_interfaces::{
@@ -58,12 +58,7 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
     assert_eq!(oracle_client.is_enabled(), true);
 
     let issuer = env.register(
-        asset_issuer::AssetIssuer,
-        (system.admin.clone(), system.registry.clone(), asset_id),
-    );
-
-    let vault = env.register(
-        asset_vault::AssetVault,
+        issuer::AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
     );
 
@@ -82,7 +77,7 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
             benji_token.clone(),
             issuer.clone(),
             distributor.clone(),
-            vault.clone(),
+            issuer.clone(),
             oracle.clone(),
         ],
         &10,
@@ -122,7 +117,7 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
 
     benji_token_client.approve(
         &system.alice,
-        &vault,
+        &issuer,
         &(DEPOSIT_AMOUNT as i128),
         &(env.ledger().sequence() + 60),
     );
@@ -338,7 +333,12 @@ fn test_withdraw_pt_asset() {
         &(system.env.ledger().sequence() + 5),
     );
 
+    env.cost_estimate().budget().reset_unlimited();
     asset_issuer.withdraw(&system.alice, &third_deposit_id, &None);
+    let cpu = env.cost_estimate().budget().cpu_instruction_cost();
+    let mem = env.cost_estimate().budget().memory_bytes_cost();
+    println!("CPU instructions used: {}", cpu);
+    println!("Memory bytes used: {}", mem);
 }
 
 #[test]

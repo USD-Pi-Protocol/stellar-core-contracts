@@ -1,5 +1,5 @@
-use asset_issuer::AssetIssuerClient;
 use integration_tests::TestIntegratedSystem;
+use issuer::AssetIssuerClient;
 use soroban_sdk::{vec, Bytes, String, Vec};
 
 use stbl_core::StblCoreClient;
@@ -89,14 +89,11 @@ fn test_add_and_setup_asset() {
     assert_eq!(oracle_client.is_enabled(), true);
 
     let issuer = env.register(
-        asset_issuer::AssetIssuer,
+        issuer::AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
     );
 
-    let vault = env.register(
-        asset_vault::AssetVault,
-        (system.admin.clone(), system.registry.clone(), asset_id),
-    );
+    let vault = issuer.clone();
 
     let distributor = env.register(
         asset_yield_distributor::AssetYieldDistributor,

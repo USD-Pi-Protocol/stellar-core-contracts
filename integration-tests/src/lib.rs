@@ -109,12 +109,7 @@ impl TestIntegratedSystem {
         );
 
         let issuer = env.register(
-            asset_issuer::AssetIssuer,
-            (system.admin.clone(), system.registry.clone(), asset_id),
-        );
-
-        let vault = env.register(
-            asset_vault::AssetVault,
+            issuer::AssetIssuer,
             (system.admin.clone(), system.registry.clone(), asset_id),
         );
 
@@ -133,7 +128,7 @@ impl TestIntegratedSystem {
                 token.clone(),
                 issuer.clone(),
                 distributor.clone(),
-                vault.clone(),
+                issuer.clone(),
                 oracle.clone(),
             ],
             &10,

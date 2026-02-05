@@ -18,9 +18,10 @@ register = { path = "../contracts/register" }
 stbl-token = { path = "../contracts/stbl-token" }
 usst-token = { path = "../contracts/usst-token" }
 yld-token = { path = "../contracts/yld-token" }
-asset-issuer = { path = "../contracts/asset-issuer" }
+# asset-issuer = { path = "../contracts/asset-issuer" }
+issuer = { path = "../contracts/issuer" }
 asset-oracle = { path = "../contracts/asset-oracle" }
-asset-vault = { path = "../contracts/asset-vault" }
+# asset-vault = { path = "../contracts/asset-vault" }
 asset-yield-distributor = { path = "../contracts/asset-yield-distributor" }
 
 rwa-oracle = { path = "../mock/rwa-oracle"}

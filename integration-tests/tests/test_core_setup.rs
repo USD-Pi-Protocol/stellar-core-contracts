@@ -93,8 +93,6 @@ fn test_add_and_setup_asset() {
         (system.admin.clone(), system.registry.clone(), asset_id),
     );
 
-    let vault = issuer.clone();
-
     let distributor = env.register(
         asset_yield_distributor::AssetYieldDistributor,
         (system.admin.clone(), system.registry.clone(), asset_id),
@@ -110,7 +108,6 @@ fn test_add_and_setup_asset() {
             benji_token.clone(),
             issuer.clone(),
             distributor.clone(),
-            vault.clone(),
             oracle.clone(),
         ],
         &10,
@@ -136,10 +133,9 @@ fn test_add_and_setup_asset() {
         asset_data.contract_type.get_code(),
         ContractType::LT.get_code()
     );
-    assert_eq!(asset_data.issuer, Some(issuer));
-    assert_eq!(asset_data.token, Some(benji_token));
-    assert_eq!(asset_data.reward_distributor, Some(distributor));
-    assert_eq!(asset_data.vault, Some(vault));
+    assert_eq!(asset_data.issuer, issuer);
+    assert_eq!(asset_data.token, benji_token);
+    assert_eq!(asset_data.reward_distributor, distributor);
 
     let is_asset_available = register_client.fetch_asset_data(&22);
     assert_eq!(is_asset_available.is_none(), true);

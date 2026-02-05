@@ -20,7 +20,7 @@ fn test_asset_issuer_upgrade_call() {
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
 
-    let issuer: Address = asset.issuer.clone().unwrap();
+    let issuer: Address = asset.issuer.clone();
 
     // log!(env, "Deployed Token State {:?}", token);
 
@@ -72,7 +72,7 @@ fn test_asset_yield_distributor_upgrade_call() {
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
 
-    let asset_yield_distributor: Address = asset.reward_distributor.clone().unwrap();
+    let asset_yield_distributor: Address = asset.reward_distributor.clone();
 
     // log!(env, "Deployed Token State {:?}", token);
 

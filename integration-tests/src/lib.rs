@@ -128,7 +128,6 @@ impl TestIntegratedSystem {
                 token.clone(),
                 issuer.clone(),
                 distributor.clone(),
-                issuer.clone(),
                 oracle.clone(),
             ],
             &10,

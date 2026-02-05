@@ -94,14 +94,7 @@ fn test_setup_asset_invalid_id_panics() {
 
     // prepare AssetAddresses and FeeStruct but use invalid id 999
     let zero = Address::from_str(&env, DEPLOYER);
-    let addrs: Vec<Address> = vec![
-        &env,
-        zero.clone(),
-        zero.clone(),
-        zero.clone(),
-        zero.clone(),
-        zero.clone(),
-    ];
+    let addrs: Vec<Address> = vec![&env, zero.clone(), zero.clone(), zero.clone(), zero.clone()];
     let fees: Vec<u128> = vec![&env, 0u128, 0u128, 0u128, 0u128];
 
     // this should panic with STBL_InvalidAssetSetup because id 999 does not exist
@@ -158,14 +151,7 @@ fn test_full_setup_and_limit_check() {
 
     // setup asset with valid addresses
     let addr = Address::from_str(&env, DEPLOYER);
-    let addrs: Vec<Address> = vec![
-        &env,
-        addr.clone(),
-        addr.clone(),
-        addr.clone(),
-        addr.clone(),
-        addr.clone(),
-    ];
+    let addrs: Vec<Address> = vec![&env, addr.clone(), addr.clone(), addr.clone(), addr.clone()];
 
     let fees = vec![&env, 0u128, 0u128, 0u128, 0u128];
 
@@ -184,8 +170,8 @@ fn test_full_setup_and_limit_check() {
     // fetch asset and verify fields
     let asset = client.fetch_asset_data(&id).expect("asset exists");
     assert_eq!(asset.id, id);
-    assert_eq!(asset.token.unwrap(), addr);
-    assert_eq!(asset.issuer.unwrap(), addr);
+    assert_eq!(asset.token, addr);
+    assert_eq!(asset.issuer, addr);
     assert_eq!(
         asset.status == AssetStatus::Enabled,
         asset.status == AssetStatus::Enabled

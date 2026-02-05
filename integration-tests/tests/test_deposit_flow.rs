@@ -72,7 +72,6 @@ fn test_deposit_asset() {
             benji_token.clone(),
             issuer.clone(),
             distributor.clone(),
-            vault.clone(),
             oracle.clone(),
         ],
         &10,
@@ -145,8 +144,8 @@ fn test_deposit_without_approval_fails() {
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
 
-    let token: Address = asset.token.clone().unwrap();
-    let issuer: Address = asset.issuer.clone().unwrap();
+    let token: Address = asset.token.clone();
+    let issuer: Address = asset.issuer.clone();
 
     // log!(env, "Deployed Token State {:?}", token);
 
@@ -175,9 +174,8 @@ fn test_deposit_with_insufficient_balance_fails() {
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
 
-    let token: Address = asset.token.clone().unwrap();
-    let issuer: Address = asset.issuer.clone().unwrap();
-    let vault: Address = asset.vault.clone().unwrap();
+    let token: Address = asset.token.clone();
+    let issuer: Address = asset.issuer.clone();
 
     // log!(env, "Deployed Token State {:?}", token);
 
@@ -187,7 +185,7 @@ fn test_deposit_with_insufficient_balance_fails() {
     system.mint_tokens(&token);
     let token_client = StblTokenClient::new(env, &token);
     let deposit_amount: u128 = u128::pow(10, 22);
-    token_client.approve(&system.alice, &vault, &(deposit_amount as i128), &60);
+    token_client.approve(&system.alice, &issuer, &(deposit_amount as i128), &60);
     // // ❌ InsufficientBalance call
     issuer_client.deposit(&system.alice, &deposit_amount, &None);
 }
@@ -208,9 +206,8 @@ fn test_deposit_with_limit_exceeds_fails() {
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
 
-    let token: Address = asset.token.clone().unwrap();
-    let issuer: Address = asset.issuer.clone().unwrap();
-    let vault: Address = asset.vault.clone().unwrap();
+    let token: Address = asset.token.clone();
+    let issuer: Address = asset.issuer.clone();
 
     // log!(env, "Deployed Token State {:?}", token);
 
@@ -220,7 +217,7 @@ fn test_deposit_with_limit_exceeds_fails() {
     system.mint_tokens(&token);
     let token_client = StblTokenClient::new(env, &token);
     let deposit_amount: u128 = u128::pow(10, 20);
-    token_client.approve(&system.alice, &vault, &(deposit_amount as i128), &60);
+    token_client.approve(&system.alice, &issuer, &(deposit_amount as i128), &60);
     // // ❌ InsufficientBalance call
     issuer_client.deposit(&system.alice, &deposit_amount, &None);
 }
@@ -241,9 +238,8 @@ fn test_deposit_with_slippage_exceeded() {
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
 
-    let token: Address = asset.token.clone().unwrap();
-    let issuer: Address = asset.issuer.clone().unwrap();
-    let vault: Address = asset.vault.clone().unwrap();
+    let token: Address = asset.token.clone();
+    let issuer: Address = asset.issuer.clone();
 
     // log!(env, "Deployed Token State {:?}", token);
 
@@ -253,7 +249,7 @@ fn test_deposit_with_slippage_exceeded() {
     system.mint_tokens(&token);
     let token_client = StblTokenClient::new(env, &token);
     let deposit_amount: u128 = u128::pow(10, 20);
-    token_client.approve(&system.alice, &vault, &(deposit_amount as i128), &60);
+    token_client.approve(&system.alice, &issuer, &(deposit_amount as i128), &60);
     // // ❌ InsufficientBalance call
     issuer_client.deposit(&system.alice, &deposit_amount, &Some(deposit_amount));
 }
@@ -321,7 +317,6 @@ fn test_asset_decimal_normalization() {
             benji_token.clone(),
             issuer.clone(),
             distributor.clone(),
-            vault.clone(),
             oracle.clone(),
         ],
         &50_000_000,
@@ -495,7 +490,6 @@ fn test_fuzz_deposit_calls() {
             benji_token.clone(),
             issuer.clone(),
             distributor.clone(),
-            issuer.clone(),
             oracle.clone(),
         ],
         &50_000_000,
@@ -648,7 +642,6 @@ fn test_fuzz_deposit_calls_on_new_issuer() {
             benji_token.clone(),
             issuer.clone(),
             distributor.clone(),
-            issuer.clone(),
             oracle.clone(),
         ],
         &50_000_000,

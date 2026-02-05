@@ -160,7 +160,7 @@ impl AssetIssuer {
     fn calculate_price_differentiation_internal(env: &Env) -> u128 {
         let asset_data: AssetDefinition = Self::fetch_asset_data(env);
         let vault_data: VaultStruct = get_vault_data(env);
-        let asset_oracle_client = AssetOracleClient::new(&env, &asset_data.oracle.unwrap());
+        let asset_oracle_client = AssetOracleClient::new(&env, &asset_data.oracle);
         let usd_value_of_deposited_amount =
             asset_oracle_client.fetch_forward_price(&vault_data.asset_deposit_net);
         if usd_value_of_deposited_amount > vault_data.deposit_value_usd {
@@ -171,7 +171,7 @@ impl AssetIssuer {
 
     fn deposit_erc20(env: &Env, asset: &AssetDefinition, from: &Address, metadata: &YLDMetadata) {
         // Transfer asset to vault (your token must support transfer())
-        let token = asset.token.clone().unwrap();
+        let token = asset.token.clone();
         let token_client = UsstTokenClient::new(&env, &token);
 
         let token_decimals = token_client.decimals();
@@ -185,8 +185,7 @@ impl AssetIssuer {
             &(token_amount as i128),
         );
         // Calculate fee asset values
-        let oracle = asset.oracle.clone().unwrap();
-        let oracle_client = AssetOracleClient::new(&env, &oracle);
+        let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
 
         let deposit_fees_asset_value =
             oracle_client.fetch_inverse_price(&metadata.deposit_fee_amount);
@@ -232,8 +231,7 @@ impl AssetIssuer {
     ) -> u128 {
         let mut vault = get_vault_data(&env);
 
-        let oracle = asset.oracle.clone().unwrap();
-        let oracle_client = AssetOracleClient::new(&env, &oracle);
+        let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
 
         let usd_value_of_deposit = oracle_client.fetch_forward_price(&vault.asset_deposit_net);
 
@@ -251,7 +249,7 @@ impl AssetIssuer {
         let withdraw_fee_asset_value = oracle_client.fetch_inverse_price(&withdraw_fee_amount);
 
         // Transfer out
-        let token = asset.token.clone().unwrap();
+        let token = asset.token.clone();
         let token_client = UsstTokenClient::new(&env, &token);
         let token_decimals = token_client.decimals();
 
@@ -303,8 +301,7 @@ impl AssetIssuer {
         }
         let mut vault = get_vault_data(&env);
 
-        let oracle = asset.oracle.clone().unwrap();
-        let oracle_client = AssetOracleClient::new(&env, &oracle);
+        let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
 
         let usd_value_now = oracle_client.fetch_forward_price(&vault.asset_deposit_net);
 
@@ -323,10 +320,10 @@ impl AssetIssuer {
 
         vault.asset_deposit_net -= yield_asset + yield_fee_asset;
 
-        let distributor = asset.reward_distributor.unwrap();
+        let distributor = asset.reward_distributor;
         let distributor_client = YieldDistributorClient::new(&env, &distributor);
 
-        let token_client = UsstTokenClient::new(&env, &asset.token.clone().unwrap());
+        let token_client = UsstTokenClient::new(&env, &asset.token);
         let token_decimals = token_client.decimals();
 
         let decimal_adjusted_yield_asset_value =
@@ -346,7 +343,7 @@ impl AssetIssuer {
         set_vault_data(&env, &vault);
 
         env.events().publish_event(&YieldDistributedEvent {
-            token: asset.token.unwrap(),
+            token: asset.token,
             distributor,
             net_yield: yield_usd,
             yield_fee: yield_fee_usd,
@@ -378,8 +375,7 @@ impl AssetIssuer {
             vault.deposit_fees + vault.withdraw_fees + vault.yield_fees + vault.insurance_fees;
         assert_eq!(total_fees != 0, true, "WithdrawFees: Zero Fees to withdraw");
 
-        let token = asset.token.unwrap();
-        let token_client = UsstTokenClient::new(&env, &token);
+        let token_client = UsstTokenClient::new(&env, &asset.token);
         let token_decimals = token_client.decimals();
 
         let decimal_adjusted_total_fees =
@@ -437,8 +433,7 @@ impl AssetIssuer {
             "EmergencyWithdraw: Can not continue due to non-zero Fees"
         );
 
-        let token = asset.token.unwrap();
-        let token_client = UsstTokenClient::new(&env, &token);
+        let token_client = UsstTokenClient::new(&env, &asset.token);
 
         let balance = token_client.balance(&env.current_contract_address());
 
@@ -547,13 +542,10 @@ impl AssetIssuer {
             panic!("STBL_Asset_WithdrawDurationNotReached");
         }
 
+        let dist = YieldDistributorClient::new(&env, &asset.reward_distributor);
+
         // If NFT is disabled, claim yield first
         if yld_metadata.is_disabled {
-            let dist_addr = asset
-                .reward_distributor
-                .clone()
-                .expect("reward_distributor not set");
-            let dist = YieldDistributorClient::new(&env, &dist_addr);
             dist.claim(&env.current_contract_address(), &(token_id as u64));
         }
 
@@ -561,11 +553,6 @@ impl AssetIssuer {
         Self::withdraw_erc20(&env, &asset, &treasury, &yld_metadata);
 
         // Disable staking
-        let dist_addr = asset
-            .reward_distributor
-            .clone()
-            .expect("reward_distributor not set");
-        let dist = YieldDistributorClient::new(&env, &dist_addr);
         let total_stake = yld_metadata.stable_value_net + yld_metadata.haircut_amount;
         dist.disable_staking(
             &env.current_contract_address(),
@@ -617,11 +604,7 @@ impl AssetIssuer {
         );
 
         // enableStaking
-        let dist_addr = asset
-            .reward_distributor
-            .clone()
-            .expect("reward_distributor not set");
-        let dist = YieldDistributorClient::new(env, &dist_addr);
+        let dist = YieldDistributorClient::new(env, &asset.reward_distributor);
         let total_stake = yld_metadata.stable_value_net + yld_metadata.haircut_amount;
         dist.enable_staking(
             &env.current_contract_address(),
@@ -680,11 +663,7 @@ impl AssetIssuer {
         }
 
         // Claim rewards
-        let dist_addr = asset
-            .reward_distributor
-            .clone()
-            .expect("reward_distributor not set");
-        let dist = YieldDistributorClient::new(env, &dist_addr);
+        let dist = YieldDistributorClient::new(env, &asset.reward_distributor);
 
         // Vault withdraw to owner
         let asset_out_value = Self::withdraw_erc20(&env, &asset, &owner, &yld_metadata);
@@ -726,7 +705,7 @@ impl AssetIssuer {
         meta.is_disabled = false;
         meta.deposit_timestamp = env.ledger().timestamp();
 
-        let token_client = UsstTokenClient::new(env, &asset.token.clone().unwrap());
+        let token_client = UsstTokenClient::new(env, &asset.token);
         let token_decimals = token_client.decimals();
         meta.asset_value = DecimalConverter::normalize_to_decimals_18(asset_value, token_decimals);
 
@@ -739,8 +718,7 @@ impl AssetIssuer {
         meta.fees.yield_duration = asset.yield_duration;
 
         // Oracle pricing
-        let oracle_addr = asset.oracle.clone().expect("oracle not set");
-        let oracle = AssetOracleClient::new(env, &oracle_addr);
+        let oracle = AssetOracleClient::new(env, &asset.oracle);
 
         // USD gross value
         meta.stable_value_gross = oracle.fetch_forward_price(&meta.asset_value);

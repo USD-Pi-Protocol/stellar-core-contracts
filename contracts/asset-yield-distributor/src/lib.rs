@@ -276,11 +276,11 @@ impl YieldDistributorTrait for AssetYieldDistributor {
             panic!("STBL_Asset_YieldDurationNotReached");
         }
 
-        if !asset.is_vault(&caller) {
-            panic!("STBL_Asset_InvalidVault");
+        if !asset.is_issuer(&caller) {
+            panic!("STBL_Asset_InvalidIssuer");
         }
 
-        let token_client = UsstTokenClient::new(&env, &asset.token.clone().unwrap());
+        let token_client = UsstTokenClient::new(&env, &asset.token);
         let _: () = token_client.transfer_from(
             &env.current_contract_address(),
             &caller,
@@ -376,7 +376,7 @@ impl YieldDistributorTrait for AssetYieldDistributor {
         let yld_token: Address = Self::fetch_yld_token(&env);
         let owner: Address = Self::yld_owner_of(&env, &yld_token, id as u32);
 
-        if caller != owner && caller != asset.issuer.unwrap() {
+        if caller != owner && caller != asset.issuer {
             panic!("STBL_Asset_InvalidCaller");
         }
 
@@ -389,7 +389,7 @@ impl YieldDistributorTrait for AssetYieldDistributor {
         if reward > 0 {
             staking_struct.earned = 0u128;
 
-            let token_client = UsstTokenClient::new(&env, &asset.token.clone().unwrap());
+            let token_client = UsstTokenClient::new(&env, &asset.token);
             let _: () =
                 token_client.transfer(&env.current_contract_address(), &owner, &(reward as i128));
 

@@ -7,6 +7,5 @@ cargo test -p usst-token
 cargo test -p yld-token
 cargo test -p issuer
 cargo test -p asset-oracle
-# cargo test -p asset-vault
 cargo test -p asset-yield-distributor
 cargo test -p integration-tests

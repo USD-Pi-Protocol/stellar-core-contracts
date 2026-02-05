@@ -235,6 +235,7 @@ impl StblRegister {
         ctr = ctr.wrapping_add(1);
         set_asset_counter(&env, ctr);
 
+        let self_addr: Address = env.current_contract_address();
         let asset = AssetDefinition {
             id: ctr,
             name,
@@ -246,11 +247,10 @@ impl StblRegister {
             // the rest remains default/empty for now
             cut: 0,
             limit: 0,
-            token: None,
-            issuer: None,
-            reward_distributor: None,
-            oracle: None,
-            vault: None,
+            token: self_addr.clone(),
+            issuer: self_addr.clone(),
+            reward_distributor: self_addr.clone(),
+            oracle: self_addr.clone(),
             deposit_fees: 0,
             withdraw_fees: 0,
             yield_fees: 0,
@@ -328,20 +328,27 @@ impl StblRegister {
             panic!("STBL_InvalidDuration");
         }
 
-        if addresses.len() != 5 {
+        if addresses.len() != 4 {
             panic!("STBL_REGISTER_Invalid_addresses_data_length");
         }
         let contract_addr: Address = addresses.get(0).clone().unwrap();
         let issuance_addr: Address = addresses.get(1).clone().unwrap();
         let dist_addr: Address = addresses.get(2).clone().unwrap();
-        let vault_addr: Address = addresses.get(3).clone().unwrap();
-        let oracle: Address = addresses.get(4).clone().unwrap();
+        let oracle: Address = addresses.get(3).clone().unwrap();
 
-        asset.token = Some(contract_addr);
-        asset.issuer = Some(issuance_addr);
-        asset.reward_distributor = Some(dist_addr);
-        asset.vault = Some(vault_addr);
-        asset.oracle = Some(oracle);
+        let self_addr: Address = env.current_contract_address();
+        if contract_addr == self_addr
+            || issuance_addr == self_addr
+            || dist_addr == self_addr
+            || oracle == self_addr
+        {
+            panic!("STBL_REGISTER_Invalid_address_Provided");
+        }
+
+        asset.token = contract_addr;
+        asset.issuer = issuance_addr;
+        asset.reward_distributor = dist_addr;
+        asset.oracle = oracle;
         asset.status = AssetStatus::Enabled;
         asset.cut = cut;
         asset.limit = limit;
@@ -486,7 +493,7 @@ impl StblRegister {
             panic!("STBL_AssetNotActive");
         }
 
-        asset.oracle = Some(oracle.clone());
+        asset.oracle = oracle.clone();
         set_asset(&env, &asset);
         env.events()
             .publish_event(&OracleUpdateEvent { id, oracle });

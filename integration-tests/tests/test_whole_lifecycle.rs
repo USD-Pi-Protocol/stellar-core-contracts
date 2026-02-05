@@ -70,7 +70,6 @@ fn test_deposit_yield_and_withdraw_flow() {
             benji_token.clone(),
             issuer.clone(),
             distributor.clone(),
-            vault.clone(),
             oracle.clone(),
         ],
         &10,

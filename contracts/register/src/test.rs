@@ -9,7 +9,6 @@ use soroban_sdk::{
 use stbl_core_types::asset_definition::AssetStatus;
 
 pub const DEPLOYER: &str = "GABE6NH6YU2TQWQGKPHBQ52F5YTT5LZCML6OSK7FTE4Q2BXI3D4KGCLL";
-pub const REGISTRAR: &str = "GAIH3ULLFQ4DGSECF2AR555KZ4KNDGEKN4AFI4SU2M7B43MGK3QJZNSR";
 pub const YLD: &str = "CCQSMLMMROOHOUOE3UG3ANVBMS3FAIIJE7H22SYESCDD57TDCNUX4DX2";
 pub const USST: &str = "CDWW6SDXZBRCQ6QHQ6KGVH6ZVWVB3OOLUIB76MBDMJ2NPECLODDARZMI";
 pub const UNAUTHORIZED_USER: &str = "GDFRU4RUDYDHREKKPVQ7YFQ7PB5RZC3I2K2NMHF4NXDVWGGFUGCNOIF5";
@@ -79,7 +78,7 @@ fn test_empty_fetch_treasury_call() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_InvalidAssetSetup")]
+#[should_panic(expected = "Error(Contract, #120)]")]
 fn test_setup_asset_invalid_id_panics() {
     let env = Env::default();
     env.mock_all_auths();
@@ -112,7 +111,7 @@ fn test_setup_asset_invalid_id_panics() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #201)]")]
+#[should_panic(expected = "Error(Contract, #121)]")]
 fn test_add_asset_invalid_name_panics() {
     let env = Env::default();
     env.mock_all_auths();

@@ -186,7 +186,7 @@ fn test_unauthorized_asset_setup_fails() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #201)")]
+#[should_panic(expected = "Error(Contract, #121)")]
 fn test_invalid_asset_name_fails() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;
@@ -200,7 +200,7 @@ fn test_invalid_asset_name_fails() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_InvalidAssetName")]
+#[should_panic(expected = "Error(Contract, #122)")]
 fn test_invalid_asset_description_fails() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;

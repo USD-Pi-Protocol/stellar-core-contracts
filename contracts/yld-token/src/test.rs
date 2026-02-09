@@ -265,6 +265,11 @@ fn test_disable_and_transfer_from() {
 
     let token_id: u32 = client.mint(&admin, &user1, &yld_metadata);
 
+    let stored_yld_metadata: YLDMetadata = client.get_nft_data(&token_id).unwrap();
+    assert_eq!(
+        stored_yld_metadata.uri,
+        String::from_str(&env, "base_uri/1")
+    );
     client.disable_nft(&admin, &token_id);
 
     client.transfer_from(&admin, &user1, &admin, &token_id);

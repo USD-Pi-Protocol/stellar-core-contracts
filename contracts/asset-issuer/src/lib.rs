@@ -379,7 +379,9 @@ impl AssetIssuer {
 
         let total_fees =
             vault.deposit_fees + vault.withdraw_fees + vault.yield_fees + vault.insurance_fees;
-        assert_eq!(total_fees != 0, true, "WithdrawFees: Zero Fees to withdraw");
+        if total_fees == 0 {
+            panic_with_error!(&env, CustomContractError::ZeroWithdrawalFees);
+        }
 
         let token_client = UsstTokenClient::new(&env, &asset.token);
         let token_decimals = token_client.decimals();
@@ -433,11 +435,9 @@ impl AssetIssuer {
 
         let total_fees =
             vault.deposit_fees + vault.withdraw_fees + vault.yield_fees + vault.insurance_fees;
-        assert_eq!(
-            total_fees == 0,
-            true,
-            "EmergencyWithdraw: Can not continue due to non-zero Fees"
-        );
+        if total_fees != 0 {
+            panic_with_error!(&env, CustomContractError::ZeroWithdrawalFees);
+        }
 
         let token_client = UsstTokenClient::new(&env, &asset.token);
 

@@ -6,8 +6,7 @@ use crate::{
 use access_control::{impl_access_control_for, AccessControl};
 use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{
-    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, IntoVal,
-    String, TryFromVal, Val,
+    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
 };
 use stbl_core_types::{
     asset_definition::YLDMetadata,
@@ -190,17 +189,12 @@ impl YldToken {
     fn build_token_uri(env: &Env, nft_ctr: u32) -> String {
         let base_uri: String = Base::base_uri(env);
         let mut bytes = base_uri.to_bytes();
+        bytes.append(&String::from_str(&env, "/").to_bytes());
 
         // 2. Convert token_id → String → Bytes
         let ctr_bytes = Self::u32_to_ascii(env, nft_ctr);
         bytes.append(&ctr_bytes);
-
-        // 3. Convert back to String
-        let val_type: Val = bytes.into_val(env);
-        match String::try_from_val(env, &val_type) {
-            Ok(value) => value,
-            Err(_) => String::from_str(&env, "EncodePackedURI"),
-        }
+        bytes.to_string()
     }
     /// mint: Mints a new yield-bearing NFT token
     pub fn mint(env: Env, caller: Address, to: Address, mut yld_metadata: YLDMetadata) -> u32 {

@@ -211,8 +211,12 @@ fn test_withdraw_pt_asset() {
     println!("CPU instructions used: {}", cpu);
     println!("Memory bytes used: {}", mem);
 
-    let is_yld_metadata = yld_nft_client.get_nft_data(&first_deposit_id);
+    let is_yld_metadata = yld_nft_client.get_nft_data(&third_deposit_id);
     assert_eq!(is_yld_metadata.is_some(), true);
+    assert_eq!(
+        is_yld_metadata.unwrap().uri,
+        String::from_str(env, "base_uri/3")
+    );
 
     assert_eq!(
         benji_token_client.balance(&issuer),

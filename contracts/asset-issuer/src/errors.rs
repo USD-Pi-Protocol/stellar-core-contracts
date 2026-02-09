@@ -23,4 +23,6 @@ pub enum CustomContractError {
     YldDisabled = 411,
     YieldDurationNotReached = 412,
     WithdrawalDurationExceeded = 413,
+
+    ZeroWithdrawalFees = 414,
 }

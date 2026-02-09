@@ -44,7 +44,7 @@ impl TestIntegratedSystem {
 
         // --- Tokens ---
         let usst = env.register(usst_token::UsstToken, (admin.clone(), None::<u32>));
-        let base_uri: String = String::from_str(&env, "baase_uri");
+        let base_uri: String = String::from_str(&env, "base_uri");
         let yld = env.register(yld_token::YldToken, (admin.clone(), base_uri));
 
         // --- Registry ---

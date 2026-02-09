@@ -1,5 +1,5 @@
+use asset_issuer::{AssetIssuer, AssetIssuerClient};
 use integration_tests::TestIntegratedSystem;
-use issuer::AssetIssuerClient;
 use soroban_sdk::{
     testutils::{Ledger, LedgerInfo},
     vec, Address, Bytes, Env, String, Vec,
@@ -51,7 +51,7 @@ fn test_deposit_asset() {
     assert_eq!(oracle_client.is_enabled(), true);
 
     let issuer = env.register(
-        issuer::AssetIssuer,
+        AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
     );
 
@@ -191,7 +191,7 @@ fn test_deposit_with_insufficient_balance_fails() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_MaxLimitReached")]
+#[should_panic(expected = "Error(Contract, #211)]")]
 fn test_deposit_with_limit_exceeds_fails() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;
@@ -223,7 +223,7 @@ fn test_deposit_with_limit_exceeds_fails() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_SlippageExceeded")]
+#[should_panic(expected = "Error(Contract, #407)]")]
 fn test_deposit_with_slippage_exceeded() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;
@@ -296,7 +296,7 @@ fn test_asset_decimal_normalization() {
     assert_eq!(oracle_client.is_enabled(), true);
 
     let issuer = env.register(
-        issuer::AssetIssuer,
+        AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
     );
 
@@ -471,7 +471,7 @@ fn test_fuzz_deposit_calls() {
     assert_eq!(oracle_client.is_enabled(), true);
 
     let issuer = env.register(
-        issuer::AssetIssuer,
+        AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
     );
 
@@ -623,7 +623,7 @@ fn test_fuzz_deposit_calls_on_new_issuer() {
     assert_eq!(oracle_client.is_enabled(), true);
 
     let issuer = env.register(
-        issuer::AssetIssuer,
+        AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
     );
 

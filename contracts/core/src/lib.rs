@@ -1,6 +1,11 @@
 #![no_std]
-use crate::events::{ContractUpgradedEvent, ExitEvent, PutEvent};
-use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
+use crate::{
+    errors::CustomContractError,
+    events::{ContractUpgradedEvent, ExitEvent, PutEvent},
+};
+use soroban_sdk::{
+    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String,
+};
 
 use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_interfaces::register::StblRegisterClient;
@@ -12,6 +17,7 @@ use stbl_core_types::{
     UPGRADER_ROLE,
 };
 
+pub(crate) mod errors;
 pub mod events;
 pub mod utils;
 
@@ -129,21 +135,21 @@ impl StblCore {
             stbl_register_client.fetch_asset_data(&meta.asset_id);
 
         if asset_data_raw.is_none() {
-            panic!("STBL_AssetNotFound");
+            panic_with_error!(&env, CustomContractError::AssetNotFound);
         }
         let asset_data: AssetDefinition = asset_data_raw.unwrap();
 
         // Check issuer and asset status
         // AssetDefinitionLib::isIssuer / isActive are available in your stbl-core-types lib — call them
         if !asset_data.is_issuer(&caller) {
-            panic!("STBL_UnauthorizedIssuer");
+            panic_with_error!(&env, CustomContractError::UnauthorizedIssuer);
         }
 
         // Check deposit limit via registry.isDepositLimitReached(_id, amount)
         let limit_reached: bool =
             stbl_register_client.is_deposit_limit_reached(&meta.asset_id, &meta.stable_value_net);
         if limit_reached {
-            panic!("STBL_MaxLimitReached");
+            panic_with_error!(&env, CustomContractError::AssetDepositLimitReached);
         }
 
         // increment deposit tracking
@@ -193,12 +199,12 @@ impl StblCore {
         let asset_data_raw: Option<AssetDefinition> =
             stbl_register_client.fetch_asset_data(&asset_id);
         if asset_data_raw.is_none() {
-            panic!("STBL_AssetNotFound");
+            panic_with_error!(&env, CustomContractError::AssetNotFound);
         }
         let asset_data: AssetDefinition = asset_data_raw.unwrap();
 
         if !asset_data.is_issuer(&caller) {
-            panic!("STBL_UnauthorizedIssuer");
+            panic_with_error!(&env, CustomContractError::UnauthorizedIssuer);
         }
 
         // burn USST and YLD

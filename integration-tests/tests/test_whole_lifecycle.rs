@@ -1,5 +1,5 @@
+use asset_issuer::{AssetIssuer, AssetIssuerClient};
 use integration_tests::TestIntegratedSystem;
-use issuer::AssetIssuerClient;
 use soroban_sdk::testutils::{Ledger, LedgerInfo};
 use soroban_sdk::{vec, Bytes, String, Vec};
 use stbl_core_interfaces::vault::VaultClient;
@@ -49,7 +49,7 @@ fn test_deposit_yield_and_withdraw_flow() {
     // 3. Issuer / Vault / Distributor
     // ======================================================
     let issuer = env.register(
-        issuer::AssetIssuer,
+        AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
     );
 

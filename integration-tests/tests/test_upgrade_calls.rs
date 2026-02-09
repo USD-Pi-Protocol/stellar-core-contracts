@@ -1,6 +1,6 @@
+use asset_issuer::AssetIssuerClient;
 use asset_yield_distributor::AssetYieldDistributorClient;
 use integration_tests::TestIntegratedSystem;
-use issuer::AssetIssuerClient;
 use soroban_sdk::{Address, String};
 
 use stbl_core::StblCoreClient;

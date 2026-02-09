@@ -1,11 +1,16 @@
 #![no_std]
 use access_control::{impl_access_control_for, AccessControl};
-use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String};
+use soroban_sdk::{
+    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String,
+};
 
-use crate::events::{
-    ContractUpgradedEvent, DepositAssetEvent, DepositEvent, EmergencyFundsWithdrawEvent,
-    FeesWithdrawnEvent, WithdrawAssetEvent, WithdrawAssetTreasuryEvent, WithdrawEvent,
-    YieldDistributedEvent,
+use crate::{
+    errors::CustomContractError,
+    events::{
+        ContractUpgradedEvent, DepositAssetEvent, DepositEvent, EmergencyFundsWithdrawEvent,
+        FeesWithdrawnEvent, WithdrawAssetEvent, WithdrawAssetTreasuryEvent, WithdrawEvent,
+        YieldDistributedEvent,
+    },
 };
 use stbl_core_interfaces::{
     access_control::AccessControlClient, core::StblCoreClient, oracle::AssetOracleClient,
@@ -19,6 +24,7 @@ use stbl_core_types::{
     EMERGENCY_ROLE, UPGRADER_ROLE,
 };
 
+pub(crate) mod errors;
 pub mod events;
 pub mod utils;
 
@@ -120,7 +126,7 @@ impl AssetIssuer {
 
         let role = String::from_str(&env, UPGRADER_ROLE);
         if !reg.has_role(&caller, &role) {
-            panic!("STBL_UnauthorizedCaller");
+            panic_with_error!(&env, CustomContractError::InvalidUpgrader);
         }
 
         let ver = get_version(&env);
@@ -143,7 +149,7 @@ impl AssetIssuer {
             stbl_register_client.fetch_asset_data(&asset_id);
 
         if asset_data_raw.is_none() {
-            panic!("STBL_AssetNotFound");
+            panic_with_error!(&env, CustomContractError::AssetNotFound);
         }
         asset_data_raw.unwrap()
     }
@@ -151,7 +157,7 @@ impl AssetIssuer {
     fn assert_setup_done(env: &Env) -> AssetDefinition {
         let asset_data: AssetDefinition = Self::fetch_asset_data(env);
         if !asset_data.is_active() {
-            panic!("STBL_Asset_NotInitialized");
+            panic_with_error!(&env, CustomContractError::AssetNotActive);
         }
         asset_data
     }
@@ -236,7 +242,7 @@ impl AssetIssuer {
         let usd_value_of_deposit = oracle_client.fetch_forward_price(&vault.asset_deposit_net);
 
         if usd_value_of_deposit < vault.deposit_value_usd {
-            panic!("STBL_Asset_InsufficientVaultValue");
+            panic_with_error!(&env, CustomContractError::InsufficientVaultValue);
         }
 
         // calculate withdraw fee based on new Configuration
@@ -296,7 +302,7 @@ impl AssetIssuer {
             let reg_client = StblRegisterClient::new(&env, &registry);
             let treasury = reg_client.fetch_treasury();
             if caller != treasury {
-                panic!("STBL_UnauthorizedCaller");
+                panic_with_error!(&env, CustomContractError::InvalidTreasury);
             }
         }
         let mut vault = get_vault_data(&env);
@@ -363,7 +369,7 @@ impl AssetIssuer {
 
         let treasury = reg_client.fetch_treasury();
         if treasury != caller {
-            panic!("STBL_UnauthorizedCaller");
+            panic_with_error!(&env, CustomContractError::InvalidTreasury);
         }
 
         let asset_id = get_asset_id(&env);
@@ -421,7 +427,7 @@ impl AssetIssuer {
         let asset: AssetDefinition = reg_client.fetch_asset_data(&asset_id).unwrap();
 
         if asset.is_active() {
-            panic!("STBL_AssetActive");
+            panic_with_error!(&env, CustomContractError::AssetIsActive);
         }
         let vault: VaultStruct = get_vault_data(&env);
 
@@ -494,7 +500,7 @@ impl AssetIssuer {
         let asset_out_value = Self::internal_withdraw(&env, token_id, caller);
         if min_asset_receive.is_some() {
             if asset_out_value < min_asset_receive.unwrap() {
-                panic!("STBL_SlippageExceeded");
+                panic_with_error!(&env, CustomContractError::SlippageExceeded);
             }
         }
     }
@@ -515,10 +521,10 @@ impl AssetIssuer {
 
         let treasury = reg.fetch_treasury();
         if caller != treasury {
-            panic!("STBL_InvalidTreasury");
+            panic_with_error!(&env, CustomContractError::InvalidTreasury);
         }
         if asset.contract_type != ContractType::LT {
-            panic!("STBL_Asset_WithrawExpiredNotAllowed");
+            panic_with_error!(&env, CustomContractError::WithrawExpiredNotAllowed);
         }
 
         let yld_addr = reg.fetch_yld_token();
@@ -526,12 +532,12 @@ impl AssetIssuer {
 
         let is_nft_exists = yld.get_nft_data(&token_id);
         if is_nft_exists.is_none() {
-            panic!("STBL_Asset_NotFound");
+            panic_with_error!(&env, CustomContractError::AssetNotFound);
         }
         let yld_metadata: YLDMetadata = is_nft_exists.unwrap();
         if yld_metadata.asset_id != get_asset_id(&env) {
             // STBL_Asset_InvalidAsset
-            panic!("STBL_Asset_InvalidAsset");
+            panic_with_error!(&env, CustomContractError::InvalidAsset);
         }
 
         let now = env.ledger().timestamp();
@@ -539,7 +545,7 @@ impl AssetIssuer {
         // ensures protocol can only withdraw AFTER duration has passed
         // Solidity: if (depositTimestamp + duration) >= now) revert
         if yld_metadata.deposit_timestamp + yld_metadata.fees.duration >= now {
-            panic!("STBL_Asset_WithdrawDurationNotReached");
+            panic_with_error!(&env, CustomContractError::WithdrawalDurationNotReached);
         }
 
         let dist = YieldDistributorClient::new(&env, &asset.reward_distributor);
@@ -576,8 +582,7 @@ impl AssetIssuer {
         min_usst_receive: Option<u128>,
     ) -> u32 {
         if asset_value == 0 {
-            // STBL_Asset_InvalidDepositAmount(assetID, assetValue)
-            panic!("STBL_Asset_InvalidDepositAmount");
+            panic_with_error!(&env, CustomContractError::MinDepositAmount);
         }
 
         let asset = Self::assert_setup_done(env);
@@ -587,7 +592,7 @@ impl AssetIssuer {
         let yld_metadata: YLDMetadata = Self::generate_metadata(env, &asset, asset_value);
         if min_usst_receive.is_some() {
             if yld_metadata.stable_value_net < min_usst_receive.unwrap() {
-                panic!("STBL_SlippageExceeded");
+                panic_with_error!(&env, CustomContractError::SlippageExceeded);
             }
         }
 
@@ -631,35 +636,35 @@ impl AssetIssuer {
 
         let is_nft_exists = yld.get_nft_data(&token_id);
         if is_nft_exists.is_none() {
-            panic!("STBL_Asset_NotFound");
+            panic_with_error!(&env, CustomContractError::AssetNotFound);
         }
         let yld_metadata: YLDMetadata = is_nft_exists.unwrap();
 
         // Valid asset ID check
         if yld_metadata.asset_id != get_asset_id(env) {
-            panic!("STBL_Asset_InvalidAsset");
+            panic_with_error!(&env, CustomContractError::InvalidAsset);
         }
 
         // Owner check
         let nft_owner = yld.owner_of(&token_id);
         if nft_owner != owner {
-            panic!("STBL_Asset_InvalidAsset");
+            panic_with_error!(&env, CustomContractError::InvalidAsset);
         }
 
         // NFT not disabled
         if yld_metadata.is_disabled {
-            panic!("STBL_YLDDisabled");
+            panic_with_error!(&env, CustomContractError::YldDisabled);
         }
 
         let now = env.ledger().timestamp();
 
         if yld_metadata.deposit_timestamp + yld_metadata.fees.yield_duration > now {
-            panic!("STBL_Asset_YieldDurationNotReached");
+            panic_with_error!(&env, CustomContractError::YieldDurationNotReached);
         }
         if asset.contract_type == ContractType::LT
             && yld_metadata.deposit_timestamp + yld_metadata.fees.duration < now
         {
-            panic!("STBL_Asset_WithdrawDurationExceeded");
+            panic_with_error!(&env, CustomContractError::WithdrawalDurationExceeded);
         }
 
         // Claim rewards

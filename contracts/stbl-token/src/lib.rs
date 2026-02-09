@@ -1,13 +1,19 @@
 #![no_std]
-use crate::events::{BridgeBurn, BridgeMint, ContractUpgradedEvent};
+use crate::{
+    errors::CustomContractError,
+    events::{BridgeBurn, BridgeMint, ContractUpgradedEvent},
+};
 use pauser::{impl_pauser_for, Pauser};
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
+use soroban_sdk::{
+    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
+};
 use stbl_core_types::{utils::touch_instance, BRIDGE_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE};
 use stellar_macros::default_impl;
 use stellar_tokens::fungible::{burnable::FungibleBurnable, Base, FungibleToken};
 
 use access_control::{impl_access_control_for, AccessControl};
 
+pub(crate) mod errors;
 pub mod events;
 
 /// Internal storage keys
@@ -82,7 +88,7 @@ impl StblToken {
 
         let current_total_supply = Base::total_supply(&env) as u128;
         if (current_total_supply + amount) > MAX_CAP {
-            panic!("STBL_MaxCapReached");
+            panic_with_error!(env, CustomContractError::MaxCapReached);
         }
 
         Base::mint(&env, &to, amount as i128);
@@ -96,7 +102,7 @@ impl StblToken {
 
         let current_total_supply = Base::total_supply(&env) as u128;
         if (current_total_supply + amount) > MAX_CAP {
-            panic!("STBL_MaxCapReached");
+            panic_with_error!(env, CustomContractError::MaxCapReached);
         }
         Base::mint(&env, &to, amount as i128);
         env.events().publish_event(&BridgeMint { to, amount, data });

@@ -4,12 +4,15 @@ use soroban_sdk::{
     Vec,
 };
 
-use crate::{errors::StblRegistryError, events::{
-    AddAssetEvent, AdditionalBufferUpdateEvent, AssetDepositDecrementEvent,
-    AssetDepositIncrementEvent, AssetStateUpdateEvent, ContractUpgradedEvent, CoreUpdateEvent,
-    CutUpdateEvent, DurationUpdateEvent, FeeUpdateEvent, LimitUpdateEvent, OracleUpdateEvent,
-    SetupAssetEvent, TreasuryUpdateEvent,
-}};
+use crate::{
+    errors::CustomContractError,
+    events::{
+        AddAssetEvent, AdditionalBufferUpdateEvent, AssetDepositDecrementEvent,
+        AssetDepositIncrementEvent, AssetStateUpdateEvent, ContractUpgradedEvent, CoreUpdateEvent,
+        CutUpdateEvent, DurationUpdateEvent, FeeUpdateEvent, LimitUpdateEvent, OracleUpdateEvent,
+        SetupAssetEvent, TreasuryUpdateEvent,
+    },
+};
 use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_types::{
     asset_definition::{
@@ -19,7 +22,7 @@ use stbl_core_types::{
     DEFAULT_ADMIN_ROLE, REGISTER_ROLE, UPGRADER_ROLE,
 };
 
-pub mod errors;
+pub(crate) mod errors;
 pub mod events;
 pub mod utils;
 
@@ -224,10 +227,10 @@ impl StblRegister {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
 
         if name.len() == 0 {
-            panic_with_error!(&env, StblRegistryError::InvalidAssetName);
+            panic_with_error!(&env, CustomContractError::InvalidAssetName);
         }
         if desc.len() == 0 {
-            panic_with_error!(&env, StblRegistryError::InvalidAssetDescription);
+            panic_with_error!(&env, CustomContractError::InvalidAssetDescription);
         }
 
         let mut ctr = get_asset_counter(&env);
@@ -284,16 +287,16 @@ impl StblRegister {
 
         let mut asset: AssetDefinition = match get_asset(&env, id) {
             Some(asset) => asset,
-            None => panic_with_error!(&env, StblRegistryError::AssetNotFound),
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
         };
 
         if asset.status != AssetStatus::Initialized {
-            panic_with_error!(&env, StblRegistryError::SetupAlreadyDone);
+            panic_with_error!(&env, CustomContractError::SetupAlreadyDone);
         }
 
         // fee checks
         if fees.len() != 4 {
-            panic_with_error!(&env, StblRegistryError::InvalidFeesArrayLength);
+            panic_with_error!(&env, CustomContractError::InvalidFeesArrayLength);
         }
         let deposit_fee: u128 = fees.get(0).unwrap();
         let withdraw_fee: u128 = fees.get(1).unwrap();
@@ -301,32 +304,32 @@ impl StblRegister {
         let insurance_fee: u128 = fees.get(3).unwrap();
 
         if deposit_fee > FEES_CONSTANT {
-            panic_with_error!(&env, StblRegistryError::InvalidFeePercentage);
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
         if withdraw_fee > FEES_CONSTANT {
-            panic_with_error!(&env, StblRegistryError::InvalidFeePercentage);
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
         if yield_fee > FEES_CONSTANT {
-            panic_with_error!(&env, StblRegistryError::InvalidFeePercentage);
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
         if insurance_fee > FEES_CONSTANT {
-            panic_with_error!(&env, StblRegistryError::InvalidFeePercentage);
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
         if cut > FEES_CONSTANT {
-            panic_with_error!(&env, StblRegistryError::InvalidFeePercentage);
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
         let total = deposit_fee + insurance_fee + withdraw_fee + cut;
         if total > FEES_CONSTANT {
-            panic_with_error!(&env, StblRegistryError::InvalidFeePercentage);
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
 
         // duration checks
         if yield_duration > duration {
-            panic_with_error!(&env, StblRegistryError::InvalidDuration);
+            panic_with_error!(&env, CustomContractError::InvalidDuration);
         }
 
         if addresses.len() != 4 {
-            panic_with_error!(&env, StblRegistryError::InvalidAddressesArrayLength);
+            panic_with_error!(&env, CustomContractError::InvalidAddressesArrayLength);
         }
         let contract_addr: Address = addresses.get(0).clone().unwrap();
         let issuance_addr: Address = addresses.get(1).clone().unwrap();
@@ -339,7 +342,7 @@ impl StblRegister {
             || dist_addr == self_addr
             || oracle == self_addr
         {
-            panic_with_error!(&env, StblRegistryError::InvalidAddress);
+            panic_with_error!(&env, CustomContractError::InvalidAddress);
         }
 
         asset.token = contract_addr;
@@ -367,19 +370,19 @@ impl StblRegister {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
             Some(asset) => asset,
-            None => panic_with_error!(&env, StblRegistryError::AssetNotFound),
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
         };
 
         if asset.status != AssetStatus::Enabled {
-            panic_with_error!(&env, StblRegistryError::AssetNotEnabled);
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
         if cut > FEES_CONSTANT {
-            panic_with_error!(&env, StblRegistryError::InvalidFeePercentage);
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
 
         let total = asset.deposit_fees + asset.withdraw_fees + asset.insurance_fees + cut;
         if total > FEES_CONSTANT {
-            panic_with_error!(&env, StblRegistryError::InvalidFeePercentage);
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
 
         asset.cut = cut;
@@ -392,11 +395,11 @@ impl StblRegister {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
             Some(asset) => asset,
-            None => panic_with_error!(&env, StblRegistryError::AssetNotFound),
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
         };
 
         if asset.status != AssetStatus::Enabled {
-            panic_with_error!(&env, StblRegistryError::AssetNotEnabled);
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
 
         asset.limit = limit;
@@ -417,11 +420,11 @@ impl StblRegister {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
             Some(asset) => asset,
-            None => panic_with_error!(&env, StblRegistryError::AssetNotFound),
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
         };
 
         if asset.status != AssetStatus::Enabled {
-            panic_with_error!(&env, StblRegistryError::AssetNotEnabled);
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
 
         if deposit_fee > FEES_CONSTANT
@@ -429,12 +432,12 @@ impl StblRegister {
             || yield_fee > FEES_CONSTANT
             || insurance_fee > FEES_CONSTANT
         {
-            panic_with_error!(&env, StblRegistryError::InvalidFeePercentage);
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
 
         let total = deposit_fee + insurance_fee + withdraw_fee + asset.cut;
         if total > FEES_CONSTANT {
-            panic_with_error!(&env, StblRegistryError::InvalidFeePercentage);
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
 
         asset.deposit_fees = deposit_fee;
@@ -457,14 +460,14 @@ impl StblRegister {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = match get_asset(&env, id) {
             Some(asset) => asset,
-            None => panic_with_error!(&env, StblRegistryError::AssetNotFound),
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
         };
 
         if asset.status != AssetStatus::Enabled {
-            panic_with_error!(&env, StblRegistryError::AssetNotEnabled);
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
         if yield_duration > duration {
-            panic_with_error!(&env, StblRegistryError::InvalidDuration);
+            panic_with_error!(&env, CustomContractError::InvalidDuration);
         }
 
         asset.duration = duration;
@@ -482,11 +485,11 @@ impl StblRegister {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
             Some(asset) => asset,
-            None => panic_with_error!(&env, StblRegistryError::AssetNotFound),
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
         };
 
         if asset.status != AssetStatus::Enabled {
-            panic_with_error!(&env, StblRegistryError::AssetNotEnabled);
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
 
         asset.additional_buffer = data.clone();
@@ -501,11 +504,11 @@ impl StblRegister {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
             Some(asset) => asset,
-            None => panic_with_error!(&env, StblRegistryError::AssetNotFound),
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
         };
 
         if asset.status != AssetStatus::Enabled {
-            panic_with_error!(&env, StblRegistryError::AssetNotEnabled);
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
 
         asset.oracle = oracle.clone();
@@ -519,11 +522,11 @@ impl StblRegister {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
             Some(asset) => asset,
-            None => panic_with_error!(&env, StblRegistryError::AssetNotFound),
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
         };
 
         if asset.status != AssetStatus::Enabled {
-            panic_with_error!(&env, StblRegistryError::AssetNotEnabled);
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
 
         asset.status = AssetStatus::Disabled;
@@ -539,11 +542,11 @@ impl StblRegister {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
             Some(asset) => asset,
-            None => panic_with_error!(&env, StblRegistryError::AssetNotFound),
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
         };
 
         if asset.status != AssetStatus::Disabled {
-            panic_with_error!(&env, StblRegistryError::AssetNotDisabled);
+            panic_with_error!(&env, CustomContractError::AssetNotDisabled);
         }
 
         asset.status = AssetStatus::Enabled;
@@ -559,12 +562,12 @@ impl StblRegister {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
             Some(asset) => asset,
-            None => panic_with_error!(&env, StblRegistryError::AssetNotFound),
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
         };
 
         match asset.status {
             AssetStatus::Enabled | AssetStatus::Disabled => {}
-            _ => panic_with_error!(&env, StblRegistryError::AssetNotActive),
+            _ => panic_with_error!(&env, CustomContractError::AssetNotActive),
         }
 
         asset.status = AssetStatus::EmergencyStop;
@@ -580,7 +583,7 @@ impl StblRegister {
     pub fn increment_asset_deposits(env: Env, caller: Address, id: u64, amount: u128) {
         let core = get_core_address(&env);
         if &core != &caller {
-            panic_with_error!(&env, StblRegistryError::UnauthorizedCaller);
+            panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
         }
         caller.require_auth();
 
@@ -593,7 +596,7 @@ impl StblRegister {
     pub fn decrement_asset_deposits(env: Env, caller: Address, id: u64, amount: u128) {
         let core = get_core_address(&env);
         if &core != &caller {
-            panic_with_error!(&env, StblRegistryError::UnauthorizedCaller);
+            panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
         }
         caller.require_auth();
 
@@ -637,7 +640,7 @@ impl StblRegister {
         let total = get_asset_deposits(&env, asset_id);
         let asset: AssetDefinition = match get_asset(&env, asset_id) {
             Some(asset) => asset,
-            None => panic_with_error!(&env, StblRegistryError::AssetNotFound),
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
         };
         total + amount > asset.limit
     }

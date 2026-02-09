@@ -109,7 +109,7 @@ impl TestIntegratedSystem {
         );
 
         let issuer = env.register(
-            issuer::AssetIssuer,
+            asset_issuer::AssetIssuer,
             (system.admin.clone(), system.registry.clone(), asset_id),
         );
 

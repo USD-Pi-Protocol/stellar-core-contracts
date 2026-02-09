@@ -1,9 +1,13 @@
 #![no_std]
-use soroban_sdk::{contracttype, Address, Env, String};
+use soroban_sdk::{contracttype, panic_with_error, Address, Env, String};
 use stbl_core_types::utils::{touch_instance, touch_persistent};
 
-use crate::events::{RoleAdminChanged, RoleGranted, RoleRevoked};
+use crate::{
+    errors::CustomContractError,
+    events::{RoleAdminChanged, RoleGranted, RoleRevoked},
+};
 
+pub(crate) mod errors;
 pub mod events;
 pub mod macros;
 
@@ -33,10 +37,9 @@ impl AccessControl {
         let role: String = String::from_str(env, "DEFAULT_ADMIN_ROLE");
         let key = DataKey::Init;
         let is_init_already: bool = env.storage().instance().get(&key).unwrap_or(false);
-        assert_eq!(
-            is_init_already, false,
-            "Access Control: State already Initialized"
-        );
+        if is_init_already {
+            panic_with_error!(env, CustomContractError::AlreadyInitialized);
+        }
         AccessControl::_grant_role(env, account, &role);
         env.storage().instance().set(&key, &true);
         touch_instance(&env);
@@ -158,7 +161,7 @@ impl AccessControl {
         let has_role = AccessControl::has_role(env, caller, &current_role_admin);
 
         if !has_role {
-            panic!("Access denied: missing role");
+            panic_with_error!(env, CustomContractError::MissingRole);
         }
     }
 
@@ -168,7 +171,7 @@ impl AccessControl {
     pub fn require_role(env: &Env, caller: &Address, role: &String) {
         let has_role = AccessControl::has_role(env, caller, &role);
         if !has_role {
-            panic!("Access denied: missing role");
+            panic_with_error!(env, CustomContractError::MissingRole);
         }
     }
 }

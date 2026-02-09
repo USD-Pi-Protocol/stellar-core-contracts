@@ -23,7 +23,23 @@ fn test_init_access_control() {
 }
 
 #[test]
-#[should_panic(expected = "Access denied: missing role")]
+#[should_panic(expected = "Error(Contract, #1)]")]
+fn test_init_access_control_twice() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let user1 = Address::from_str(
+        &env,
+        "GABE6NH6YU2TQWQGKPHBQ52F5YTT5LZCML6OSK7FTE4Q2BXI3D4KGCLL",
+    );
+    let contract_id = env.register(Dummy, (user1.clone(),));
+    let client = DummyClient::new(&env, &contract_id);
+
+    client.call_init(&user1);
+}
+
+#[test]
+#[should_panic(expected = "Error(Contract, #2)]")]
 fn test_invalid_grant_role() {
     let env = Env::default();
     env.mock_all_auths();
@@ -43,7 +59,7 @@ fn test_invalid_grant_role() {
 }
 
 #[test]
-#[should_panic(expected = "Access denied: missing role")]
+#[should_panic(expected = "Error(Contract, #2)]")]
 fn test_invalid_setup_role() {
     let env = Env::default();
     env.mock_all_auths();
@@ -63,7 +79,7 @@ fn test_invalid_setup_role() {
 }
 
 #[test]
-#[should_panic(expected = "Access denied: missing role")]
+#[should_panic(expected = "Error(Contract, #2)]")]
 fn test_invalid_setup_role_2() {
     let env = Env::default();
     env.mock_all_auths();
@@ -114,7 +130,7 @@ fn test_renounce_role_access() {
 }
 
 #[test]
-#[should_panic(expected = "Access denied: missing role")]
+#[should_panic(expected = "Error(Contract, #2)]")]
 fn test_invalid_renounce_role_access() {
     let env = Env::default();
     env.mock_all_auths();

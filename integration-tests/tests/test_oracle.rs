@@ -58,7 +58,7 @@ fn test_oracle_config() {
 }
 
 #[test]
-#[should_panic(expected = "Oracle is already enabled")]
+#[should_panic(expected = "Error(Contract, #506)]")]
 fn test_enable_flag_update() {
     let env = Env::default();
     env.mock_all_auths(); // allow require_auth() checks in constructor/init
@@ -145,7 +145,7 @@ fn test_unauthorized_calls() {
 }
 
 #[test]
-#[should_panic(expected = "OracleError::OracleDisabled")]
+#[should_panic(expected = "Error(Contract, #501)]")]
 fn test_price_calculation() {
     let env = Env::default();
     env.mock_all_auths(); // allow require_auth() checks in constructor/init
@@ -236,7 +236,7 @@ fn test_price_calculation() {
 }
 
 #[test]
-#[should_panic(expected = "OracleError::OracleStalePrice")]
+#[should_panic(expected = "Error(Contract, #502)]")]
 fn try_price_threshold() {
     let env = Env::default();
     env.mock_all_auths(); // allow require_auth() checks in constructor/init

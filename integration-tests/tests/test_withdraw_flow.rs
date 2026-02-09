@@ -1,5 +1,5 @@
+use asset_issuer::{AssetIssuer, AssetIssuerClient};
 use integration_tests::TestIntegratedSystem;
-use issuer::AssetIssuerClient;
 use soroban_sdk::testutils::{Ledger, LedgerInfo};
 use soroban_sdk::{vec, Address, Bytes, String, Vec};
 use stbl_core_interfaces::{
@@ -58,7 +58,7 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
     assert_eq!(oracle_client.is_enabled(), true);
 
     let issuer = env.register(
-        issuer::AssetIssuer,
+        AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
     );
 
@@ -340,7 +340,7 @@ fn test_withdraw_pt_asset() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_Asset_WithdrawDurationExceeded")]
+#[should_panic(expected = "Error(Contract, #413)]")]
 fn test_withdraw_lt_asset() {
     let (system, issuer) = run_setup_till_first_deposit(1);
     let env = &system.env;
@@ -491,7 +491,7 @@ fn test_withdraw_lt_asset() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_Asset_YieldDurationNotReached")]
+#[should_panic(expected = "Error(Contract, #412)]")]
 fn test_withdraw_asset_before_yield_duration() {
     let (system, asset_issuer) = run_setup_till_first_deposit(1);
     let env = &system.env;
@@ -534,7 +534,7 @@ fn test_withdraw_asset_before_yield_duration() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_SlippageExceeded")]
+#[should_panic(expected = "Error(Contract, #407)]")]
 fn test_withdraw_pt_asset_with_slippage_exceeded() {
     let (system, asset_issuer) = run_setup_till_first_deposit(2);
     let env = &system.env;

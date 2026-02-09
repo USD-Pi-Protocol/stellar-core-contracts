@@ -14,6 +14,18 @@ fn test_init_pauser() {
 }
 
 #[test]
+#[should_panic(expected = "Error(Contract, #51)]")]
+fn test_init_pauser_twice() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(Dummy, ());
+    let client = DummyClient::new(&env, &contract_id);
+
+    assert!(client.is_paused() == false);
+    client.call_init();
+}
+
+#[test]
 fn test_pause_unpause() {
     let env = Env::default();
     env.mock_all_auths();
@@ -34,7 +46,7 @@ fn test_pause_unpause() {
 }
 
 #[test]
-#[should_panic(expected = "Pauser: Contract is Paused")]
+#[should_panic(expected = "Error(Contract, #52)]")]
 fn test_invalid_pause() {
     let env = Env::default();
     env.mock_all_auths();
@@ -54,7 +66,7 @@ fn test_invalid_pause() {
 }
 
 #[test]
-#[should_panic(expected = "Pauser: Contract is UnPaused")]
+#[should_panic(expected = "Error(Contract, #53)]")]
 fn test_invalid_unpause() {
     let env = Env::default();
     env.mock_all_auths();
@@ -71,7 +83,7 @@ fn test_invalid_unpause() {
 }
 
 #[test]
-#[should_panic(expected = "Pauser: Contract is Paused")]
+#[should_panic(expected = "Error(Contract, #52)]")]
 fn test_modifiers() {
     let env = Env::default();
     env.mock_all_auths();
@@ -91,7 +103,7 @@ fn test_modifiers() {
 }
 
 #[test]
-#[should_panic(expected = "Pauser: Contract is Paused")]
+#[should_panic(expected = "Error(Contract, #52)]")]
 fn test_invalid_when_not_paused() {
     let env = Env::default();
     env.mock_all_auths();
@@ -108,7 +120,7 @@ fn test_invalid_when_not_paused() {
 }
 
 #[test]
-#[should_panic(expected = "Pauser: Contract is UnPaused")]
+#[should_panic(expected = "Error(Contract, #53)]")]
 fn test_invalid_when_paused() {
     let env = Env::default();
     env.mock_all_auths();

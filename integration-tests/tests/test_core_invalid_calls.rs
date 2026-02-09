@@ -5,7 +5,7 @@ use stbl_core::StblCoreClient;
 use stbl_core_types::asset_definition::YLDMetadata;
 
 #[test]
-#[should_panic(expected = "STBL_UnauthorizedIssuer")]
+#[should_panic(expected = "Error(Contract, #201)]")]
 fn test_invalid_auth_core_put_function_fails() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;
@@ -27,7 +27,7 @@ fn test_invalid_auth_core_put_function_fails() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_UnauthorizedIssuer")]
+#[should_panic(expected = "Error(Contract, #201)]")]
 fn test_invalid_auth_core_exit_function_fails() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;

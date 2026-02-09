@@ -1,5 +1,5 @@
+use asset_issuer::{AssetIssuer, AssetIssuerClient};
 use integration_tests::TestIntegratedSystem;
-use issuer::AssetIssuerClient;
 use soroban_sdk::{vec, Bytes, String, Vec};
 
 use stbl_core::StblCoreClient;
@@ -89,7 +89,7 @@ fn test_add_and_setup_asset() {
     assert_eq!(oracle_client.is_enabled(), true);
 
     let issuer = env.register(
-        issuer::AssetIssuer,
+        AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
     );
 
@@ -142,7 +142,7 @@ fn test_add_and_setup_asset() {
 }
 
 #[test]
-#[should_panic(expected = "Access denied: missing role")]
+#[should_panic(expected = "Error(Contract, #2)]")]
 fn test_unauthorized_asset_setup_fails() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;

@@ -173,7 +173,7 @@ fn test_base_uri() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_YLD_Disabled")]
+#[should_panic(expected = "Error(Contract, #341)]")]
 fn test_disable_and_transfer() {
     let env = Env::default();
     env.mock_all_auths();
@@ -222,7 +222,7 @@ fn test_disable_and_transfer() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_YLD_Disabled")]
+#[should_panic(expected = "Error(Contract, #341)]")]
 fn test_disable_and_transfer_from() {
     let env = Env::default();
     env.mock_all_auths();

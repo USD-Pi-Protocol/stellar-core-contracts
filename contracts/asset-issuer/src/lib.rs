@@ -116,6 +116,11 @@ impl AssetIssuer {
         set_version(&env, 1);
         set_registry(&env, &registry);
         set_asset_id(&env, asset_id);
+
+        let asset: AssetDefinition = Self::fetch_asset_data(&env);
+        if asset.contract_type != ContractType::LT && asset.contract_type != ContractType::PT {
+            panic_with_error!(&env, CustomContractError::InvalidContractType);
+        }
     }
 
     /// Explicit upgrade, using registry’s AccessControl for UPGRADER_ROLE

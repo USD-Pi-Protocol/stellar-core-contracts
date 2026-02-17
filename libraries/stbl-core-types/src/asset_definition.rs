@@ -35,6 +35,8 @@ pub enum AssetType {
 pub enum ContractType {
     LT,
     PT,
+    DLT,
+    DPT,
     Unknown,
 }
 
@@ -69,6 +71,8 @@ impl ContractType {
         match contract_type {
             1 => ContractType::LT,
             2 => ContractType::PT,
+            3 => ContractType::DLT,
+            4 => ContractType::DPT,
             _ => ContractType::Unknown,
         }
     }
@@ -77,14 +81,22 @@ impl ContractType {
         match self {
             ContractType::LT => 1,
             ContractType::PT => 2,
+            ContractType::DLT => 3,
+            ContractType::DPT => 4,
             _ => u32::MAX,
         }
     }
 
     pub fn get_string_type(&self, env: &Env) -> String {
         match self {
+            // Limited / Time Bounded Contract
             ContractType::LT => String::from_str(env, "LT"),
+            // Perpetual Contract
             ContractType::PT => String::from_str(env, "PT"),
+            // Token Airdrop Limited / Time Bounded Contract
+            ContractType::DLT => String::from_str(env, "DLT"),
+            // Token Airdrop Perpetual Contract
+            ContractType::DPT => String::from_str(env, "DPT"),
             ContractType::Unknown => String::from_str(env, "Unknown"),
         }
     }

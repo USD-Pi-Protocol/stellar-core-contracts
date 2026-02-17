@@ -5,6 +5,8 @@ members = [
     "contracts/stbl-token",
     "contracts/usst-token",
     "contracts/yld-token",
+    
+    "contracts/airdrop-asset-issuer",
     "contracts/asset-issuer",
     "contracts/asset-oracle",
     "contracts/asset-yield-distributor",

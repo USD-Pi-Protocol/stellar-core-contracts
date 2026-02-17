@@ -25,4 +25,6 @@ pub enum CustomContractError {
     WithdrawalDurationExceeded = 413,
 
     ZeroWithdrawalFees = 414,
+
+    InvalidContractType = 415,
 }

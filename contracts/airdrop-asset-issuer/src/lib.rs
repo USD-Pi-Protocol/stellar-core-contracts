@@ -118,7 +118,7 @@ impl AssetIssuer {
         set_asset_id(&env, asset_id);
 
         let asset: AssetDefinition = Self::fetch_asset_data(&env);
-        if asset.contract_type != ContractType::LT && asset.contract_type != ContractType::PT {
+        if asset.contract_type != ContractType::DLT && asset.contract_type != ContractType::DPT {
             panic_with_error!(&env, CustomContractError::InvalidContractType);
         }
     }
@@ -172,15 +172,30 @@ impl AssetIssuer {
         let asset_data: AssetDefinition = Self::fetch_asset_data(env);
         let vault_data: VaultStruct = get_vault_data(env);
         let asset_oracle_client = AssetOracleClient::new(&env, &asset_data.oracle);
-        let usd_value_of_deposited_amount =
-            asset_oracle_client.fetch_forward_price(&vault_data.asset_deposit_net);
+
+        let token = asset_data.token.clone();
+        let token_client = UsstTokenClient::new(&env, &token);
+        let token_decimals = token_client.decimals();
+
+        let current_balance = token_client.balance(&env.current_contract_address());
+
+        let usd_value_of_deposited_amount = DecimalConverter::normalize_to_decimals_18(
+            asset_oracle_client.fetch_forward_price(&(current_balance as u128)),
+            token_decimals,
+        );
         if usd_value_of_deposited_amount > vault_data.deposit_value_usd {
             return usd_value_of_deposited_amount - vault_data.deposit_value_usd;
         }
         0
     }
 
-    fn deposit_erc20(env: &Env, asset: &AssetDefinition, from: &Address, metadata: &YLDMetadata) {
+    fn deposit_erc20(
+        env: &Env,
+        asset: &AssetDefinition,
+        from: &Address,
+        treasury: &Address,
+        metadata: &YLDMetadata,
+    ) {
         // Transfer asset to vault (your token must support transfer())
         let token = asset.token.clone();
         let token_client = UsstTokenClient::new(&env, &token);
@@ -214,6 +229,16 @@ impl AssetIssuer {
         vault.deposit_fees += deposit_fees_asset_value;
         vault.insurance_fees += insurance_fee_asset_value;
 
+        // TODO: See if we can pass actual value only
+        Self::withdraw_fees_internal(
+            env,
+            asset,
+            treasury,
+            deposit_fees_asset_value,
+            insurance_fee_asset_value,
+            0,
+            0,
+        );
         vault.cumulative_hair_cut_value += metadata.haircut_amount;
 
         set_vault_data(&env, &vault);
@@ -230,6 +255,40 @@ impl AssetIssuer {
         });
     }
 
+    fn withdraw_fees_internal(
+        env: &Env,
+        asset: &AssetDefinition,
+        treasury: &Address,
+        deposit_fees: u128,
+        insurance_fees: u128,
+        yield_fees: u128,
+        withdraw_fees: u128,
+    ) {
+        let total_fees: u128 = deposit_fees + insurance_fees + yield_fees + withdraw_fees;
+
+        if total_fees > 0 {
+            let token = asset.token.clone();
+            let token_client = UsstTokenClient::new(&env, &token);
+            let token_decimals = token_client.decimals();
+            let withdraw_amount =
+                DecimalConverter::convert_from_18_decimals(total_fees, token_decimals);
+
+            token_client.transfer(
+                &env.current_contract_address(),
+                &treasury,
+                &(withdraw_amount as i128),
+            );
+        }
+        env.events().publish_event(&FeesWithdrawnEvent {
+            treasury: treasury.clone(),
+            deposit_fees: deposit_fees,
+            withdraw_fees: withdraw_fees,
+            yield_fees: yield_fees,
+            insurance_fees: insurance_fees,
+            total_fees_asset_value: total_fees,
+        });
+    }
+
     //////////////////////////////////////////////////////
     //                  WITHDRAW
     //////////////////////////////////////////////////////
@@ -238,14 +297,20 @@ impl AssetIssuer {
         env: &Env,
         asset: &AssetDefinition,
         to: &Address,
+        treasury: &Address,
         metadata: &YLDMetadata,
     ) -> u128 {
         let mut vault = get_vault_data(&env);
+        let token = asset.token.clone();
+        let token_client = UsstTokenClient::new(&env, &token);
+        let token_decimals = token_client.decimals();
 
+        let current_balance = token_client.balance(&env.current_contract_address());
         let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
 
-        let usd_value_of_deposit = oracle_client.fetch_forward_price(&vault.asset_deposit_net);
-
+        let usd_value_of_deposit = oracle_client.fetch_forward_price(&(current_balance as u128));
+        let usd_value_of_deposit =
+            DecimalConverter::normalize_to_decimals_18(usd_value_of_deposit, token_decimals);
         if usd_value_of_deposit < vault.deposit_value_usd {
             panic_with_error!(&env, CustomContractError::InsufficientVaultValue);
         }
@@ -262,7 +327,6 @@ impl AssetIssuer {
         // Transfer out
         let token = asset.token.clone();
         let token_client = UsstTokenClient::new(&env, &token);
-        let token_decimals = token_client.decimals();
 
         let withdraw_amount =
             DecimalConverter::convert_from_18_decimals(withdraw_asset_value, token_decimals);
@@ -279,6 +343,9 @@ impl AssetIssuer {
 
         vault.asset_deposit_net -= withdraw_asset_value + withdraw_fee_asset_value;
         vault.asset_deposit_gross -= metadata.asset_value;
+
+        // TODO: See if we can pass actual value only
+        Self::withdraw_fees_internal(env, asset, treasury, 0, 0, 0, withdraw_fee_asset_value);
 
         set_vault_data(&env, &vault);
 
@@ -302,10 +369,10 @@ impl AssetIssuer {
 
         let asset: AssetDefinition = Self::fetch_asset_data(&env);
 
-        if asset.contract_type == ContractType::LT || asset.contract_type == ContractType::PT {
-            let registry = get_registry(&env);
-            let reg_client = StblRegisterClient::new(&env, &registry);
-            let treasury = reg_client.fetch_treasury();
+        let registry = get_registry(&env);
+        let reg_client = StblRegisterClient::new(&env, &registry);
+        let treasury = reg_client.fetch_treasury();
+        if asset.contract_type == ContractType::DLT || asset.contract_type == ContractType::DPT {
             if caller != treasury {
                 panic_with_error!(&env, CustomContractError::InvalidTreasury);
             }
@@ -314,13 +381,13 @@ impl AssetIssuer {
 
         let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
 
-        let usd_value_now = oracle_client.fetch_forward_price(&vault.asset_deposit_net);
+        let diff = Self::calculate_price_differentiation_internal(&env);
 
-        if usd_value_now <= vault.deposit_value_usd {
+        if diff == 0 {
             return; // no yield
         }
 
-        let diff = usd_value_now - vault.deposit_value_usd;
+        // let diff = usd_value_now - vault.deposit_value_usd;
 
         let (yield_usd, yield_fee_usd) = asset.calculate_yield_fee(diff);
 
@@ -329,7 +396,9 @@ impl AssetIssuer {
 
         vault.yield_fees += yield_fee_asset;
 
-        vault.asset_deposit_net -= yield_asset + yield_fee_asset;
+        // TODO: See if we can pass actual value only
+        Self::withdraw_fees_internal(&env, &asset, &treasury, 0, 0, yield_fee_asset, 0);
+        // vault.asset_deposit_net -= yield_asset + yield_fee_asset;
 
         let distributor = asset.reward_distributor;
         let distributor_client = YieldDistributorClient::new(&env, &distributor);
@@ -360,61 +429,6 @@ impl AssetIssuer {
             yield_fee: yield_fee_usd,
             yield_value: yield_asset,
         });
-    }
-
-    //////////////////////////////////////////////////////
-    //                FEE WITHDRAW
-    //////////////////////////////////////////////////////
-
-    pub fn withdraw_fees(env: Env, caller: Address) {
-        caller.require_auth();
-
-        let registry = get_registry(&env);
-        let reg_client = StblRegisterClient::new(&env, &registry);
-
-        let treasury = reg_client.fetch_treasury();
-        if treasury != caller {
-            panic_with_error!(&env, CustomContractError::InvalidTreasury);
-        }
-
-        let asset_id = get_asset_id(&env);
-        let asset: AssetDefinition = reg_client.fetch_asset_data(&asset_id).unwrap();
-
-        let mut vault: VaultStruct = get_vault_data(&env);
-
-        let total_fees =
-            vault.deposit_fees + vault.withdraw_fees + vault.yield_fees + vault.insurance_fees;
-        if total_fees == 0 {
-            panic_with_error!(&env, CustomContractError::ZeroWithdrawalFees);
-        }
-
-        let token_client = UsstTokenClient::new(&env, &asset.token);
-        let token_decimals = token_client.decimals();
-
-        let decimal_adjusted_total_fees =
-            DecimalConverter::convert_from_18_decimals(total_fees, token_decimals);
-        token_client.transfer(
-            &env.current_contract_address(),
-            &treasury,
-            &(decimal_adjusted_total_fees as i128),
-        );
-
-        env.events().publish_event(&FeesWithdrawnEvent {
-            treasury,
-            deposit_fees: vault.deposit_fees,
-            withdraw_fees: vault.withdraw_fees,
-            yield_fees: vault.yield_fees,
-            insurance_fees: vault.insurance_fees,
-            total_fees_asset_value: total_fees,
-        });
-
-        // Reset
-        vault.deposit_fees = 0;
-        vault.withdraw_fees = 0;
-        vault.yield_fees = 0;
-        vault.insurance_fees = 0;
-
-        set_vault_data(&env, &vault);
     }
 
     //////////////////////////////////////////////////////
@@ -528,7 +542,7 @@ impl AssetIssuer {
         if caller != treasury {
             panic_with_error!(&env, CustomContractError::InvalidTreasury);
         }
-        if asset.contract_type != ContractType::LT {
+        if asset.contract_type != ContractType::DLT {
             panic_with_error!(&env, CustomContractError::WithrawExpiredNotAllowed);
         }
 
@@ -561,7 +575,7 @@ impl AssetIssuer {
         }
 
         // Vault withdraw to treasury
-        Self::withdraw_erc20(&env, &asset, &treasury, &yld_metadata);
+        Self::withdraw_erc20(&env, &asset, &treasury, &treasury, &yld_metadata);
 
         // Disable staking
         let total_stake = yld_metadata.stable_value_net + yld_metadata.haircut_amount;
@@ -593,6 +607,7 @@ impl AssetIssuer {
         let asset = Self::assert_setup_done(env);
         let registry = get_registry(env);
         let reg = StblRegisterClient::new(env, &registry);
+        let treasury = reg.fetch_treasury();
 
         let yld_metadata: YLDMetadata = Self::generate_metadata(env, &asset, asset_value);
         if min_usst_receive.is_some() {
@@ -602,7 +617,7 @@ impl AssetIssuer {
         }
 
         // Vault deposit
-        Self::deposit_erc20(&env, &asset, &sender, &yld_metadata);
+        Self::deposit_erc20(&env, &asset, &sender, &treasury, &yld_metadata);
 
         // Core.put (mints USST + YLD)
         let core_addr = reg.fetch_core();
@@ -635,7 +650,7 @@ impl AssetIssuer {
         let asset = Self::assert_setup_done(env);
         let registry = get_registry(env);
         let reg = StblRegisterClient::new(env, &registry);
-
+        let treasury = reg.fetch_treasury();
         let yld_addr = reg.fetch_yld_token();
         let yld = YldTokenClient::new(env, &yld_addr);
 
@@ -666,7 +681,7 @@ impl AssetIssuer {
         if yld_metadata.deposit_timestamp + yld_metadata.fees.yield_duration > now {
             panic_with_error!(&env, CustomContractError::YieldDurationNotReached);
         }
-        if asset.contract_type == ContractType::LT
+        if asset.contract_type == ContractType::DLT
             && yld_metadata.deposit_timestamp + yld_metadata.fees.duration < now
         {
             panic_with_error!(&env, CustomContractError::WithdrawalDurationExceeded);
@@ -676,7 +691,7 @@ impl AssetIssuer {
         let dist = YieldDistributorClient::new(env, &asset.reward_distributor);
 
         // Vault withdraw to owner
-        let asset_out_value = Self::withdraw_erc20(&env, &asset, &owner, &yld_metadata);
+        let asset_out_value = Self::withdraw_erc20(&env, &asset, &owner, &treasury, &yld_metadata);
 
         // Disable staking
         let total_stake = yld_metadata.stable_value_net + yld_metadata.haircut_amount;

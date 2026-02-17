@@ -8,6 +8,7 @@ cargo test -p stbl-token
 cargo test -p usst-token
 cargo test -p yld-token
 cargo test -p asset-issuer
+cargo test -p airdrop-asset-issuer
 cargo test -p asset-oracle
 cargo test -p asset-yield-distributor
 cargo test -p integration-tests

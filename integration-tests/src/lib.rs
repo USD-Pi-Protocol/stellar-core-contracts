@@ -161,6 +161,25 @@ impl TestIntegratedSystem {
         assert_eq!(after_balance - before_balance, amount as i128);
     }
 
+    pub fn mint_tokens_to_user(
+        &self,
+        token_address: &Address,
+        user: &Address,
+        amount: Option<u128>,
+    ) {
+        let env = &self.env;
+
+        // --- Accounts ---
+        let token_client = StblTokenClient::new(env, token_address);
+
+        // Alice User
+        let before_balance: i128 = token_client.balance(&user);
+        let amount = amount.unwrap_or(u128::pow(10, 21));
+        token_client.mint(&self.admin, &user, &amount);
+        let after_balance: i128 = token_client.balance(&user);
+        assert_eq!(after_balance - before_balance, amount as i128);
+    }
+
     pub fn grant_minting_access(&self, token_address: &Address, minter: &Address) {
         let env = &self.env;
 

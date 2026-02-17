@@ -229,7 +229,6 @@ impl AssetIssuer {
         vault.deposit_fees += deposit_fees_asset_value;
         vault.insurance_fees += insurance_fee_asset_value;
 
-        // TODO: See if we can pass actual value only
         Self::withdraw_fees_internal(
             env,
             asset,
@@ -344,7 +343,6 @@ impl AssetIssuer {
         vault.asset_deposit_net -= withdraw_asset_value + withdraw_fee_asset_value;
         vault.asset_deposit_gross -= metadata.asset_value;
 
-        // TODO: See if we can pass actual value only
         Self::withdraw_fees_internal(env, asset, treasury, 0, 0, 0, withdraw_fee_asset_value);
 
         set_vault_data(&env, &vault);
@@ -396,7 +394,6 @@ impl AssetIssuer {
 
         vault.yield_fees += yield_fee_asset;
 
-        // TODO: See if we can pass actual value only
         Self::withdraw_fees_internal(&env, &asset, &treasury, 0, 0, yield_fee_asset, 0);
         // vault.asset_deposit_net -= yield_asset + yield_fee_asset;
 

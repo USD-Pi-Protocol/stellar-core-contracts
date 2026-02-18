@@ -202,7 +202,7 @@ fn test_deposit_with_limit_exceeds_fails() {
     let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
     let asset_id: u64 = system.deploy_and_setup_asset(asset_name, description);
 
-    register_client.set_limit(&system.admin, &asset_id, &10);
+    register_client.set_limits(&system.admin, &asset_id, &10, &0);
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
 
@@ -234,7 +234,7 @@ fn test_deposit_with_slippage_exceeded() {
     let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
     let asset_id: u64 = system.deploy_and_setup_asset(asset_name, description);
 
-    register_client.set_limit(&system.admin, &asset_id, &10);
+    register_client.set_limits(&system.admin, &asset_id, &10, &0);
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
 
@@ -251,6 +251,37 @@ fn test_deposit_with_slippage_exceeded() {
     let deposit_amount: u128 = u128::pow(10, 20);
     token_client.approve(&system.alice, &issuer, &(deposit_amount as i128), &60);
     // // ❌ InsufficientBalance call
+    issuer_client.deposit(&system.alice, &deposit_amount, &Some(deposit_amount));
+}
+
+#[test]
+#[should_panic(expected = "Error(Contract, #406)]")]
+fn test_deposit_with_min_amount() {
+    let system = TestIntegratedSystem::deploy();
+    let env = &system.env;
+
+    let register_client = register::StblRegisterClient::new(env, &system.registry);
+
+    let asset_name: String = String::from_str(&env, "BenJi");
+    let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
+    let asset_id: u64 = system.deploy_and_setup_asset(asset_name, description);
+
+    register_client.set_limits(&system.admin, &asset_id, &10, &0);
+
+    let asset = register_client.fetch_asset_data(&asset_id).unwrap();
+
+    let issuer: Address = asset.issuer.clone();
+
+    let issuer_client = AssetIssuerClient::new(env, &issuer);
+
+    let deposit_amount: u128 = 0;
+    let response = issuer_client.try_deposit(&system.alice, &deposit_amount, &Some(deposit_amount));
+    assert_eq!(response.is_err(), true);
+    let min_deposit_amount: u128 = 1000_000;
+    register_client.set_limits(&system.admin, &asset_id, &asset.limit, &min_deposit_amount);
+
+    let response = issuer_client.try_deposit(&system.alice, &0, &Some(deposit_amount));
+    assert_eq!(response.is_err(), true);
     issuer_client.deposit(&system.alice, &deposit_amount, &Some(deposit_amount));
 }
 

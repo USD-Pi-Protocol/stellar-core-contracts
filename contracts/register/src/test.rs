@@ -285,7 +285,9 @@ fn test_contract_access_control() {
     );
 
     assert_eq!(
-        client.try_set_limit(&unauthorized_user, &0, &0,).is_err(),
+        client
+            .try_set_limits(&unauthorized_user, &0, &0, &0)
+            .is_err(),
         true
     );
 

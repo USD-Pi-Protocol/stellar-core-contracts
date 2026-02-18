@@ -417,10 +417,6 @@ impl AssetIssuer {
         set_vault_data(&env, &vault);
     }
 
-    //////////////////////////////////////////////////////
-    //            EMERGENCY WITHDRAW
-    //////////////////////////////////////////////////////
-
     fn split_yld_nft_by_count(
         env: &Env,
         meta_original: &YLDMetadata,
@@ -569,6 +565,9 @@ impl AssetIssuer {
         }
     }
 
+    //////////////////////////////////////////////////////
+    //            EMERGENCY WITHDRAW
+    //////////////////////////////////////////////////////
     pub fn emergency_withdraw(env: Env, caller: Address) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, EMERGENCY_ROLE));
@@ -734,11 +733,10 @@ impl AssetIssuer {
         yld_receiver: Address,
         min_usst_receive: Option<u128>,
     ) -> u32 {
-        if asset_value == 0 {
+        let asset = Self::assert_setup_done(env);
+        if asset_value <= asset.min_deposit_amount {
             panic_with_error!(&env, CustomContractError::MinDepositAmount);
         }
-
-        let asset = Self::assert_setup_done(env);
         let registry = get_registry(env);
         let reg = StblRegisterClient::new(env, &registry);
 

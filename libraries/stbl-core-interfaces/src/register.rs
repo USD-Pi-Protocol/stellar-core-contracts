@@ -37,7 +37,7 @@ pub trait StblRegisterTrait {
 
     fn set_cut(env: Env, caller: Address, id: u64, cut: u128);
 
-    fn set_limit(env: Env, caller: Address, id: u64, limit: u128);
+    fn set_limits(env: Env, caller: Address, id: u64, limit: u128, min_deposit_amount: u128);
 
     fn set_fees(
         env: Env,

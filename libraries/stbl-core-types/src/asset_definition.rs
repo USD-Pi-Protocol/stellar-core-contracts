@@ -198,6 +198,7 @@ pub struct AssetDefinition {
 
     pub cut: u128,
     pub limit: u128,
+    pub min_deposit_amount: u128,
 
     pub token: Address,
     pub issuer: Address,

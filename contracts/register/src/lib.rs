@@ -249,6 +249,7 @@ impl StblRegister {
             // the rest remains default/empty for now
             cut: 0,
             limit: 0,
+            min_deposit_amount: 0,
             token: self_addr.clone(),
             issuer: self_addr.clone(),
             reward_distributor: self_addr.clone(),
@@ -272,7 +273,7 @@ impl StblRegister {
         env: Env,
         caller: Address,
         id: u64,
-        // contract_addr, issuance_addr, dist_addr, vault_addr, oracle,
+        // contract_addr, issuance_addr, dist_addr, oracle,
         addresses: Vec<Address>,
         cut: u128,
         limit: u128,
@@ -390,7 +391,7 @@ impl StblRegister {
         env.events().publish_event(&CutUpdateEvent { id, cut });
     }
 
-    pub fn set_limit(env: Env, caller: Address, id: u64, limit: u128) {
+    pub fn set_limits(env: Env, caller: Address, id: u64, limit: u128, min_deposit_amount: u128) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
@@ -403,6 +404,7 @@ impl StblRegister {
         }
 
         asset.limit = limit;
+        asset.min_deposit_amount = min_deposit_amount;
         set_asset(&env, &asset);
         env.events().publish_event(&LimitUpdateEvent { id, limit });
     }

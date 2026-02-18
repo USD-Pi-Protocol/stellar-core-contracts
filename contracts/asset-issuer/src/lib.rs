@@ -1,7 +1,7 @@
 #![no_std]
 use access_control::{impl_access_control_for, AccessControl};
 use soroban_sdk::{
-    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String,
+    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String, Vec,
 };
 
 use crate::{
@@ -420,6 +420,154 @@ impl AssetIssuer {
     //////////////////////////////////////////////////////
     //            EMERGENCY WITHDRAW
     //////////////////////////////////////////////////////
+
+    fn split_yld_nft_by_count(
+        env: &Env,
+        meta_original: &YLDMetadata,
+        split_count: u32,
+    ) -> Vec<YLDMetadata> {
+        if split_count < 2 || split_count > 10 {
+            panic!("InvalidSplitCount");
+        }
+
+        let mut new_metadata_array: Vec<YLDMetadata> = Vec::new(env);
+
+        let mut new_metadata: YLDMetadata = meta_original.clone();
+        new_metadata.asset_value /= split_count as u128;
+        new_metadata.stable_value_gross /= split_count as u128;
+        new_metadata.stable_value_net /= split_count as u128;
+        new_metadata.deposit_fee_amount /= split_count as u128;
+        new_metadata.haircut_amount /= split_count as u128;
+        new_metadata.withdraw_fee_amount /= split_count as u128;
+        new_metadata.insurance_fee_amount /= split_count as u128;
+
+        for _each in 1..split_count {
+            new_metadata_array.push_back(new_metadata.clone());
+        }
+        let mut last_new_metadata: YLDMetadata = meta_original.clone();
+        let multiplier: u128 = split_count as u128 - 1;
+        last_new_metadata.asset_value =
+            meta_original.asset_value - new_metadata.asset_value * multiplier;
+        last_new_metadata.stable_value_gross =
+            meta_original.stable_value_gross - new_metadata.stable_value_gross * multiplier;
+        last_new_metadata.stable_value_net =
+            meta_original.stable_value_net - new_metadata.stable_value_net * multiplier;
+        last_new_metadata.deposit_fee_amount =
+            meta_original.deposit_fee_amount - new_metadata.deposit_fee_amount * multiplier;
+        last_new_metadata.haircut_amount =
+            meta_original.haircut_amount - new_metadata.haircut_amount * multiplier;
+        last_new_metadata.withdraw_fee_amount =
+            meta_original.withdraw_fee_amount - new_metadata.withdraw_fee_amount * multiplier;
+        last_new_metadata.insurance_fee_amount =
+            meta_original.insurance_fee_amount - new_metadata.insurance_fee_amount * multiplier;
+        new_metadata_array.push_back(last_new_metadata);
+        assert_eq!(
+            new_metadata_array.len(),
+            split_count,
+            "Sanity checkon New YLDs Count"
+        );
+        new_metadata_array
+    }
+
+    fn split_yld_nft_by_ratio(
+        env: &Env,
+        meta_original: &YLDMetadata,
+        split_ratio: u32, // basis points (0–10000)
+    ) -> Vec<YLDMetadata> {
+        if split_ratio == 0 || split_ratio >= 10_000 {
+            panic!("InvalidSplitRatio");
+        }
+
+        let mut new_metadata_array: Vec<YLDMetadata> = Vec::new(env);
+
+        let mut meta1 = meta_original.clone();
+        let mut meta2 = meta_original.clone();
+
+        // --- Part 1 ---
+        meta1.asset_value = meta1.asset_value * split_ratio as u128 / 10_000;
+        meta1.stable_value_gross = meta1.stable_value_gross * split_ratio as u128 / 10_000;
+        meta1.stable_value_net = meta1.stable_value_net * split_ratio as u128 / 10_000;
+        meta1.deposit_fee_amount = meta1.deposit_fee_amount * split_ratio as u128 / 10_000;
+        meta1.haircut_amount = meta1.haircut_amount * split_ratio as u128 / 10_000;
+        meta1.withdraw_fee_amount = meta1.withdraw_fee_amount * split_ratio as u128 / 10_000;
+        meta1.insurance_fee_amount = meta1.insurance_fee_amount * split_ratio as u128 / 10_000;
+
+        // --- Part 2 (Remaining) ---
+        meta2.asset_value -= meta1.asset_value;
+        meta2.stable_value_gross -= meta1.stable_value_gross;
+        meta2.stable_value_net -= meta1.stable_value_net;
+        meta2.deposit_fee_amount -= meta1.deposit_fee_amount;
+        meta2.haircut_amount -= meta1.haircut_amount;
+        meta2.withdraw_fee_amount -= meta1.withdraw_fee_amount;
+        meta2.insurance_fee_amount -= meta1.insurance_fee_amount;
+
+        // if meta1.stable_value_net < min_stable_value_net {
+        //     panic!("SplitRejected");
+        // }
+
+        // if meta2.stable_value_net < min_stable_value_net {
+        //     panic!("SplitRejected");
+        // }
+        new_metadata_array.push_back(meta1);
+        new_metadata_array.push_back(meta2);
+        new_metadata_array
+    }
+
+    pub fn split_yld(
+        env: Env,
+        caller: Address,
+        id: u32,
+        split_count: u32,
+        split_ratio: u32,
+        split_by_count: bool,
+    ) {
+        caller.require_auth();
+
+        let registry = get_registry(&env);
+        let asset = Self::fetch_asset_data(&env);
+        let reg = StblRegisterClient::new(&env, &registry);
+        let yld_token = reg.fetch_yld_token();
+        let client = YldTokenClient::new(&env, &yld_token);
+
+        let owner = client.owner_of(&id);
+        if owner != caller {
+            panic!("NotOwner");
+        }
+
+        let meta_original: YLDMetadata = client.get_nft_data(&id).unwrap();
+        let new_metadata_array: Vec<YLDMetadata>;
+        if split_by_count {
+            new_metadata_array = Self::split_yld_nft_by_count(&env, &meta_original, split_count);
+        } else {
+            new_metadata_array = Self::split_yld_nft_by_ratio(&env, &meta_original, split_ratio);
+        }
+
+        let core_addr = reg.fetch_core();
+        let core = StblCoreClient::new(&env, &core_addr);
+        let new_token_ids: Vec<u32> = core.yld_split(
+            &env.current_contract_address(),
+            &caller,
+            &id,
+            &meta_original,
+            &new_metadata_array,
+        );
+
+        let dist = YieldDistributorClient::new(&env, &asset.reward_distributor);
+        let total_stake = meta_original.stable_value_net + meta_original.haircut_amount;
+        dist.disable_staking(&env.current_contract_address(), &(id as u64), &total_stake);
+
+        for index in 0..new_token_ids.len() {
+            let token_id = new_token_ids.get(index).unwrap();
+            let yld_metadata = new_metadata_array.get(index).unwrap();
+
+            let total_stake = yld_metadata.stable_value_net + yld_metadata.haircut_amount;
+            dist.enable_staking(
+                &env.current_contract_address(),
+                &(token_id as u64),
+                &total_stake,
+            );
+        }
+    }
 
     pub fn emergency_withdraw(env: Env, caller: Address) {
         caller.require_auth();

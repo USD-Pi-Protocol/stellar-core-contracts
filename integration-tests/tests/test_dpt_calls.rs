@@ -211,4 +211,5 @@ fn test_deposit_yield_and_withdraw_flow() {
 
     let treasury_current_balance: i128 = benji_token_client.balance(&system.treasury);
     println!("Treasury Current Balance => {:?}", treasury_current_balance);
+    assert_eq!(treasury_current_balance, 60i128);
 }

@@ -2,11 +2,14 @@ use asset_issuer::{AssetIssuer, AssetIssuerClient};
 use integration_tests::TestIntegratedSystem;
 use soroban_sdk::testutils::{Ledger, LedgerInfo};
 use soroban_sdk::{vec, Bytes, String, Vec};
+use stbl_core_interfaces::access_control::AccessControlClient;
 use stbl_core_interfaces::vault::VaultClient;
 use stbl_core_interfaces::{
     oracle::ExternalOracleClient, stbl_token::StblTokenClient, usst_token::UsstTokenClient,
     yield_distributor::YieldDistributorClient, yld_token::YldTokenClient,
 };
+use stbl_core_types::{MINTER_ROLE, SPILTTER_ROLE, YD_ROLE};
+use yld_splitter::{YldSplitter, YldSplitterClient};
 
 #[test]
 fn test_lt_asset_yld_splitter_calls() {
@@ -46,11 +49,30 @@ fn test_lt_asset_yld_splitter_calls() {
     );
 
     // ======================================================
-    // 3. Issuer / Vault / Distributor
+    // 3. Issuer / YLD Splitter / Distributor
     // ======================================================
+    let yld_splitter = env.register(YldSplitter, (system.admin.clone(), system.registry.clone()));
     let issuer = env.register(
         AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
+    );
+
+    let issuer_access_control_client = AccessControlClient::new(env, &issuer);
+    issuer_access_control_client.grant_role(
+        &system.admin,
+        &system.treasury,
+        &String::from_str(env, YD_ROLE),
+    );
+    issuer_access_control_client.grant_role(
+        &system.admin,
+        &yld_splitter,
+        &String::from_str(env, SPILTTER_ROLE),
+    );
+    let yld_access_control_client = AccessControlClient::new(env, &system.yld);
+    yld_access_control_client.grant_role(
+        &system.admin,
+        &yld_splitter,
+        &String::from_str(env, MINTER_ROLE),
     );
 
     let vault = issuer.clone();
@@ -139,33 +161,48 @@ fn test_lt_asset_yld_splitter_calls() {
     // ======================================================
     // 6. Split Alice YLD by Count & Bob YLD by Ratio (Need to Claim yield Before Calling Split call)
     // ======================================================
+    let yld_splitter_client = YldSplitterClient::new(env, &yld_splitter);
     yld.approve(
         &system.alice,
-        &system.core,
+        &yld_splitter,
         &alice_token_id,
         &(system.env.ledger().sequence() + 5),
     );
     let split_count: u32 = 3;
-    let response =
-        asset_issuer.try_split_yld(&system.alice, &alice_token_id, &split_count, &0, &true);
+    let response = yld_splitter_client.try_split_yld(
+        &system.alice,
+        &asset_id,
+        &alice_token_id,
+        &split_count,
+        &0,
+        &true,
+    );
     assert_eq!(response.is_err(), true);
 
     let alice_yield = distributor_client.claim(&system.alice, &(alice_token_id as u64));
     println!("💰 Alice claimed yield = {}", alice_yield);
-    asset_issuer.split_yld(&system.alice, &alice_token_id, &split_count, &0, &true);
+    yld_splitter_client.split_yld(
+        &system.alice,
+        &asset_id,
+        &alice_token_id,
+        &split_count,
+        &0,
+        &true,
+    );
 
     println!("✅ Alice YLD NFT Splitted");
     println!("   Alice NFT's Count  = {}", yld.balance(&system.alice));
 
     yld.approve(
         &system.bob,
-        &system.core,
+        &yld_splitter,
         &bob_token_id,
         &(system.env.ledger().sequence() + 5),
     );
     let split_ratio: u32 = 1500;
-    let response = asset_issuer.try_split_yld(
+    let response = yld_splitter_client.try_split_yld(
         &system.bob,
+        &asset_id,
         &bob_token_id,
         &split_count,
         &split_ratio,
@@ -175,8 +212,9 @@ fn test_lt_asset_yld_splitter_calls() {
 
     let bob_yield = distributor_client.claim(&system.bob, &(bob_token_id as u64));
     println!("💰 Bob   claimed yield = {}", bob_yield);
-    asset_issuer.split_yld(
+    yld_splitter_client.split_yld(
         &system.bob,
+        &asset_id,
         &bob_token_id,
         &split_count,
         &split_ratio,

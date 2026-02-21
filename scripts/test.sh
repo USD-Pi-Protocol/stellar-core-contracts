@@ -7,6 +7,7 @@ cargo test --features test-contract -p stbl-core
 cargo test -p stbl-token
 cargo test -p usst-token
 cargo test -p yld-token
+cargo test -p yld-splitter
 cargo test -p asset-issuer
 cargo test -p airdrop-asset-issuer
 cargo test -p asset-oracle

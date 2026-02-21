@@ -1,7 +1,7 @@
 #![no_std]
 use access_control::{impl_access_control_for, AccessControl};
 use soroban_sdk::{
-    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String,
+    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String, Vec,
 };
 
 use crate::{
@@ -21,7 +21,7 @@ use stbl_core_types::{
     asset_definition::{AssetDefinition, ContractType, VaultStruct, YLDMetadata, FEES_CONSTANT},
     decimal_converter::DecimalConverter,
     utils::touch_instance,
-    EMERGENCY_ROLE, UPGRADER_ROLE,
+    EMERGENCY_ROLE, SPILTTER_ROLE, UPGRADER_ROLE, YD_ROLE,
 };
 
 pub(crate) mod errors;
@@ -358,6 +358,43 @@ impl AssetIssuer {
         withdraw_amount
     }
 
+    pub fn modify_staking(
+        env: Env,
+        caller: Address,
+        token_ids: Vec<u32>,
+        stakes: Vec<u128>,
+        flags: Vec<bool>,
+    ) {
+        caller.require_auth();
+        AccessControl::require_role(&env, &caller, &String::from_str(&env, SPILTTER_ROLE));
+
+        let asset: AssetDefinition = Self::fetch_asset_data(&env);
+        let dist = YieldDistributorClient::new(&env, &asset.reward_distributor);
+
+        assert_eq!(token_ids.len() == stakes.len(), true);
+        assert_eq!(token_ids.len() == flags.len(), true);
+
+        for index in 0..token_ids.len() {
+            let token_id: u32 = token_ids.get(index).unwrap();
+            let flag: bool = flags.get(index).unwrap();
+
+            let total_stake = stakes.get(index).unwrap();
+            if flag {
+                dist.enable_staking(
+                    &env.current_contract_address(),
+                    &(token_id as u64),
+                    &total_stake,
+                );
+            } else {
+                dist.disable_staking(
+                    &env.current_contract_address(),
+                    &(token_id as u64),
+                    &total_stake,
+                );
+            }
+        }
+    }
+
     //////////////////////////////////////////////////////
     //              YIELD DISTRIBUTION
     //////////////////////////////////////////////////////
@@ -367,14 +404,12 @@ impl AssetIssuer {
 
         let asset: AssetDefinition = Self::fetch_asset_data(&env);
 
+        AccessControl::require_role(&env, &caller, &String::from_str(&env, YD_ROLE));
+
         let registry = get_registry(&env);
         let reg_client = StblRegisterClient::new(&env, &registry);
         let treasury = reg_client.fetch_treasury();
-        if asset.contract_type == ContractType::DLT || asset.contract_type == ContractType::DPT {
-            if caller != treasury {
-                panic_with_error!(&env, CustomContractError::InvalidTreasury);
-            }
-        }
+
         let mut vault = get_vault_data(&env);
 
         let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
@@ -598,14 +633,15 @@ impl AssetIssuer {
         min_usst_receive: Option<u128>,
     ) -> u32 {
         let asset = Self::assert_setup_done(env);
-        if asset_value <= asset.min_deposit_amount {
-            panic_with_error!(&env, CustomContractError::MinDepositAmount);
-        }
         let registry = get_registry(env);
         let reg = StblRegisterClient::new(env, &registry);
         let treasury = reg.fetch_treasury();
 
         let yld_metadata: YLDMetadata = Self::generate_metadata(env, &asset, asset_value);
+        // TODO: Test case for Min Deposit value as direct and after Split
+        if yld_metadata.asset_value <= asset.min_deposit_amount {
+            panic_with_error!(&env, CustomContractError::MinDepositAmount);
+        }
         if min_usst_receive.is_some() {
             if yld_metadata.stable_value_net < min_usst_receive.unwrap() {
                 panic_with_error!(&env, CustomContractError::SlippageExceeded);

@@ -4,7 +4,7 @@ use crate::{
     events::{ContractUpgradedEvent, ExitEvent, PutEvent},
 };
 use soroban_sdk::{
-    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String, Vec,
+    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String,
 };
 
 use access_control::{impl_access_control_for, AccessControl};
@@ -230,47 +230,6 @@ impl StblCore {
             amount: value,
             token_id,
         });
-    }
-
-    /// yld_split: Split Given YLD into required Pieces
-    pub fn yld_split(
-        env: Env,
-        caller: Address,
-        yld_owner: Address,
-        old_token_id: u32,
-        old_metadata: YLDMetadata,
-        new_metadatas: Vec<YLDMetadata>,
-    ) -> Vec<u32> {
-        // validate issuer & asset active
-        caller.require_auth();
-        let registry = get_registry_address(&env);
-        let stbl_register_client = StblRegisterClient::new(&env, &registry);
-        let asset_data_raw: Option<AssetDefinition> =
-            stbl_register_client.fetch_asset_data(&old_metadata.asset_id);
-        if asset_data_raw.is_none() {
-            panic_with_error!(&env, CustomContractError::AssetNotFound);
-        }
-        let asset_data: AssetDefinition = asset_data_raw.unwrap();
-
-        if !asset_data.is_issuer(&caller) {
-            panic_with_error!(&env, CustomContractError::UnauthorizedIssuer);
-        }
-
-        // burn YLD
-        let yld = get_yld_address(&env);
-        let yld_token_client = YldTokenClient::new(&env, &yld);
-        let _: () =
-            yld_token_client.burn(&env.current_contract_address(), &yld_owner, &old_token_id);
-
-        // We assume YLD.mint returns u64 nft id
-        let mut new_token_ids: Vec<u32> = Vec::new(&env);
-        for each in new_metadatas {
-            let yld_token_client = YldTokenClient::new(&env, &yld);
-            let token_id: u32 =
-                yld_token_client.mint(&env.current_contract_address(), &yld_owner, &each);
-            new_token_ids.push_back(token_id);
-        }
-        new_token_ids
     }
 
     // ---------- views ----------

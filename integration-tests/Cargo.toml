@@ -21,7 +21,7 @@ yld-token = { path = "../contracts/yld-token" }
 asset-issuer = { path = "../contracts/asset-issuer" }
 airdrop-asset-issuer = { path = "../contracts/airdrop-asset-issuer" }
 asset-oracle = { path = "../contracts/asset-oracle" }
-# asset-vault = { path = "../contracts/asset-vault" }
+yld-splitter = { path = "../contracts/yld-splitter" }
 asset-yield-distributor = { path = "../contracts/asset-yield-distributor" }
 
 rwa-oracle = { path = "../mock/rwa-oracle"}

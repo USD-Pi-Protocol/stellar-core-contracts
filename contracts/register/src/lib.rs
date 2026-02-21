@@ -15,9 +15,7 @@ use crate::{
 };
 use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_types::{
-    asset_definition::{
-        AssetDefinition, AssetStatus, AssetType, ContractType, FEES_CONSTANT, /*, StblError */
-    },
+    asset_definition::{AssetDefinition, AssetStatus, AssetType, ContractType, FEES_CONSTANT},
     utils::{touch_instance, touch_persistent},
     DEFAULT_ADMIN_ROLE, REGISTER_ROLE, UPGRADER_ROLE,
 };

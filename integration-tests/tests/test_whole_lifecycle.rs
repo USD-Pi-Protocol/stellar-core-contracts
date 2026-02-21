@@ -2,11 +2,13 @@ use asset_issuer::{AssetIssuer, AssetIssuerClient};
 use integration_tests::TestIntegratedSystem;
 use soroban_sdk::testutils::{Ledger, LedgerInfo};
 use soroban_sdk::{vec, Bytes, String, Vec};
+use stbl_core_interfaces::access_control::AccessControlClient;
 use stbl_core_interfaces::vault::VaultClient;
 use stbl_core_interfaces::{
     oracle::ExternalOracleClient, stbl_token::StblTokenClient, usst_token::UsstTokenClient,
     yield_distributor::YieldDistributorClient, yld_token::YldTokenClient,
 };
+use stbl_core_types::YD_ROLE;
 
 #[test]
 fn test_deposit_yield_and_withdraw_flow() {
@@ -51,6 +53,12 @@ fn test_deposit_yield_and_withdraw_flow() {
     let issuer = env.register(
         AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
+    );
+    let issuer_access_control_client = AccessControlClient::new(env, &issuer);
+    issuer_access_control_client.grant_role(
+        &system.admin,
+        &system.treasury,
+        &String::from_str(env, YD_ROLE),
     );
 
     let vault = issuer.clone();

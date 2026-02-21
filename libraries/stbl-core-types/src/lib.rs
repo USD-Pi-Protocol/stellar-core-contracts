@@ -2,7 +2,6 @@
 
 pub mod asset_definition;
 pub mod decimal_converter;
-pub mod errors;
 pub mod utils;
 
 pub const DEFAULT_ADMIN_ROLE: &str = "DEFAULT_ADMIN_ROLE";
@@ -13,3 +12,5 @@ pub const LIST_MANAGER_ROLE: &str = "LIST_MANAGER_ROLE";
 pub const REGISTER_ROLE: &str = "REGISTER_ROLE";
 pub const UPGRADER_ROLE: &str = "UPGRADER_ROLE";
 pub const EMERGENCY_ROLE: &str = "EMERGENCY_ROLE";
+pub const SPILTTER_ROLE: &str = "YLD_SPILTTER_ROLE";
+pub const YD_ROLE: &str = "YIELD_DISTRIBUTOR_ROLE";

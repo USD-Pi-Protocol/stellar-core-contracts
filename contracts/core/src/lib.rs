@@ -8,9 +8,9 @@ use soroban_sdk::{
 };
 
 use access_control::{impl_access_control_for, AccessControl};
-use stbl_core_interfaces::register::StblRegisterClient;
 use stbl_core_interfaces::usst_token::UsstTokenClient;
 use stbl_core_interfaces::yld_token::YldTokenClient;
+use stbl_core_interfaces::{core::StblCoreTrait, register::StblRegisterClient};
 use stbl_core_types::{
     asset_definition::{AssetDefinition, YLDMetadata},
     utils::touch_instance,
@@ -87,8 +87,11 @@ fn set_usst_address(env: &Env, address: &Address) {
 pub struct StblCore;
 
 #[contractimpl]
-impl StblCore {
-    pub fn __constructor(env: Env, caller: Address, registry: Address) {
+impl StblCore {}
+
+#[contractimpl]
+impl StblCoreTrait for StblCore {
+    fn __constructor(env: Env, caller: Address, registry: Address) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
 
@@ -104,7 +107,7 @@ impl StblCore {
     }
 
     /// Authorizes contract upgrades and increments version counter
-    pub fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
+    fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, UPGRADER_ROLE));
 
@@ -119,13 +122,13 @@ impl StblCore {
         });
     }
 
-    pub fn version(env: Env) -> u64 {
+    fn version(env: Env) -> u64 {
         get_version(&env)
     }
 
     /// put: issue USST and YLD for asset
     /// Note: For cross-contract calls we use `invoke_contract` placeholders — replace with your clients
-    pub fn put(env: Env, caller: Address, to: Address, meta: YLDMetadata) -> u32 {
+    fn put(env: Env, caller: Address, to: Address, meta: YLDMetadata) -> u32 {
         caller.require_auth();
         let registry = get_registry_address(&env);
 
@@ -184,14 +187,7 @@ impl StblCore {
     }
 
     /// exit: burn tokens and decrement deposits
-    pub fn exit(
-        env: Env,
-        caller: Address,
-        asset_id: u64,
-        from: Address,
-        token_id: u32,
-        value: u128,
-    ) {
+    fn exit(env: Env, caller: Address, asset_id: u64, from: Address, token_id: u32, value: u128) {
         // validate issuer & asset active
         caller.require_auth();
         let registry = get_registry_address(&env);
@@ -233,15 +229,15 @@ impl StblCore {
     }
 
     // ---------- views ----------
-    pub fn fetch_usst_token(env: Env) -> Address {
+    fn fetch_usst_token(env: Env) -> Address {
         get_usst_address(&env)
     }
 
-    pub fn fetch_yld_token(env: Env) -> Address {
+    fn fetch_yld_token(env: Env) -> Address {
         get_yld_address(&env)
     }
 
-    pub fn fetch_registry(env: Env) -> Address {
+    fn fetch_registry(env: Env) -> Address {
         get_registry_address(&env)
     }
 }

@@ -3,6 +3,7 @@ use soroban_sdk::{
     contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
     Vec,
 };
+use stbl_core_interfaces::register::StblRegisterTrait;
 
 use crate::{
     errors::CustomContractError,
@@ -157,8 +158,11 @@ fn set_asset_deposits(env: &Env, id: u64, val: u128) {
 pub struct StblRegister;
 
 #[contractimpl]
-impl StblRegister {
-    pub fn __constructor(env: Env, caller: Address, yld: Address, usst: Address) {
+impl StblRegister {}
+
+#[contractimpl]
+impl StblRegisterTrait for StblRegister {
+    fn __constructor(env: Env, caller: Address, yld: Address, usst: Address) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
         AccessControl::_grant_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
@@ -174,7 +178,7 @@ impl StblRegister {
     }
 
     /// Authorizes contract upgrades and increments version counter
-    pub fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
+    fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, UPGRADER_ROLE));
 
@@ -189,20 +193,20 @@ impl StblRegister {
         });
     }
 
-    pub fn version(env: Env) -> u64 {
+    fn version(env: Env) -> u64 {
         get_version(&env)
     }
 
     // ---------- core / treasury / tokens ----------
 
-    pub fn set_core(env: Env, caller: Address, core: Address) {
+    fn set_core(env: Env, caller: Address, core: Address) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
         set_core_address(&env, &core);
         env.events().publish_event(&CoreUpdateEvent { core });
     }
 
-    pub fn set_treasury(env: Env, caller: Address, treasury: Address) {
+    fn set_treasury(env: Env, caller: Address, treasury: Address) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
         set_treasury_address(&env, &treasury);
@@ -212,7 +216,7 @@ impl StblRegister {
 
     // ---------- asset registration ----------
 
-    pub fn add_asset(
+    fn add_asset(
         env: Env,
         caller: Address,
         name: String,
@@ -267,7 +271,7 @@ impl StblRegister {
         ctr
     }
 
-    pub fn setup_asset(
+    fn setup_asset(
         env: Env,
         caller: Address,
         id: u64,
@@ -364,7 +368,7 @@ impl StblRegister {
             .publish_event(&SetupAssetEvent { id: id, asset });
     }
 
-    pub fn set_cut(env: Env, caller: Address, id: u64, cut: u128) {
+    fn set_cut(env: Env, caller: Address, id: u64, cut: u128) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
@@ -389,7 +393,7 @@ impl StblRegister {
         env.events().publish_event(&CutUpdateEvent { id, cut });
     }
 
-    pub fn set_limits(env: Env, caller: Address, id: u64, limit: u128, min_deposit_amount: u128) {
+    fn set_limits(env: Env, caller: Address, id: u64, limit: u128, min_deposit_amount: u128) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
@@ -407,7 +411,7 @@ impl StblRegister {
         env.events().publish_event(&LimitUpdateEvent { id, limit });
     }
 
-    pub fn set_fees(
+    fn set_fees(
         env: Env,
         caller: Address,
         id: u64,
@@ -455,7 +459,7 @@ impl StblRegister {
         });
     }
 
-    pub fn set_durations(env: Env, caller: Address, id: u64, duration: u64, yield_duration: u64) {
+    fn set_durations(env: Env, caller: Address, id: u64, duration: u64, yield_duration: u64) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset = match get_asset(&env, id) {
@@ -480,7 +484,7 @@ impl StblRegister {
         });
     }
 
-    pub fn set_additional_buffer(env: Env, caller: Address, id: u64, data: Bytes) {
+    fn set_additional_buffer(env: Env, caller: Address, id: u64, data: Bytes) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
@@ -499,7 +503,7 @@ impl StblRegister {
             .publish_event(&AdditionalBufferUpdateEvent { id, data });
     }
 
-    pub fn set_oracle(env: Env, caller: Address, id: u64, oracle: Address) {
+    fn set_oracle(env: Env, caller: Address, id: u64, oracle: Address) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
@@ -517,7 +521,7 @@ impl StblRegister {
             .publish_event(&OracleUpdateEvent { id, oracle });
     }
 
-    pub fn disable_asset(env: Env, caller: Address, id: u64) {
+    fn disable_asset(env: Env, caller: Address, id: u64) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
@@ -537,7 +541,7 @@ impl StblRegister {
         });
     }
 
-    pub fn enable_asset(env: Env, caller: Address, id: u64) {
+    fn enable_asset(env: Env, caller: Address, id: u64) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
@@ -557,7 +561,7 @@ impl StblRegister {
         });
     }
 
-    pub fn emergency_stop_asset(env: Env, caller: Address, id: u64) {
+    fn emergency_stop_asset(env: Env, caller: Address, id: u64) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
         let mut asset: AssetDefinition = match get_asset(&env, id) {
@@ -580,7 +584,7 @@ impl StblRegister {
 
     // ---------- deposits: Core-only ----------
 
-    pub fn increment_asset_deposits(env: Env, caller: Address, id: u64, amount: u128) {
+    fn increment_asset_deposits(env: Env, caller: Address, id: u64, amount: u128) {
         let core = get_core_address(&env);
         if &core != &caller {
             panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
@@ -593,7 +597,7 @@ impl StblRegister {
             .publish_event(&AssetDepositIncrementEvent { id, amount });
     }
 
-    pub fn decrement_asset_deposits(env: Env, caller: Address, id: u64, amount: u128) {
+    fn decrement_asset_deposits(env: Env, caller: Address, id: u64, amount: u128) {
         let core = get_core_address(&env);
         if &core != &caller {
             panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
@@ -608,35 +612,35 @@ impl StblRegister {
 
     // ---------- views ----------
 
-    pub fn fetch_asset_data(env: Env, id: u64) -> Option<AssetDefinition> {
+    fn fetch_asset_data(env: Env, id: u64) -> Option<AssetDefinition> {
         get_asset(&env, id)
     }
 
-    pub fn fetch_usst_token(env: Env) -> Address {
+    fn fetch_usst_token(env: Env) -> Address {
         get_usst_address(&env)
     }
 
-    pub fn fetch_yld_token(env: Env) -> Address {
+    fn fetch_yld_token(env: Env) -> Address {
         get_yld_address(&env)
     }
 
-    pub fn fetch_core(env: Env) -> Address {
+    fn fetch_core(env: Env) -> Address {
         get_core_address(&env)
     }
 
-    pub fn fetch_treasury(env: Env) -> Address {
+    fn fetch_treasury(env: Env) -> Address {
         get_treasury_address(&env)
     }
 
-    pub fn fetch_counter(env: Env) -> u64 {
+    fn fetch_counter(env: Env) -> u64 {
         get_asset_counter(&env)
     }
 
-    pub fn fetch_deposits(env: Env, asset_id: u64) -> u128 {
+    fn fetch_deposits(env: Env, asset_id: u64) -> u128 {
         get_asset_deposits(&env, asset_id)
     }
 
-    pub fn is_deposit_limit_reached(env: Env, asset_id: u64, amount: u128) -> bool {
+    fn is_deposit_limit_reached(env: Env, asset_id: u64, amount: u128) -> bool {
         let total = get_asset_deposits(&env, asset_id);
         let asset: AssetDefinition = match get_asset(&env, asset_id) {
             Some(asset) => asset,

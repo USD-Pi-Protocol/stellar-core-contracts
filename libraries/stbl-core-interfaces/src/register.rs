@@ -1,4 +1,4 @@
-use soroban_sdk::{contractclient, Bytes, Env, String};
+use soroban_sdk::{contractclient, Bytes, BytesN, Env, String};
 
 use stbl_core_types::asset_definition::AssetDefinition;
 
@@ -6,6 +6,10 @@ use soroban_sdk::{Address, Vec};
 
 #[contractclient(name = "StblRegisterClient")]
 pub trait StblRegisterTrait {
+    fn __constructor(env: Env, caller: Address, yld: Address, usst: Address);
+
+    fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>);
+
     fn version(env: Env) -> u64;
 
     fn set_core(env: Env, caller: Address, core: Address);
@@ -17,6 +21,7 @@ pub trait StblRegisterTrait {
         caller: Address,
         name: String,
         desc: String,
+        asset_type: u32,
         contract_type: u32,
         agg_type: bool,
     ) -> u64;
@@ -25,10 +30,11 @@ pub trait StblRegisterTrait {
         env: Env,
         caller: Address,
         id: u64,
-        // contract_addr, issuance_addr, dist_addr, vault_addr, oracle,
+        // contract_addr, issuance_addr, dist_addr, oracle,
         addresses: Vec<Address>,
         cut: u128,
         limit: u128,
+        // deposit_fee, withdraw_fee, yield_fee, insurance_fee
         fees: Vec<u128>,
         duration: u64,
         yield_duration: u64,

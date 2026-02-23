@@ -198,7 +198,6 @@ impl AssetIssuer {
         env: &Env,
         asset: &AssetDefinition,
         from: &Address,
-        treasury: &Address,
         metadata: &YLDMetadata,
     ) {
         // Transfer asset to vault (your token must support transfer())
@@ -226,10 +225,6 @@ impl AssetIssuer {
         let inverse_prices = oracle_client.fetch_inverse_prices(&values);
         let deposit_fees_asset_value = inverse_prices.get(0).unwrap();
         let insurance_fee_asset_value = inverse_prices.get(1).unwrap();
-        // let deposit_fees_asset_value =
-        //     oracle_client.fetch_inverse_price(&metadata.deposit_fee_amount);
-        // let insurance_fee_asset_value =
-        //     oracle_client.fetch_inverse_price(&metadata.insurance_fee_amount);
 
         let mut vault = get_vault_data(&env);
 
@@ -241,16 +236,6 @@ impl AssetIssuer {
 
         vault.deposit_fees += deposit_fees_asset_value;
         vault.insurance_fees += insurance_fee_asset_value;
-
-        // Self::withdraw_fees_internal(
-        //     env,
-        //     asset,
-        //     treasury,
-        //     deposit_fees_asset_value,
-        //     insurance_fee_asset_value,
-        //     0,
-        //     0,
-        // );
         vault.cumulative_hair_cut_value += metadata.haircut_amount;
 
         set_vault_data(&env, &vault);
@@ -267,40 +252,6 @@ impl AssetIssuer {
         });
     }
 
-    fn withdraw_fees_internal(
-        env: &Env,
-        asset: &AssetDefinition,
-        treasury: &Address,
-        deposit_fees: u128,
-        insurance_fees: u128,
-        yield_fees: u128,
-        withdraw_fees: u128,
-    ) {
-        let total_fees: u128 = deposit_fees + insurance_fees + yield_fees + withdraw_fees;
-
-        if total_fees > 0 {
-            let token = asset.token.clone();
-            let token_client = UsstTokenClient::new(&env, &token);
-            let token_decimals = token_client.decimals();
-            let withdraw_amount =
-                DecimalConverter::convert_from_18_decimals(total_fees, token_decimals);
-
-            token_client.transfer(
-                &env.current_contract_address(),
-                &treasury,
-                &(withdraw_amount as i128),
-            );
-        }
-        env.events().publish_event(&FeesWithdrawnEvent {
-            treasury: treasury.clone(),
-            deposit_fees: deposit_fees,
-            withdraw_fees: withdraw_fees,
-            yield_fees: yield_fees,
-            insurance_fees: insurance_fees,
-            total_fees_asset_value: total_fees,
-        });
-    }
-
     //////////////////////////////////////////////////////
     //                  WITHDRAW
     //////////////////////////////////////////////////////
@@ -309,7 +260,6 @@ impl AssetIssuer {
         env: &Env,
         asset: &AssetDefinition,
         to: &Address,
-        treasury: &Address,
         metadata: &YLDMetadata,
     ) -> u128 {
         let mut vault = get_vault_data(&env);
@@ -355,8 +305,6 @@ impl AssetIssuer {
 
         vault.asset_deposit_net -= withdraw_asset_value + withdraw_fee_asset_value;
         vault.asset_deposit_gross -= metadata.asset_value;
-
-        // Self::withdraw_fees_internal(env, asset, treasury, 0, 0, 0, withdraw_fee_asset_value);
 
         set_vault_data(&env, &vault);
 
@@ -419,10 +367,6 @@ impl AssetIssuer {
 
         AccessControl::require_role(&env, &caller, &String::from_str(&env, YD_ROLE));
 
-        let registry = get_registry(&env);
-        let reg_client = StblRegisterClient::new(&env, &registry);
-        let treasury = reg_client.fetch_treasury();
-
         let mut vault = get_vault_data(&env);
 
         let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
@@ -433,17 +377,12 @@ impl AssetIssuer {
             return; // no yield
         }
 
-        // let diff = usd_value_now - vault.deposit_value_usd;
-
         let (yield_usd, yield_fee_usd) = asset.calculate_yield_fee(diff);
 
         let yield_fee_asset = oracle_client.fetch_inverse_price(&yield_fee_usd);
         let yield_asset = oracle_client.fetch_inverse_price(&yield_usd);
 
         vault.yield_fees += yield_fee_asset;
-
-        // Self::withdraw_fees_internal(&env, &asset, &treasury, 0, 0, yield_fee_asset, 0);
-        // vault.asset_deposit_net -= yield_asset + yield_fee_asset;
 
         let distributor = asset.reward_distributor;
         let distributor_client = YieldDistributorClient::new(&env, &distributor);
@@ -675,7 +614,7 @@ impl AssetIssuer {
         }
 
         // Vault withdraw to treasury
-        Self::withdraw_erc20(&env, &asset, &treasury, &treasury, &yld_metadata);
+        Self::withdraw_erc20(&env, &asset, &treasury, &yld_metadata);
 
         // Disable staking
         let total_stake = yld_metadata.stable_value_net + yld_metadata.haircut_amount;
@@ -703,7 +642,6 @@ impl AssetIssuer {
         let asset = Self::assert_setup_done(env);
         let registry = get_registry(env);
         let reg = StblRegisterClient::new(env, &registry);
-        let treasury = reg.fetch_treasury();
 
         let yld_metadata: YLDMetadata = Self::generate_metadata(env, &asset, asset_value);
         // TODO: Test case for Min Deposit value as direct and after Split
@@ -717,7 +655,7 @@ impl AssetIssuer {
         }
 
         // Vault deposit
-        Self::deposit_erc20(&env, &asset, &sender, &treasury, &yld_metadata);
+        Self::deposit_erc20(&env, &asset, &sender, &yld_metadata);
 
         // Core.put (mints USST + YLD)
         let core_addr = reg.fetch_core();
@@ -750,7 +688,6 @@ impl AssetIssuer {
         let asset = Self::assert_setup_done(env);
         let registry = get_registry(env);
         let reg = StblRegisterClient::new(env, &registry);
-        let treasury = reg.fetch_treasury();
         let yld_addr = reg.fetch_yld_token();
         let yld = YldTokenClient::new(env, &yld_addr);
 
@@ -791,7 +728,7 @@ impl AssetIssuer {
         let dist = YieldDistributorClient::new(env, &asset.reward_distributor);
 
         // Vault withdraw to owner
-        let asset_out_value = Self::withdraw_erc20(&env, &asset, &owner, &treasury, &yld_metadata);
+        let asset_out_value = Self::withdraw_erc20(&env, &asset, &owner, &yld_metadata);
 
         // Disable staking
         let total_stake = yld_metadata.stable_value_net + yld_metadata.haircut_amount;

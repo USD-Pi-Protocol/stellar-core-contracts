@@ -113,9 +113,18 @@ fn test_dpt_deposit_yield_and_withdraw_flow() {
     // ======================================================
     // 5. Deposits (Alice + Bob)
     // ======================================================
-    env.cost_estimate().budget().reset_unlimited();
+    let alice_token_id: u32;
+    {
+        env.cost_estimate().budget().reset_unlimited();
+        alice_token_id = asset_issuer.deposit(&system.alice, &deposit_amount, &None);
 
-    let alice_token_id = asset_issuer.deposit(&system.alice, &deposit_amount, &None);
+        let cpu = env.cost_estimate().budget().cpu_instruction_cost();
+        let mem = env.cost_estimate().budget().memory_bytes_cost();
+        println!("⛽ CPU used   : {}", cpu);
+        println!("🧠 Memory used: {}", mem);
+        assert!(cpu < 4_000_000, "deposit gas too high");
+        assert!(mem < 600_000, "deposit memory too high");
+    }
     let bob_token_id = asset_issuer.deposit(&system.bob, &deposit_amount, &None);
 
     assert_eq!(alice_token_id, 1);
@@ -162,6 +171,8 @@ fn test_dpt_deposit_yield_and_withdraw_flow() {
 
     println!("💰 Alice claimed yield = {}", alice_yield);
     println!("💰 Bob   claimed yield = {}", bob_yield);
+    assert_eq!(alice_yield, 9998999);
+    assert_eq!(bob_yield, 9998999);
 
     assert!(alice_yield > 0);
     assert!(bob_yield > 0);
@@ -217,6 +228,7 @@ fn test_dpt_deposit_yield_and_withdraw_flow() {
     assert!(cpu < 5_000_000);
     assert!(mem < 800_000);
 
+    asset_issuer.withdraw_fees(&system.treasury);
     let treasury_current_balance: i128 = benji_token_client.balance(&system.treasury);
     println!("Treasury Current Balance => {:?}", treasury_current_balance);
     assert_eq!(treasury_current_balance, 60i128);

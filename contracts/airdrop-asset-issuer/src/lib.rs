@@ -1,7 +1,7 @@
 #![no_std]
 use access_control::{impl_access_control_for, AccessControl};
 use soroban_sdk::{
-    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String, Vec,
+    contract, contractimpl, contracttype, panic_with_error, vec, Address, BytesN, Env, String, Vec,
 };
 
 use crate::{
@@ -178,13 +178,18 @@ impl AssetIssuer {
         let token_decimals = token_client.decimals();
 
         let current_balance = token_client.balance(&env.current_contract_address());
+        let accumulated_fees: u128 = vault_data.deposit_fees
+            + vault_data.withdraw_fees
+            + vault_data.insurance_fees
+            + vault_data.yield_fees;
 
         let usd_value_of_deposited_amount = DecimalConverter::normalize_to_decimals_18(
             asset_oracle_client.fetch_forward_price(&(current_balance as u128)),
             token_decimals,
         );
-        if usd_value_of_deposited_amount > vault_data.deposit_value_usd {
-            return usd_value_of_deposited_amount - vault_data.deposit_value_usd;
+        if usd_value_of_deposited_amount > (vault_data.deposit_value_usd + accumulated_fees) {
+            return usd_value_of_deposited_amount
+                - (vault_data.deposit_value_usd + accumulated_fees);
         }
         0
     }
@@ -213,10 +218,18 @@ impl AssetIssuer {
         // Calculate fee asset values
         let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
 
-        let deposit_fees_asset_value =
-            oracle_client.fetch_inverse_price(&metadata.deposit_fee_amount);
-        let insurance_fee_asset_value =
-            oracle_client.fetch_inverse_price(&metadata.insurance_fee_amount);
+        let values: Vec<u128> = vec![
+            &env,
+            metadata.deposit_fee_amount,
+            metadata.insurance_fee_amount,
+        ];
+        let inverse_prices = oracle_client.fetch_inverse_prices(&values);
+        let deposit_fees_asset_value = inverse_prices.get(0).unwrap();
+        let insurance_fee_asset_value = inverse_prices.get(1).unwrap();
+        // let deposit_fees_asset_value =
+        //     oracle_client.fetch_inverse_price(&metadata.deposit_fee_amount);
+        // let insurance_fee_asset_value =
+        //     oracle_client.fetch_inverse_price(&metadata.insurance_fee_amount);
 
         let mut vault = get_vault_data(&env);
 
@@ -229,15 +242,15 @@ impl AssetIssuer {
         vault.deposit_fees += deposit_fees_asset_value;
         vault.insurance_fees += insurance_fee_asset_value;
 
-        Self::withdraw_fees_internal(
-            env,
-            asset,
-            treasury,
-            deposit_fees_asset_value,
-            insurance_fee_asset_value,
-            0,
-            0,
-        );
+        // Self::withdraw_fees_internal(
+        //     env,
+        //     asset,
+        //     treasury,
+        //     deposit_fees_asset_value,
+        //     insurance_fee_asset_value,
+        //     0,
+        //     0,
+        // );
         vault.cumulative_hair_cut_value += metadata.haircut_amount;
 
         set_vault_data(&env, &vault);
@@ -343,7 +356,7 @@ impl AssetIssuer {
         vault.asset_deposit_net -= withdraw_asset_value + withdraw_fee_asset_value;
         vault.asset_deposit_gross -= metadata.asset_value;
 
-        Self::withdraw_fees_internal(env, asset, treasury, 0, 0, 0, withdraw_fee_asset_value);
+        // Self::withdraw_fees_internal(env, asset, treasury, 0, 0, 0, withdraw_fee_asset_value);
 
         set_vault_data(&env, &vault);
 
@@ -429,7 +442,7 @@ impl AssetIssuer {
 
         vault.yield_fees += yield_fee_asset;
 
-        Self::withdraw_fees_internal(&env, &asset, &treasury, 0, 0, yield_fee_asset, 0);
+        // Self::withdraw_fees_internal(&env, &asset, &treasury, 0, 0, yield_fee_asset, 0);
         // vault.asset_deposit_net -= yield_asset + yield_fee_asset;
 
         let distributor = asset.reward_distributor;
@@ -461,6 +474,61 @@ impl AssetIssuer {
             yield_fee: yield_fee_usd,
             yield_value: yield_asset,
         });
+    }
+
+    //////////////////////////////////////////////////////
+    //                FEE WITHDRAW
+    //////////////////////////////////////////////////////
+
+    pub fn withdraw_fees(env: Env, caller: Address) {
+        caller.require_auth();
+
+        let registry = get_registry(&env);
+        let reg_client = StblRegisterClient::new(&env, &registry);
+
+        let treasury = reg_client.fetch_treasury();
+        if treasury != caller {
+            panic_with_error!(&env, CustomContractError::InvalidTreasury);
+        }
+
+        let asset_id = get_asset_id(&env);
+        let asset: AssetDefinition = reg_client.fetch_asset_data(&asset_id).unwrap();
+
+        let mut vault: VaultStruct = get_vault_data(&env);
+
+        let total_fees =
+            vault.deposit_fees + vault.withdraw_fees + vault.yield_fees + vault.insurance_fees;
+        if total_fees == 0 {
+            panic_with_error!(&env, CustomContractError::ZeroWithdrawalFees);
+        }
+
+        let token_client = UsstTokenClient::new(&env, &asset.token);
+        let token_decimals = token_client.decimals();
+
+        let decimal_adjusted_total_fees =
+            DecimalConverter::convert_from_18_decimals(total_fees, token_decimals);
+        token_client.transfer(
+            &env.current_contract_address(),
+            &treasury,
+            &(decimal_adjusted_total_fees as i128),
+        );
+
+        env.events().publish_event(&FeesWithdrawnEvent {
+            treasury,
+            deposit_fees: vault.deposit_fees,
+            withdraw_fees: vault.withdraw_fees,
+            yield_fees: vault.yield_fees,
+            insurance_fees: vault.insurance_fees,
+            total_fees_asset_value: total_fees,
+        });
+
+        // Reset
+        vault.deposit_fees = 0;
+        vault.withdraw_fees = 0;
+        vault.yield_fees = 0;
+        vault.insurance_fees = 0;
+
+        set_vault_data(&env, &vault);
     }
 
     //////////////////////////////////////////////////////

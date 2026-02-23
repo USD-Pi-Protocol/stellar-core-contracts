@@ -1,6 +1,6 @@
 #![no_std]
 use soroban_sdk::{
-    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String, U256,
+    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String, Vec, U256,
 };
 use stbl_core_types::{utils::touch_instance, DEFAULT_ADMIN_ROLE, UPGRADER_ROLE};
 
@@ -275,6 +275,31 @@ impl OracleTrait for AssetOracle {
         value.to_u128().unwrap()
     }
 
+    fn fetch_forward_prices(env: Env, asset_amounts: Vec<u128>) -> Vec<u128> {
+        let price_decimals: u32;
+        let current_price: u128;
+        let mut forward_prices: Vec<u128> = Vec::new(&env);
+        match get_cache(&env) {
+            Some(oracle_cache) => {
+                current_price = oracle_cache.price;
+                price_decimals = oracle_cache.price_decimals;
+            }
+            None => {
+                price_decimals = get_price_decimals(&env);
+                current_price = AssetOracle::fetch_price(env.clone());
+                set_cache(&env, current_price, price_decimals);
+            }
+        };
+        for asset_amount in asset_amounts {
+            let asset_value_with_decimals =
+                U256::from_u128(&env, current_price).mul(&U256::from_u128(&env, asset_amount));
+            let value = asset_value_with_decimals
+                .div(&U256::from_u128(&env, u128::pow(10, price_decimals)));
+            forward_prices.push_back(value.to_u128().unwrap());
+        }
+        forward_prices
+    }
+
     fn fetch_inverse_price(env: Env, asset_value: u128) -> u128 {
         let price_decimals: u32;
         let current_price: u128;
@@ -294,6 +319,31 @@ impl OracleTrait for AssetOracle {
             .mul(&U256::from_u128(&env, u128::pow(10, price_decimals)));
         let value = asset_value_with_decimals.div(&U256::from_u128(&env, current_price));
         value.to_u128().unwrap()
+    }
+
+    fn fetch_inverse_prices(env: Env, asset_values: Vec<u128>) -> Vec<u128> {
+        let price_decimals: u32;
+        let current_price: u128;
+        let mut forward_prices: Vec<u128> = Vec::new(&env);
+        match get_cache(&env) {
+            Some(oracle_cache) => {
+                current_price = oracle_cache.price;
+                price_decimals = oracle_cache.price_decimals;
+            }
+            None => {
+                price_decimals = get_price_decimals(&env);
+                current_price = AssetOracle::fetch_price(env.clone());
+                set_cache(&env, current_price, price_decimals);
+            }
+        };
+        for asset_value in asset_values {
+            let asset_value_with_decimals = U256::from_u128(&env, asset_value)
+                .mul(&U256::from_u128(&env, u128::pow(10, price_decimals)));
+            let value = asset_value_with_decimals.div(&U256::from_u128(&env, current_price));
+            forward_prices.push_back(value.to_u128().unwrap());
+        }
+
+        forward_prices
     }
 
     fn get_cached_price(env: Env) -> u128 {

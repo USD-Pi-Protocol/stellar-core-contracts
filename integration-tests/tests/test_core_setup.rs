@@ -56,13 +56,23 @@ fn test_add_and_setup_asset() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;
 
-    let register_client = register::StblRegisterClient::new(env, &system.registry);
-
-    let benji_token = env.register(stbl_token::StblToken, (system.admin.clone(),));
-    system.grant_minting_access(&benji_token, &system.admin);
-
     let asset_name: String = String::from_str(&env, "BenJi");
     let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
+    let benji_decimals: u32 = 18;
+
+    let register_client = register::StblRegisterClient::new(env, &system.registry);
+
+    let benji_token = env.register(
+        stbl_token::StblToken,
+        (
+            system.admin.clone(),
+            description.clone(),
+            asset_name.clone(),
+            benji_decimals,
+        ),
+    );
+    system.grant_minting_access(&benji_token, &system.admin);
+
     // 1️⃣ Add asset
     let asset_id: u64 =
         register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);

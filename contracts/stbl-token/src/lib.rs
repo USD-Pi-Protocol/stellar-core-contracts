@@ -46,19 +46,14 @@ pub struct StblToken;
 
 #[contractimpl]
 impl StblToken {
-    pub fn __constructor(env: Env, caller: Address) {
+    pub fn __constructor(env: Env, caller: Address, name: String, symbol: String, decimals: u32) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
         AccessControl::_grant_role(&env, &caller, &String::from_str(&env, UPGRADER_ROLE));
         Pauser::init_pauser(&env);
 
         set_version(&env, 1);
-        Base::set_metadata(
-            &env,
-            18,
-            String::from_str(&env, "STBL_Token - STBL Governance Token"),
-            String::from_str(&env, "STBL"),
-        );
+        Base::set_metadata(&env, decimals, name, symbol);
     }
 
     /// Authorizes contract upgrades and increments version counter

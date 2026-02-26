@@ -10,7 +10,7 @@ pub enum CustomContractError {
     AssetNotFound = 601,
     AssetNotActive = 602,
 
-    ZeroStakingRewards = 603,
+    UnclaimedRewardsExist = 603,
     VaultBalanceLow = 604,
 
     YldMetadataNotFound = 605,

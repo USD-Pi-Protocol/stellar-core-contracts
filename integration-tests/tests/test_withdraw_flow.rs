@@ -21,7 +21,19 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
 
     let register_client = register::StblRegisterClient::new(env, &system.registry);
 
-    let benji_token = env.register(stbl_token::StblToken, (system.admin.clone(),));
+    let asset_name: String = String::from_str(&env, "BenJi");
+    let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
+    let benji_decimals: u32 = 18;
+
+    let benji_token = env.register(
+        stbl_token::StblToken,
+        (
+            system.admin.clone(),
+            description.clone(),
+            asset_name.clone(),
+            benji_decimals,
+        ),
+    );
     let benji_token_client = StblTokenClient::new(env, &benji_token);
     system.grant_minting_access(&benji_token, &system.admin);
 

@@ -367,7 +367,7 @@ impl AssetIssuer {
         // Owner check
         let nft_owner = yld.owner_of(&token_id);
         if nft_owner != owner {
-            panic_with_error!(&env, CustomContractError::InvalidAsset);
+            panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
         }
 
         // NFT not disabled
@@ -647,7 +647,7 @@ impl AssetIssuerTrait for AssetIssuer {
         let total_fees =
             vault.deposit_fees + vault.withdraw_fees + vault.yield_fees + vault.insurance_fees;
         if total_fees != 0 {
-            panic_with_error!(&env, CustomContractError::ZeroWithdrawalFees);
+            panic_with_error!(&env, CustomContractError::UncollectedFeesExist);
         }
 
         let token_client = UsstTokenClient::new(&env, &asset.token);

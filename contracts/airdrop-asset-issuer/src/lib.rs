@@ -182,14 +182,16 @@ impl AssetIssuer {
             + vault_data.withdraw_fees
             + vault_data.insurance_fees
             + vault_data.yield_fees;
+        let accumulated_fees_in_token_terms: u128 =
+            DecimalConverter::convert_from_18_decimals(accumulated_fees, token_decimals);
+        let balance_without_fees: u128 = current_balance as u128 - accumulated_fees_in_token_terms;
 
         let usd_value_of_deposited_amount = DecimalConverter::normalize_to_decimals_18(
-            asset_oracle_client.fetch_forward_price(&(current_balance as u128)),
+            asset_oracle_client.fetch_forward_price(&balance_without_fees),
             token_decimals,
         );
-        if usd_value_of_deposited_amount > (vault_data.deposit_value_usd + accumulated_fees) {
-            return usd_value_of_deposited_amount
-                - (vault_data.deposit_value_usd + accumulated_fees);
+        if usd_value_of_deposited_amount > vault_data.deposit_value_usd {
+            return usd_value_of_deposited_amount - vault_data.deposit_value_usd;
         }
         0
     }
@@ -388,7 +390,7 @@ impl AssetIssuer {
         // Owner check
         let nft_owner = yld.owner_of(&token_id);
         if nft_owner != owner {
-            panic_with_error!(&env, CustomContractError::InvalidAsset);
+            panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
         }
 
         // NFT not disabled
@@ -667,7 +669,7 @@ impl AssetIssuerTrait for AssetIssuer {
         let total_fees =
             vault.deposit_fees + vault.withdraw_fees + vault.yield_fees + vault.insurance_fees;
         if total_fees != 0 {
-            panic_with_error!(&env, CustomContractError::ZeroWithdrawalFees);
+            panic_with_error!(&env, CustomContractError::UncollectedFeesExist);
         }
 
         let token_client = UsstTokenClient::new(&env, &asset.token);

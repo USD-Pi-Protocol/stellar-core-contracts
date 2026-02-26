@@ -27,4 +27,6 @@ pub enum CustomContractError {
     ZeroWithdrawalFees = 414,
 
     InvalidContractType = 415,
+    UncollectedFeesExist = 416,
+    UnauthorizedCaller = 417,
 }

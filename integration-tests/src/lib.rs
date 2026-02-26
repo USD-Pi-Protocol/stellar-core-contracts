@@ -84,7 +84,16 @@ impl TestIntegratedSystem {
 
         let register_client = register::StblRegisterClient::new(env, &system.registry);
 
-        let token = env.register(stbl_token::StblToken, (system.admin.clone(),));
+        let token_decimals: u32 = 18;
+        let token = env.register(
+            stbl_token::StblToken,
+            (
+                system.admin.clone(),
+                description.clone(),
+                asset_name.clone(),
+                token_decimals,
+            ),
+        );
         system.grant_minting_access(&token, &system.admin);
         // log!(env, "Deployed Token {:?}", token);
         // 1️⃣ Add asset

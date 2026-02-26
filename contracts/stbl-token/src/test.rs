@@ -19,7 +19,10 @@ fn test_constructor_and_metadata() {
 
     let admin = addr(&env, ADMIN);
 
-    let contract_id = env.register(StblToken, (admin.clone(),));
+    let name = String::from_str(&env, "STBL_Token - STBL Governance Token");
+    let symbol = String::from_str(&env, "STBL");
+    let decimals: u32 = 18;
+    let contract_id = env.register(StblToken, (admin.clone(), name, symbol, decimals));
     let client = StblTokenClient::new(&env, &contract_id);
 
     assert_eq!(client.decimals(), 18);
@@ -38,7 +41,10 @@ fn test_grant_roles_and_mint() {
     let admin = addr(&env, ADMIN);
     let user1 = addr(&env, USER1);
 
-    let contract_id = env.register(StblToken, (admin.clone(),));
+    let name = String::from_str(&env, "STBL_Token - STBL Governance Token");
+    let symbol = String::from_str(&env, "STBL");
+    let decimals: u32 = 6;
+    let contract_id = env.register(StblToken, (admin.clone(), name, symbol, decimals));
     let client = StblTokenClient::new(&env, &contract_id);
 
     // Grant MINTER role
@@ -59,7 +65,10 @@ fn test_mint_exceeds_cap_panics() {
     let admin = addr(&env, ADMIN);
     let user1 = addr(&env, USER1);
 
-    let contract_id = env.register(StblToken, (admin.clone(),));
+    let name = String::from_str(&env, "STBL_Token - STBL Governance Token");
+    let symbol = String::from_str(&env, "STBL");
+    let decimals: u32 = 6;
+    let contract_id = env.register(StblToken, (admin.clone(), name, symbol, decimals));
     let client = StblTokenClient::new(&env, &contract_id);
 
     client.grant_role(&admin, &admin, &String::from_str(&env, MINTER_ROLE));
@@ -77,7 +86,10 @@ fn test_mint_without_role_panics() {
     let admin = addr(&env, ADMIN);
     let user1 = addr(&env, USER1);
 
-    let contract_id = env.register(StblToken, (admin.clone(),));
+    let name = String::from_str(&env, "STBL_Token - STBL Governance Token");
+    let symbol = String::from_str(&env, "STBL");
+    let decimals: u32 = 6;
+    let contract_id = env.register(StblToken, (admin.clone(), name, symbol, decimals));
     let client = StblTokenClient::new(&env, &contract_id);
 
     // No minter role assigned → should panic
@@ -92,7 +104,10 @@ fn test_bridge_mint_and_burn() {
     let admin = addr(&env, ADMIN);
     let user1 = addr(&env, USER1);
 
-    let contract_id = env.register(StblToken, (admin.clone(),));
+    let name = String::from_str(&env, "STBL_Token - STBL Governance Token");
+    let symbol = String::from_str(&env, "STBL");
+    let decimals: u32 = 6;
+    let contract_id = env.register(StblToken, (admin.clone(), name, symbol, decimals));
     let client = StblTokenClient::new(&env, &contract_id);
 
     // Grant BRIDGE_ROLE
@@ -119,7 +134,10 @@ fn test_bridge_mint_without_access() {
     let admin = addr(&env, ADMIN);
     let user1 = addr(&env, USER1);
 
-    let contract_id = env.register(StblToken, (admin.clone(),));
+    let name = String::from_str(&env, "STBL_Token - STBL Governance Token");
+    let symbol = String::from_str(&env, "STBL");
+    let decimals: u32 = 6;
+    let contract_id = env.register(StblToken, (admin.clone(), name, symbol, decimals));
     let client = StblTokenClient::new(&env, &contract_id);
 
     // Mint some tokens
@@ -136,7 +154,10 @@ fn test_pause_and_unpause() {
     let admin = addr(&env, ADMIN);
     let _user1 = addr(&env, USER1);
 
-    let contract_id = env.register(StblToken, (admin.clone(),));
+    let name = String::from_str(&env, "STBL_Token - STBL Governance Token");
+    let symbol = String::from_str(&env, "STBL");
+    let decimals: u32 = 6;
+    let contract_id = env.register(StblToken, (admin.clone(), name, symbol, decimals));
     let client = StblTokenClient::new(&env, &contract_id);
 
     // Grant required roles
@@ -163,7 +184,10 @@ fn test_pause_without_role_panics() {
 
     let admin = addr(&env, ADMIN);
 
-    let contract_id = env.register(StblToken, (admin.clone(),));
+    let name = String::from_str(&env, "STBL_Token - STBL Governance Token");
+    let symbol = String::from_str(&env, "STBL");
+    let decimals: u32 = 6;
+    let contract_id = env.register(StblToken, (admin.clone(), name, symbol, decimals));
     let client = StblTokenClient::new(&env, &contract_id);
 
     client.pause(&admin); // should panic because PAUSE_ROLE missing
@@ -177,7 +201,10 @@ fn test_upgrade_call() {
     let admin = Address::from_str(&env, ADMIN);
     let unauthorized_user = Address::from_str(&env, USER1);
 
-    let contract_id = env.register(StblToken, (admin.clone(),));
+    let name = String::from_str(&env, "STBL_Token - STBL Governance Token");
+    let symbol = String::from_str(&env, "STBL");
+    let decimals: u32 = 6;
+    let contract_id = env.register(StblToken, (admin.clone(), name, symbol, decimals));
     let client = StblTokenClient::new(&env, &contract_id);
     assert_eq!(client.version(), 1);
 

@@ -354,7 +354,7 @@ impl YieldDistributorTrait for AssetYieldDistributor {
         let mut staking_struct: StakingStruct = Self::_update_rewards(&env, staking_struct, id);
 
         if staking_struct.earned != 0 {
-            panic_with_error!(&env, CustomContractError::ZeroStakingRewards);
+            panic_with_error!(&env, CustomContractError::UnclaimedRewardsExist);
         }
         // decrement balance & total supply
         if value > staking_struct.balance {

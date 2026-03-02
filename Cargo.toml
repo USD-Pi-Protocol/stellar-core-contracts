@@ -17,6 +17,7 @@ members = [
     "libraries/stbl-core-interfaces",
     "libraries/stbl-core-types",
 
+    "contracts/contracts-upgrader",
     "mock/rwa-oracle",
 ]
 

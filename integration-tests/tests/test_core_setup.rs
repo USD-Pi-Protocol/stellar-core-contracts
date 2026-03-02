@@ -35,7 +35,6 @@ fn test_core_setup() {
     assert_eq!(yld_address, system.yld);
 
     // Validation of version and other numerical details
-    assert_eq!(register_client.version(), 1);
     assert_eq!(register_client.fetch_counter(), 0);
     assert_eq!(register_client.fetch_asset_data(&1).is_none(), true);
     assert_eq!(register_client.fetch_core(), core_client.address);

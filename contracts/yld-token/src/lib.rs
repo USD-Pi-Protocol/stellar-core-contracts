@@ -28,8 +28,6 @@ pub enum DataKey {
     NftMetaData(u32),
 }
 
-pub const MAX_CAP: u128 = 10u128.pow(28);
-
 // ---------- small helpers for storage ----------
 
 fn get_version(env: &Env) -> u64 {

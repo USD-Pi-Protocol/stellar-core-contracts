@@ -10,8 +10,6 @@ pub trait StblRegisterTrait {
 
     fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>);
 
-    fn version(env: Env) -> u64;
-
     fn set_core(env: Env, caller: Address, core: Address);
 
     fn set_treasury(env: Env, caller: Address, treasury: Address);
@@ -72,6 +70,7 @@ pub trait StblRegisterTrait {
     fn decrement_asset_deposits(env: Env, caller: Address, id: u64, amount: u128);
 
     // ---------- views ----------
+    fn get_contract_version(env: Env) -> (String, u32);
 
     fn fetch_asset_data(env: Env, id: u64) -> Option<AssetDefinition>;
 

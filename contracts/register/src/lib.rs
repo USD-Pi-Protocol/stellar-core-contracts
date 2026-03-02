@@ -29,7 +29,6 @@ pub mod utils;
 #[derive(Clone)]
 #[contracttype]
 pub enum DataKey {
-    Version,
     AssetCounter,
     USST,
     YLD,
@@ -40,18 +39,6 @@ pub enum DataKey {
 }
 
 // ---------- small helpers for storage ----------
-
-fn get_version(env: &Env) -> u64 {
-    let key = DataKey::Version;
-    touch_instance(env);
-    env.storage().instance().get(&key).unwrap_or(0)
-}
-
-fn set_version(env: &Env, version: u64) {
-    let key = DataKey::Version;
-    env.storage().instance().set(&key, &version);
-    touch_instance(env);
-}
 
 fn get_asset_counter(env: &Env) -> u64 {
     let key = DataKey::AssetCounter;
@@ -154,6 +141,9 @@ fn set_asset_deposits(env: &Env, id: u64, val: u128) {
 
 // ----------------- main contract -----------------
 
+const CONTRACT_NAME: &str = "STBL_REGISTRY";
+// 1_00_00 => (major, minor, patch)
+const CONTRACT_VERSION: u32 = 10002;
 #[contract]
 pub struct StblRegister;
 
@@ -172,8 +162,7 @@ impl StblRegisterTrait for StblRegister {
         set_yld_address(&env, &yld);
         set_usst_address(&env, &usst);
 
-        // counters and version
-        set_version(&env, 1);
+        // counters
         set_asset_counter(&env, 0);
     }
 
@@ -182,19 +171,12 @@ impl StblRegisterTrait for StblRegister {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, UPGRADER_ROLE));
 
-        let ver = get_version(&env);
-        set_version(&env, ver + 1);
-
         env.deployer()
             .update_current_contract_wasm(new_wasm_hash.clone());
 
         env.events().publish_event(&ContractUpgradedEvent {
             new_impl: new_wasm_hash,
         });
-    }
-
-    fn version(env: Env) -> u64 {
-        get_version(&env)
     }
 
     // ---------- core / treasury / tokens ----------
@@ -611,6 +593,10 @@ impl StblRegisterTrait for StblRegister {
     }
 
     // ---------- views ----------
+
+    fn get_contract_version(env: Env) -> (String, u32) {
+        (String::from_str(&env, CONTRACT_NAME), CONTRACT_VERSION)
+    }
 
     fn fetch_asset_data(env: Env, id: u64) -> Option<AssetDefinition> {
         get_asset(&env, id)

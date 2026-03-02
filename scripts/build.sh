@@ -11,3 +11,4 @@ CARGO_TARGET_DIR=./ stellar contract build --package airdrop-asset-issuer
 CARGO_TARGET_DIR=./ stellar contract build --package asset-oracle
 CARGO_TARGET_DIR=./ stellar contract build --package asset-yield-distributor
 CARGO_TARGET_DIR=./ stellar contract build --package rwa-oracle
+CARGO_TARGET_DIR=./ stellar contract build --package contracts-upgrader

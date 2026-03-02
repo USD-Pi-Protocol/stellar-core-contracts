@@ -199,7 +199,6 @@ fn test_storage_persistence() {
     let new_wasm_hash = env.deployer().upload_contract_wasm(WASM);
     client.upgrade(&admin, &new_wasm_hash);
     assert_eq!(client.fetch_usst_token(), usst);
-    assert_eq!(client.version(), 2);
     assert_eq!(client.fetch_yld_token(), yld);
 
     log!(&env, "old sequence_number {:?}", env.ledger().sequence());

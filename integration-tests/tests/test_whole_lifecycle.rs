@@ -159,8 +159,8 @@ fn test_deposit_yield_and_withdraw_flow() {
     // ======================================================
     // 8. Withdraw
     // ======================================================
-    let alice_ussegl_before = usst.balance(&system.alice);
-    let bob_ussegl_before = usst.balance(&system.bob);
+    let alice_usst_before = usst.balance(&system.alice);
+    let bob_usst_before = usst.balance(&system.bob);
 
     yld.approve(
         &system.alice,
@@ -192,8 +192,8 @@ fn test_deposit_yield_and_withdraw_flow() {
 
     println!("🏁 Withdraw completed");
 
-    assert!(usst.balance(&system.alice) < alice_ussegl_before);
-    assert!(usst.balance(&system.bob) < bob_ussegl_before);
+    assert!(usst.balance(&system.alice) < alice_usst_before);
+    assert!(usst.balance(&system.bob) < bob_usst_before);
 
     // ======================================================
     // 9. Gas / memory report

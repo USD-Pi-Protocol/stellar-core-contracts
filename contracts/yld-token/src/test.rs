@@ -24,7 +24,7 @@ fn test_constructor_and_metadata() {
 
     let admin = addr(&env, ADMIN);
 
-    let base_uri: String = String::from_str(&env, "baase_uri");
+    let base_uri: String = String::from_str(&env, "base_uri");
     let contract_id = env.register(YldToken, (admin.clone(), base_uri));
     let client = YldTokenClient::new(&env, &contract_id);
 

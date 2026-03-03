@@ -21,7 +21,7 @@ use stbl_core_types::{
     asset_definition::{AssetDefinition, ContractType, VaultStruct, YLDMetadata, FEES_CONSTANT},
     decimal_converter::DecimalConverter,
     utils::touch_instance,
-    EMERGENCY_ROLE, SPILTTER_ROLE, UPGRADER_ROLE, YD_ROLE,
+    EMERGENCY_ROLE, SPLITTER_ROLE, UPGRADER_ROLE, YD_ROLE,
 };
 
 pub(crate) mod errors;
@@ -595,7 +595,7 @@ impl AssetIssuerTrait for AssetIssuer {
         flags: Vec<bool>,
     ) {
         caller.require_auth();
-        AccessControl::require_role(&env, &caller, &String::from_str(&env, SPILTTER_ROLE));
+        AccessControl::require_role(&env, &caller, &String::from_str(&env, SPLITTER_ROLE));
 
         let asset: AssetDefinition = Self::fetch_asset_data(&env);
         let dist = YieldDistributorClient::new(&env, &asset.reward_distributor);
@@ -735,7 +735,7 @@ impl AssetIssuerTrait for AssetIssuer {
             panic_with_error!(&env, CustomContractError::InvalidTreasury);
         }
         if asset.contract_type != ContractType::LT {
-            panic_with_error!(&env, CustomContractError::WithrawExpiredNotAllowed);
+            panic_with_error!(&env, CustomContractError::WithdrawExpiredNotAllowed);
         }
 
         let yld_addr = reg.fetch_yld_token();

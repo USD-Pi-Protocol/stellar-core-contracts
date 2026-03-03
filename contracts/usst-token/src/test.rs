@@ -217,7 +217,7 @@ fn test_already_blacklisted() {
 
 #[test]
 #[should_panic(expected = "Error(Contract, #303)]")]
-fn test_already_unblacklisted() {
+fn test_already_non_blacklisted() {
     let env = Env::default();
     env.mock_all_auths();
 

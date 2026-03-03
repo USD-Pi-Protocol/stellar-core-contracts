@@ -587,7 +587,7 @@ fn test_fuzz_deposit_calls() {
     let mut bob_deposit_count: u32 = 0;
 
     for index in 0..5 {
-        println!("Running Interation {:?}", index);
+        println!("Running Iteration {:?}", index);
         system.env.ledger().set(LedgerInfo {
             sequence_number: env.ledger().sequence() + 1 as u32,
             timestamp: env.ledger().timestamp() + 5,
@@ -739,7 +739,7 @@ fn test_fuzz_deposit_calls_on_new_issuer() {
     let mut bob_deposit_count: u32 = 0;
 
     for index in 0..5 {
-        println!("Running Interation {:?}", index);
+        println!("Running Iteration {:?}", index);
         system.env.ledger().set(LedgerInfo {
             sequence_number: env.ledger().sequence() + 1 as u32,
             timestamp: env.ledger().timestamp() + 5,

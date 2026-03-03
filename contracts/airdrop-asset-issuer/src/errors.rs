@@ -17,7 +17,7 @@ pub enum CustomContractError {
     SlippageExceeded = 407,
     InsufficientVaultValue = 408,
 
-    WithrawExpiredNotAllowed = 409,
+    WithdrawExpiredNotAllowed = 409,
     WithdrawalDurationNotReached = 410,
 
     YldDisabled = 411,

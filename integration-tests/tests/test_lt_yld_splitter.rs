@@ -8,7 +8,7 @@ use stbl_core_interfaces::{
     oracle::ExternalOracleClient, stbl_token::StblTokenClient, usst_token::UsstTokenClient,
     yield_distributor::YieldDistributorClient, yld_token::YldTokenClient,
 };
-use stbl_core_types::{MINTER_ROLE, SPILTTER_ROLE, YD_ROLE};
+use stbl_core_types::{MINTER_ROLE, SPLITTER_ROLE, YD_ROLE};
 use yld_splitter::{YldSplitter, YldSplitterClient};
 
 #[test]
@@ -66,7 +66,7 @@ fn test_lt_asset_yld_splitter_calls() {
     issuer_access_control_client.grant_role(
         &system.admin,
         &yld_splitter,
-        &String::from_str(env, SPILTTER_ROLE),
+        &String::from_str(env, SPLITTER_ROLE),
     );
     let yld_access_control_client = AccessControlClient::new(env, &system.yld);
     yld_access_control_client.grant_role(
@@ -265,8 +265,8 @@ fn test_lt_asset_yld_splitter_calls() {
     // ======================================================
     // 8. Withdraw
     // ======================================================
-    let alice_ussegl_before = usst.balance(&system.alice);
-    let bob_ussegl_before = usst.balance(&system.bob);
+    let alice_usst_before = usst.balance(&system.alice);
+    let bob_usst_before = usst.balance(&system.bob);
 
     let alice_token_id: u32 = 3;
     yld.approve(
@@ -300,8 +300,8 @@ fn test_lt_asset_yld_splitter_calls() {
 
     println!("🏁 Withdraw completed");
 
-    assert!(usst.balance(&system.alice) < alice_ussegl_before);
-    assert!(usst.balance(&system.bob) < bob_ussegl_before);
+    assert!(usst.balance(&system.alice) < alice_usst_before);
+    assert!(usst.balance(&system.bob) < bob_usst_before);
 
     // ======================================================
     // 9. Gas / memory report

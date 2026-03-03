@@ -179,8 +179,12 @@ fn test_lt_asset_yld_splitter_calls() {
     );
     assert_eq!(response.is_err(), true);
 
+    let old_alice_yld_metadata = yld.get_nft_data(&alice_token_id).unwrap();
+
     let alice_yield = distributor_client.claim(&system.alice, &(alice_token_id as u64));
     println!("💰 Alice claimed yield = {}", alice_yield);
+    assert_eq!(yld.balance(&system.alice), 1);
+    let nft_counter = yld.get_nft_counter();
     yld_splitter_client.split_yld(
         &system.alice,
         &asset_id,
@@ -189,7 +193,24 @@ fn test_lt_asset_yld_splitter_calls() {
         &0,
         &true,
     );
-
+    assert_eq!(yld.balance(&system.alice), 3);
+    let new_1st_alice_metadata = yld.get_nft_data(&(nft_counter + 1)).unwrap();
+    let new_2nd_alice_metadata = yld.get_nft_data(&(nft_counter + 2)).unwrap();
+    let new_3rd_alice_metadata = yld.get_nft_data(&(nft_counter + 3)).unwrap();
+    assert_eq!(
+        new_1st_alice_metadata.deposit_fee_amount,
+        new_2nd_alice_metadata.deposit_fee_amount
+    );
+    assert_ne!(
+        new_1st_alice_metadata.deposit_fee_amount,
+        new_3rd_alice_metadata.deposit_fee_amount
+    );
+    assert_eq!(
+        old_alice_yld_metadata.deposit_fee_amount,
+        (new_1st_alice_metadata.deposit_fee_amount
+            + new_2nd_alice_metadata.deposit_fee_amount
+            + new_3rd_alice_metadata.deposit_fee_amount)
+    );
     println!("✅ Alice YLD NFT Splitted");
     println!("   Alice NFT's Count  = {}", yld.balance(&system.alice));
 
@@ -210,6 +231,8 @@ fn test_lt_asset_yld_splitter_calls() {
     );
     assert_eq!(response.is_err(), true);
 
+    let old_bob_yld_metadata = yld.get_nft_data(&bob_token_id).unwrap();
+    let nft_counter = yld.get_nft_counter();
     let bob_yield = distributor_client.claim(&system.bob, &(bob_token_id as u64));
     println!("💰 Bob   claimed yield = {}", bob_yield);
     yld_splitter_client.split_yld(
@@ -219,6 +242,18 @@ fn test_lt_asset_yld_splitter_calls() {
         &split_count,
         &split_ratio,
         &false,
+    );
+
+    assert_eq!(yld.balance(&system.bob), 2);
+    let new_1st_bob_metadata = yld.get_nft_data(&(nft_counter + 1)).unwrap();
+    let new_2nd_bob_metadata = yld.get_nft_data(&(nft_counter + 2)).unwrap();
+    assert_ne!(
+        new_1st_bob_metadata.deposit_fee_amount,
+        new_2nd_bob_metadata.deposit_fee_amount
+    );
+    assert_eq!(
+        old_bob_yld_metadata.deposit_fee_amount,
+        (new_1st_bob_metadata.deposit_fee_amount + new_2nd_bob_metadata.deposit_fee_amount)
     );
 
     println!("✅ Bob YLD NFT Splitted");

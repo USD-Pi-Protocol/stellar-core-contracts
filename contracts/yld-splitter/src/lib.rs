@@ -7,7 +7,7 @@ use soroban_sdk::{
 use crate::{errors::CustomContractError, events::ContractUpgradedEvent};
 use stbl_core_interfaces::{
     access_control::AccessControlClient, asset_issuer::AssetIssuerClient,
-    register::StblRegisterClient, yld_token::YldTokenClient,
+    register::StblRegisterClient, yld_splitter::YldSplitterTrait, yld_token::YldTokenClient,
 };
 use stbl_core_types::{
     asset_definition::{AssetDefinition, YLDMetadata},
@@ -23,23 +23,10 @@ pub mod utils;
 #[derive(Clone)]
 #[contracttype]
 pub enum DataKey {
-    Version,
     Registry,
 }
 
 // ---------- small helpers for storage ----------
-
-fn get_version(env: &Env) -> u64 {
-    let key = DataKey::Version;
-    touch_instance(env);
-    env.storage().instance().get(&key).unwrap_or(0)
-}
-
-fn set_version(env: &Env, version: u64) {
-    let key = DataKey::Version;
-    env.storage().instance().set(&key, &version);
-    touch_instance(env);
-}
 
 fn get_registry(env: &Env) -> Address {
     let key = DataKey::Registry;
@@ -54,42 +41,15 @@ fn set_registry(env: &Env, address: &Address) {
 }
 
 // ----------------- main contract -----------------
+const CONTRACT_NAME: &str = "STBL_YLD_SPLITTER";
+// 1_00_00 => (major, minor, patch)
+const CONTRACT_VERSION: u32 = 10001;
 
 #[contract]
 pub struct YldSplitter;
 
 #[contractimpl]
 impl YldSplitter {
-    pub fn __constructor(env: Env, caller: Address, registry: Address) {
-        caller.require_auth();
-        AccessControl::init_access_control(&env, &caller);
-
-        set_version(&env, 1);
-        set_registry(&env, &registry);
-    }
-
-    /// Explicit upgrade, using registry’s AccessControl for UPGRADER_ROLE
-    pub fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
-        caller.require_auth();
-        let registry = get_registry(&env);
-        let reg = AccessControlClient::new(&env, &registry);
-
-        let role = String::from_str(&env, UPGRADER_ROLE);
-        if !reg.has_role(&caller, &role) {
-            panic_with_error!(&env, CustomContractError::InvalidUpgrader);
-        }
-
-        let ver = get_version(&env);
-        set_version(&env, ver + 1);
-
-        env.deployer()
-            .update_current_contract_wasm(new_wasm_hash.clone());
-
-        env.events().publish_event(&ContractUpgradedEvent {
-            new_impl: new_wasm_hash,
-        });
-    }
-
     // ---------- is_setup_done modifier ----------
     fn fetch_asset_data(env: &Env, asset_id: u64) -> AssetDefinition {
         let registry: Address = get_registry(env);
@@ -129,6 +89,7 @@ impl YldSplitter {
         new_metadata.stable_value_net /= split_count as u128;
         new_metadata.deposit_fee_amount /= split_count as u128;
         new_metadata.haircut_amount /= split_count as u128;
+        new_metadata.haircut_amount_asset_value /= split_count as u128;
         new_metadata.withdraw_fee_amount /= split_count as u128;
         new_metadata.insurance_fee_amount /= split_count as u128;
 
@@ -153,6 +114,8 @@ impl YldSplitter {
             meta_original.deposit_fee_amount - new_metadata.deposit_fee_amount * multiplier;
         last_new_metadata.haircut_amount =
             meta_original.haircut_amount - new_metadata.haircut_amount * multiplier;
+        last_new_metadata.haircut_amount_asset_value = meta_original.haircut_amount_asset_value
+            - new_metadata.haircut_amount_asset_value * multiplier;
         last_new_metadata.withdraw_fee_amount =
             meta_original.withdraw_fee_amount - new_metadata.withdraw_fee_amount * multiplier;
         last_new_metadata.insurance_fee_amount =
@@ -192,6 +155,8 @@ impl YldSplitter {
         meta1.stable_value_net = meta1.stable_value_net * split_ratio as u128 / 10_000;
         meta1.deposit_fee_amount = meta1.deposit_fee_amount * split_ratio as u128 / 10_000;
         meta1.haircut_amount = meta1.haircut_amount * split_ratio as u128 / 10_000;
+        meta1.haircut_amount_asset_value =
+            meta1.haircut_amount_asset_value * split_ratio as u128 / 10_000;
         meta1.withdraw_fee_amount = meta1.withdraw_fee_amount * split_ratio as u128 / 10_000;
         meta1.insurance_fee_amount = meta1.insurance_fee_amount * split_ratio as u128 / 10_000;
 
@@ -201,6 +166,7 @@ impl YldSplitter {
         meta2.stable_value_net -= meta1.stable_value_net;
         meta2.deposit_fee_amount -= meta1.deposit_fee_amount;
         meta2.haircut_amount -= meta1.haircut_amount;
+        meta2.haircut_amount_asset_value -= meta1.haircut_amount_asset_value;
         meta2.withdraw_fee_amount -= meta1.withdraw_fee_amount;
         meta2.insurance_fee_amount -= meta1.insurance_fee_amount;
 
@@ -240,8 +206,37 @@ impl YldSplitter {
         }
         new_token_ids
     }
+}
 
-    pub fn split_yld(
+#[contractimpl]
+impl YldSplitterTrait for YldSplitter {
+    fn __constructor(env: Env, caller: Address, registry: Address) {
+        caller.require_auth();
+        AccessControl::init_access_control(&env, &caller);
+
+        set_registry(&env, &registry);
+    }
+
+    /// Explicit upgrade, using registry’s AccessControl for UPGRADER_ROLE
+    fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
+        caller.require_auth();
+        let registry = get_registry(&env);
+        let registry_client = AccessControlClient::new(&env, &registry);
+
+        let role = String::from_str(&env, UPGRADER_ROLE);
+        if !registry_client.has_role(&caller, &role) {
+            panic_with_error!(&env, CustomContractError::InvalidUpgrader);
+        }
+
+        env.deployer()
+            .update_current_contract_wasm(new_wasm_hash.clone());
+
+        env.events().publish_event(&ContractUpgradedEvent {
+            new_impl: new_wasm_hash,
+        });
+    }
+
+    fn split_yld(
         env: Env,
         caller: Address,
         asset_id: u64,
@@ -317,11 +312,11 @@ impl YldSplitter {
 
     // ---------- views ----------
 
-    pub fn version(env: Env) -> u64 {
-        get_version(&env)
+    fn get_contract_version(env: Env) -> (String, u32) {
+        (String::from_str(&env, CONTRACT_NAME), CONTRACT_VERSION)
     }
 
-    pub fn fetch_registry(env: Env) -> Address {
+    fn fetch_registry(env: Env) -> Address {
         get_registry(&env)
     }
 }

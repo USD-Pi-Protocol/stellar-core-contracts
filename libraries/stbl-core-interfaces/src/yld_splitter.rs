@@ -1,25 +1,22 @@
-use soroban_sdk::{contractclient, Address, Env};
-use stbl_core_types::asset_definition::{VaultStruct, YLDMetadata};
+use soroban_sdk::{contractclient, Address, BytesN, Env, String};
 
 #[contractclient(name = "VaultClient")]
 pub trait YldSplitterTrait {
-    fn version(env: Env) -> u64;
+    fn __constructor(env: Env, caller: Address, registry: Address);
 
-    fn deposit_erc20(env: Env, caller: Address, from: Address, yld_metadata: YLDMetadata);
+    fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>);
 
-    fn withdraw_erc20(env: Env, caller: Address, to: Address, yld_metadata: YLDMetadata) -> u128;
+    fn split_yld(
+        env: Env,
+        caller: Address,
+        asset_id: u64,
+        id: u32,
+        split_count: u32,
+        split_ratio: u32,
+        split_by_count: bool,
+    );
 
-    fn distribute_yield(env: Env, caller: Address);
-
-    fn calculate_price_differentiation(env: Env) -> u128;
-
-    fn withdraw_fees(env: Env, caller: Address);
-
-    fn emergency_withdraw(env: Env, caller: Address);
-
-    fn fetch_asset_id(env: Env) -> u64;
+    fn get_contract_version(env: Env) -> (String, u32);
 
     fn fetch_registry(env: Env) -> Address;
-
-    fn fetch_vault_data(env: Env) -> VaultStruct;
 }

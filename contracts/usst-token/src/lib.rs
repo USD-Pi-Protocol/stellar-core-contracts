@@ -1,7 +1,7 @@
 #![no_std]
 use crate::{
     errors::CustomContractError,
-    events::{Blacklisted, BridgeBurn, BridgeMint, ContractUpgradedEvent, Unblacklisted},
+    events::{Blacklisted, BridgeBurn, BridgeMint, ContractUpgradedEvent, UnBlacklisted},
 };
 use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{
@@ -149,7 +149,7 @@ impl UsstToken {
             panic_with_error!(&env, CustomContractError::AlreadyUnBlackListed);
         }
         set_blacklist_status(&env, &account, false);
-        env.events().publish_event(&Unblacklisted { account });
+        env.events().publish_event(&UnBlacklisted { account });
     }
 
     /// mint: mint tokens using MINTER_ROLE access

@@ -93,11 +93,9 @@ impl YldSplitter {
         new_metadata.withdraw_fee_amount /= split_count as u128;
         new_metadata.insurance_fee_amount /= split_count as u128;
 
-        assert_eq!(
-            new_metadata.asset_value > min_deposit_amount,
-            true,
-            "Splitted NFT worth Quite Low"
-        );
+        if new_metadata.asset_value < min_deposit_amount {
+            panic_with_error!(env, CustomContractError::SplittedNftAmountIsLow);
+        }
 
         for _each in 1..split_count {
             new_metadata_array.push_back(new_metadata.clone());
@@ -120,17 +118,15 @@ impl YldSplitter {
             meta_original.withdraw_fee_amount - new_metadata.withdraw_fee_amount * multiplier;
         last_new_metadata.insurance_fee_amount =
             meta_original.insurance_fee_amount - new_metadata.insurance_fee_amount * multiplier;
-        assert_eq!(
-            last_new_metadata.asset_value > min_deposit_amount,
-            true,
-            "Splitted NFT worth Quite Low"
-        );
+
+        if last_new_metadata.asset_value < min_deposit_amount {
+            panic_with_error!(env, CustomContractError::SplittedNftAmountIsLow);
+        }
         new_metadata_array.push_back(last_new_metadata);
-        assert_eq!(
-            new_metadata_array.len(),
-            split_count,
-            "Sanity checkon New YLDs Count"
-        );
+
+        if new_metadata_array.len() != split_count {
+            panic_with_error!(env, CustomContractError::InvalidSplitLogic);
+        }
         new_metadata_array
     }
 
@@ -141,7 +137,7 @@ impl YldSplitter {
         split_ratio: u32, // basis points (0–10000)
     ) -> Vec<YLDMetadata> {
         if split_ratio == 0 || split_ratio >= 10_000 {
-            panic!("InvalidSplitRatio");
+            panic_with_error!(env, CustomContractError::InvalidSplitRatio);
         }
 
         let mut new_metadata_array: Vec<YLDMetadata> = Vec::new(env);
@@ -170,16 +166,12 @@ impl YldSplitter {
         meta2.withdraw_fee_amount -= meta1.withdraw_fee_amount;
         meta2.insurance_fee_amount -= meta1.insurance_fee_amount;
 
-        assert_eq!(
-            meta1.asset_value > min_deposit_amount,
-            true,
-            "Splitted NFT worth Quite Low"
-        );
-        assert_eq!(
-            meta2.asset_value > min_deposit_amount,
-            true,
-            "Splitted NFT worth Quite Low"
-        );
+        if meta1.asset_value < min_deposit_amount {
+            panic_with_error!(env, CustomContractError::SplittedNftAmountIsLow);
+        }
+        if meta2.asset_value < min_deposit_amount {
+            panic_with_error!(env, CustomContractError::SplittedNftAmountIsLow);
+        }
         new_metadata_array.push_back(meta1);
         new_metadata_array.push_back(meta2);
         new_metadata_array
@@ -255,7 +247,7 @@ impl YldSplitterTrait for YldSplitter {
 
         let owner = client.owner_of(&id);
         if owner != caller {
-            panic!("NotOwner");
+            panic_with_error!(&env, CustomContractError::InvalidYldOwner);
         }
 
         let meta_original: YLDMetadata = client.get_nft_data(&id).unwrap();

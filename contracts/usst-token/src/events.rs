@@ -30,6 +30,6 @@ pub struct Blacklisted {
 
 #[contractevent]
 #[derive(Clone)]
-pub struct Unblacklisted {
+pub struct UnBlacklisted {
     pub account: Address,
 }

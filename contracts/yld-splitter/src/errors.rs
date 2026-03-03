@@ -8,7 +8,7 @@ pub enum CustomContractError {
     InvalidUpgrader = 700,
 
     InvalidSplitCount = 701,
-    InvalidSplittedNftValue = 702,
+    SplittedNftAmountIsLow = 702,
     InvalidSplitLogic = 703,
     InvalidSplitRatio = 704,
     InvalidYldOwner = 705,

@@ -1,7 +1,5 @@
 #![no_std]
-use soroban_sdk::{
-    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String,
-};
+use soroban_sdk::{contract, contractimpl, panic_with_error, Address, BytesN, Env, String};
 use stbl_core_types::UPGRADER_ROLE;
 
 use crate::{errors::CustomContractError, events::ContractVersionUpdateEvent};
@@ -10,17 +8,6 @@ use stbl_core_interfaces::register::StblRegisterClient;
 
 pub(crate) mod errors;
 pub mod events;
-
-/// Internal storage keys
-#[derive(Clone)]
-#[contracttype]
-pub enum DataKey {
-    Cache,
-    RwaOracle,
-    PriceDecimals,
-    PriceThreshold,
-    Enabled,
-}
 
 // ----------------- main contract -----------------
 

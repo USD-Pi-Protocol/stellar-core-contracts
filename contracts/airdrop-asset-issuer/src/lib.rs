@@ -558,6 +558,8 @@ impl AssetIssuerTrait for AssetIssuer {
         let yield_asset = oracle_client.fetch_inverse_price(&yield_usd);
 
         vault.yield_fees += yield_fee_asset;
+        // Note: We are not updating asset_deposit_net since yield is airdrop token, not price increment
+        // vault.asset_deposit_net -= yield_asset + yield_fee_asset;
 
         let distributor = asset.reward_distributor;
         let distributor_client = YieldDistributorClient::new(&env, &distributor);

@@ -1,3 +1,5 @@
+#!/bin/bash
+
 set -e
 
 cargo test --features test-contract -p access-control

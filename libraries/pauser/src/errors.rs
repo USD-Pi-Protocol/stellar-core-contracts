@@ -5,7 +5,7 @@ use soroban_sdk::contracterror;
 #[repr(u32)]
 pub enum CustomContractError {
     // 051–060 => Pauser
-    AlreadyInitialized = 051,
-    Paused = 052,
-    UnPaused = 053,
+    AlreadyInitialized = 51,
+    Paused = 52,
+    UnPaused = 53,
 }

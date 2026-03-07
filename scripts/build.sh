@@ -1,3 +1,5 @@
+#!/bin/bash
+
 set -e
 
 CARGO_TARGET_DIR=./ stellar contract build --package register

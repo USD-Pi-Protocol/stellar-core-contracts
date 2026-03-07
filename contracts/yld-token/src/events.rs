@@ -24,12 +24,6 @@ pub struct BurnEvent {
 
 #[contractevent]
 #[derive(Clone)]
-pub struct Blacklisted {
-    pub account: Address,
-}
-
-#[contractevent]
-#[derive(Clone)]
 pub struct NFTEnabled {
     pub token_id: u32,
 }

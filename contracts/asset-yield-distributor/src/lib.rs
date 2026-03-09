@@ -23,6 +23,8 @@ use stbl_core_types::{
 
 pub(crate) mod errors;
 pub mod events;
+#[cfg(test)]
+mod test_fuzz;
 pub mod utils;
 
 /// Internal storage keys

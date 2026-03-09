@@ -26,6 +26,8 @@ use stbl_core_types::{
 
 pub(crate) mod errors;
 pub mod events;
+#[cfg(test)]
+mod test_fuzz;
 pub mod utils;
 
 /// Internal storage keys
@@ -306,7 +308,7 @@ impl AssetIssuer {
         let reg = StblRegisterClient::new(env, &registry);
 
         let yld_metadata: YLDMetadata = Self::generate_metadata(env, &asset, asset_value);
-        if yld_metadata.asset_value <= asset.min_deposit_amount {
+        if yld_metadata.asset_value < asset.min_deposit_amount {
             panic_with_error!(&env, CustomContractError::MinDepositAmount);
         }
         if min_usst_receive.is_some() {

@@ -7,7 +7,10 @@ use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{
     contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
 };
-use stbl_core_types::{utils::touch_instance, BRIDGE_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE};
+use stbl_core_types::{
+    decimal_converter::DecimalConverter, utils::touch_instance, BRIDGE_ROLE, MINTER_ROLE,
+    PAUSE_ROLE, UPGRADER_ROLE,
+};
 use stellar_macros::default_impl;
 use stellar_tokens::fungible::{burnable::FungibleBurnable, Base, FungibleToken};
 
@@ -86,7 +89,7 @@ impl StblToken {
             panic_with_error!(env, CustomContractError::MaxCapReached);
         }
 
-        Base::mint(&env, &to, amount as i128);
+        Base::mint(&env, &to, DecimalConverter::convert_to_i128(&env, amount));
     }
 
     /// bridge_mint: mint tokens using BRIDGE_ROLE access
@@ -99,7 +102,7 @@ impl StblToken {
         if (current_total_supply + amount) > MAX_CAP {
             panic_with_error!(env, CustomContractError::MaxCapReached);
         }
-        Base::mint(&env, &to, amount as i128);
+        Base::mint(&env, &to, DecimalConverter::convert_to_i128(&env, amount));
         env.events().publish_event(&BridgeMint { to, amount, data });
     }
 
@@ -109,7 +112,12 @@ impl StblToken {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, BRIDGE_ROLE));
         Pauser::when_not_paused(&env);
 
-        Base::burn_from(&env, &caller, &from, amount as i128);
+        Base::burn_from(
+            &env,
+            &caller,
+            &from,
+            DecimalConverter::convert_to_i128(&env, amount),
+        );
         env.events()
             .publish_event(&BridgeBurn { from, amount, data });
     }

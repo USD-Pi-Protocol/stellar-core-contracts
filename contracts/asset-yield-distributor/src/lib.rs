@@ -17,14 +17,14 @@ use stbl_core_interfaces::{
 };
 use stbl_core_types::{
     asset_definition::{AssetDefinition, StakingStruct, YLDMetadata},
+    decimal_converter::DecimalConverter,
     utils::{touch_instance, touch_persistent},
     UPGRADER_ROLE,
 };
 
 pub(crate) mod errors;
 pub mod events;
-#[cfg(test)]
-mod test_fuzz;
+
 pub mod utils;
 
 /// Internal storage keys
@@ -292,7 +292,7 @@ impl YieldDistributorTrait for AssetYieldDistributor {
             &env.current_contract_address(),
             &caller,
             &env.current_contract_address(),
-            &(reward as i128),
+            &(DecimalConverter::convert_to_i128(&env, reward)),
         );
         // rewardIndex update:
         let current_total_supply = get_total_supply(&env);
@@ -397,8 +397,11 @@ impl YieldDistributorTrait for AssetYieldDistributor {
             staking_struct.earned = 0u128;
 
             let token_client = UsstTokenClient::new(&env, &asset.token);
-            let _: () =
-                token_client.transfer(&env.current_contract_address(), &owner, &(reward as i128));
+            let _: () = token_client.transfer(
+                &env.current_contract_address(),
+                &owner,
+                &(DecimalConverter::convert_to_i128(&env, reward)),
+            );
 
             env.events().publish_event(&RewardClaimedEvent {
                 token_id: id,

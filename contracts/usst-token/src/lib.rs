@@ -8,6 +8,7 @@ use soroban_sdk::{
     contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
 };
 use stbl_core_types::{
+    decimal_converter::DecimalConverter,
     utils::{touch_instance, touch_persistent},
     BRIDGE_ROLE, LIST_MANAGER_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE,
 };
@@ -164,7 +165,7 @@ impl UsstToken {
             panic_with_error!(&env, CustomContractError::MaxCapReached);
         }
 
-        Base::mint(&env, &to, amount as i128);
+        Base::mint(&env, &to, DecimalConverter::convert_to_i128(&env, amount));
     }
 
     /// bridge_mint: mint tokens using BRIDGE_ROLE access
@@ -178,7 +179,7 @@ impl UsstToken {
         if (current_total_supply + amount) > MAX_CAP {
             panic_with_error!(&env, CustomContractError::MaxCapReached);
         }
-        Base::mint(&env, &to, amount as i128);
+        Base::mint(&env, &to, DecimalConverter::convert_to_i128(&env, amount));
         env.events().publish_event(&BridgeMint { to, amount, data });
     }
 
@@ -189,7 +190,12 @@ impl UsstToken {
         Pauser::when_not_paused(&env);
         is_address_blacklisted(&env, Some(&from), None);
 
-        Base::burn_from(&env, &caller, &from, amount as i128);
+        Base::burn_from(
+            &env,
+            &caller,
+            &from,
+            DecimalConverter::convert_to_i128(&env, amount),
+        );
         env.events()
             .publish_event(&BridgeBurn { from, amount, data });
     }

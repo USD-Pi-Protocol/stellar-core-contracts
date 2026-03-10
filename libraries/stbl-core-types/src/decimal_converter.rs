@@ -1,3 +1,7 @@
+use soroban_sdk::{panic_with_error, Env};
+
+use crate::errors::CustomContractError;
+
 pub struct DecimalConverter;
 
 impl DecimalConverter {
@@ -54,5 +58,26 @@ impl DecimalConverter {
     /// Convert 18 decimal amount back to token-specific decimals
     pub fn convert_from_18_decimals(amount: u128, token_decimals: u32) -> u128 {
         Self::convert_decimals(amount, 18, token_decimals)
+    }
+
+    pub fn convert_to_i128(env: &Env, value: u128) -> i128 {
+        if value > i128::MAX as u128 {
+            panic_with_error!(&env, CustomContractError::InvalidI128Value);
+        }
+        value as i128
+    }
+
+    pub fn add_u128(env: &Env, a: u128, b: u128) -> u128 {
+        match a.checked_add(b) {
+            Some(value) => value,
+            None => panic_with_error!(&env, CustomContractError::ValueOverflow),
+        }
+    }
+
+    pub fn subtract_u128(env: &Env, a: u128, b: u128) -> u128 {
+        match a.checked_sub(b) {
+            Some(value) => value,
+            None => panic_with_error!(&env, CustomContractError::ValueOverflow),
+        }
     }
 }

@@ -13,6 +13,7 @@ use stbl_core_interfaces::yld_token::YldTokenClient;
 use stbl_core_interfaces::{core::StblCoreTrait, register::StblRegisterClient};
 use stbl_core_types::{
     asset_definition::{AssetDefinition, YLDMetadata},
+    decimal_converter::DecimalConverter,
     utils::touch_instance,
     UPGRADER_ROLE,
 };
@@ -206,8 +207,11 @@ impl StblCoreTrait for StblCore {
         // burn USST and YLD
         let usst = get_usst_address(&env);
         let usst_token_client = UsstTokenClient::new(&env, &usst);
-        let _: () =
-            usst_token_client.burn_from(&env.current_contract_address(), &from, &(value as i128));
+        let _: () = usst_token_client.burn_from(
+            &env.current_contract_address(),
+            &from,
+            &(DecimalConverter::convert_to_i128(&env, value)),
+        );
 
         let yld = get_yld_address(&env);
         let yld_token_client = YldTokenClient::new(&env, &yld);

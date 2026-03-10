@@ -17,6 +17,7 @@ use crate::{
 use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_types::{
     asset_definition::{AssetDefinition, AssetStatus, AssetType, ContractType, FEES_CONSTANT},
+    decimal_converter::DecimalConverter,
     utils::{touch_instance, touch_persistent},
     DEFAULT_ADMIN_ROLE, REGISTER_ROLE, UPGRADER_ROLE,
 };
@@ -574,7 +575,8 @@ impl StblRegisterTrait for StblRegister {
         caller.require_auth();
 
         let current = get_asset_deposits(&env, id);
-        set_asset_deposits(&env, id, current + amount);
+        let updated: u128 = DecimalConverter::add_u128(&env, current, amount);
+        set_asset_deposits(&env, id, updated);
         env.events()
             .publish_event(&AssetDepositIncrementEvent { id, amount });
     }
@@ -587,7 +589,8 @@ impl StblRegisterTrait for StblRegister {
         caller.require_auth();
 
         let current = get_asset_deposits(&env, id);
-        set_asset_deposits(&env, id, current - amount);
+        let updated: u128 = DecimalConverter::subtract_u128(&env, current, amount);
+        set_asset_deposits(&env, id, updated);
         env.events()
             .publish_event(&AssetDepositDecrementEvent { id, amount });
     }
@@ -627,12 +630,12 @@ impl StblRegisterTrait for StblRegister {
     }
 
     fn is_deposit_limit_reached(env: Env, asset_id: u64, amount: u128) -> bool {
-        let total = get_asset_deposits(&env, asset_id);
+        let current = get_asset_deposits(&env, asset_id);
         let asset: AssetDefinition = match get_asset(&env, asset_id) {
             Some(asset) => asset,
             None => panic_with_error!(&env, CustomContractError::AssetNotFound),
         };
-        total + amount > asset.limit
+        DecimalConverter::add_u128(&env, current, amount) > asset.limit
     }
 }
 

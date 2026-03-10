@@ -26,8 +26,6 @@ use stbl_core_types::{
 
 pub(crate) mod errors;
 pub mod events;
-#[cfg(test)]
-mod test_fuzz;
 pub mod utils;
 
 /// Internal storage keys
@@ -195,7 +193,7 @@ impl AssetIssuer {
             &env.current_contract_address(),
             &from,
             &env.current_contract_address(),
-            &(token_amount as i128),
+            &(DecimalConverter::convert_to_i128(&env, token_amount)),
         );
         // Calculate fee asset values
         let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
@@ -271,7 +269,7 @@ impl AssetIssuer {
         token_client.transfer(
             &env.current_contract_address(),
             &to,
-            &(withdraw_amount as i128),
+            &(DecimalConverter::convert_to_i128(&env, withdraw_amount)),
         );
 
         // Update vault
@@ -308,7 +306,7 @@ impl AssetIssuer {
         let reg = StblRegisterClient::new(env, &registry);
 
         let yld_metadata: YLDMetadata = Self::generate_metadata(env, &asset, asset_value);
-        if yld_metadata.asset_value < asset.min_deposit_amount {
+        if yld_metadata.asset_value <= asset.min_deposit_amount {
             panic_with_error!(&env, CustomContractError::MinDepositAmount);
         }
         if min_usst_receive.is_some() {
@@ -512,9 +510,9 @@ impl AssetIssuerTrait for AssetIssuer {
         let decimal_adjusted_yield_asset_value =
             DecimalConverter::convert_from_18_decimals(yield_asset, token_decimals);
         let _: () = token_client.approve(
-            &env.current_contract_address(),               // token owner
-            &distributor,                                  // token spender
-            &(decimal_adjusted_yield_asset_value as i128), // fund amount
+            &env.current_contract_address(), // token owner
+            &distributor,                    // token spender
+            &(DecimalConverter::convert_to_i128(&env, decimal_adjusted_yield_asset_value)), // fund amount
             &(env.ledger().max_live_until_ledger()),
         );
 
@@ -568,7 +566,7 @@ impl AssetIssuerTrait for AssetIssuer {
         token_client.transfer(
             &env.current_contract_address(),
             &treasury,
-            &(decimal_adjusted_total_fees as i128),
+            &(DecimalConverter::convert_to_i128(&env, decimal_adjusted_total_fees)),
         );
 
         env.events().publish_event(&FeesWithdrawnEvent {

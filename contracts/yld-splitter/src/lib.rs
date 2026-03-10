@@ -84,14 +84,15 @@ impl YldSplitter {
         let mut new_metadata_array: Vec<YLDMetadata> = Vec::new(env);
 
         let mut new_metadata: YLDMetadata = meta_original.clone();
-        new_metadata.asset_value /= split_count as u128;
-        new_metadata.stable_value_gross /= split_count as u128;
-        new_metadata.stable_value_net /= split_count as u128;
-        new_metadata.deposit_fee_amount /= split_count as u128;
-        new_metadata.haircut_amount /= split_count as u128;
-        new_metadata.haircut_amount_asset_value /= split_count as u128;
-        new_metadata.withdraw_fee_amount /= split_count as u128;
-        new_metadata.insurance_fee_amount /= split_count as u128;
+        let split_count_as_u128: u128 = u128::from(split_count);
+        new_metadata.asset_value /= split_count_as_u128;
+        new_metadata.stable_value_gross /= split_count_as_u128;
+        new_metadata.stable_value_net /= split_count_as_u128;
+        new_metadata.deposit_fee_amount /= split_count_as_u128;
+        new_metadata.haircut_amount /= split_count_as_u128;
+        new_metadata.haircut_amount_asset_value /= split_count_as_u128;
+        new_metadata.withdraw_fee_amount /= split_count_as_u128;
+        new_metadata.insurance_fee_amount /= split_count_as_u128;
 
         if new_metadata.asset_value < min_deposit_amount {
             panic_with_error!(env, CustomContractError::SplittedNftAmountIsLow);
@@ -101,7 +102,7 @@ impl YldSplitter {
             new_metadata_array.push_back(new_metadata.clone());
         }
         let mut last_new_metadata: YLDMetadata = meta_original.clone();
-        let multiplier: u128 = split_count as u128 - 1;
+        let multiplier: u128 = split_count_as_u128 - 1;
         last_new_metadata.asset_value =
             meta_original.asset_value - new_metadata.asset_value * multiplier;
         last_new_metadata.stable_value_gross =
@@ -145,16 +146,17 @@ impl YldSplitter {
         let mut meta1 = meta_original.clone();
         let mut meta2 = meta_original.clone();
 
+        let split_ratio_as_u128: u128 = u128::from(split_ratio);
         // --- Part 1 ---
-        meta1.asset_value = meta1.asset_value * split_ratio as u128 / 10_000;
-        meta1.stable_value_gross = meta1.stable_value_gross * split_ratio as u128 / 10_000;
-        meta1.stable_value_net = meta1.stable_value_net * split_ratio as u128 / 10_000;
-        meta1.deposit_fee_amount = meta1.deposit_fee_amount * split_ratio as u128 / 10_000;
-        meta1.haircut_amount = meta1.haircut_amount * split_ratio as u128 / 10_000;
+        meta1.asset_value = meta1.asset_value * split_ratio_as_u128 / 10_000;
+        meta1.stable_value_gross = meta1.stable_value_gross * split_ratio_as_u128 / 10_000;
+        meta1.stable_value_net = meta1.stable_value_net * split_ratio_as_u128 / 10_000;
+        meta1.deposit_fee_amount = meta1.deposit_fee_amount * split_ratio_as_u128 / 10_000;
+        meta1.haircut_amount = meta1.haircut_amount * split_ratio_as_u128 / 10_000;
         meta1.haircut_amount_asset_value =
-            meta1.haircut_amount_asset_value * split_ratio as u128 / 10_000;
-        meta1.withdraw_fee_amount = meta1.withdraw_fee_amount * split_ratio as u128 / 10_000;
-        meta1.insurance_fee_amount = meta1.insurance_fee_amount * split_ratio as u128 / 10_000;
+            meta1.haircut_amount_asset_value * split_ratio_as_u128 / 10_000;
+        meta1.withdraw_fee_amount = meta1.withdraw_fee_amount * split_ratio_as_u128 / 10_000;
+        meta1.insurance_fee_amount = meta1.insurance_fee_amount * split_ratio_as_u128 / 10_000;
 
         // --- Part 2 (Remaining) ---
         meta2.asset_value -= meta1.asset_value;

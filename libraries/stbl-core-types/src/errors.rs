@@ -5,6 +5,6 @@ use soroban_sdk::contracterror;
 #[repr(u32)]
 pub enum CustomContractError {
     // 11–20 => Math Errors
-    InvalidI128Value = 11,
+    ValueUnderFlow = 11,
     ValueOverflow = 12,
 }

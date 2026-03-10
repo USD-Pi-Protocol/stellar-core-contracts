@@ -62,9 +62,16 @@ impl DecimalConverter {
 
     pub fn convert_to_i128(env: &Env, value: u128) -> i128 {
         if value > i128::MAX as u128 {
-            panic_with_error!(&env, CustomContractError::InvalidI128Value);
+            panic_with_error!(&env, CustomContractError::ValueOverflow);
         }
         value as i128
+    }
+
+    pub fn convert_to_u128(env: &Env, value: i128) -> u128 {
+        match value.try_into() {
+            Ok(value) => value,
+            Err(_) => panic_with_error!(&env, CustomContractError::ValueUnderFlow)
+        }
     }
 
     pub fn add_u128(env: &Env, a: u128, b: u128) -> u128 {

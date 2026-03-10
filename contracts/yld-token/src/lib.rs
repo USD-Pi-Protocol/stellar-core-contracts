@@ -1,8 +1,13 @@
 #![no_std]
-use crate::events::{BurnEvent, ContractUpgradedEvent, MintEvent, NFTDisabled, NFTEnabled};
+use crate::{
+    errors::CustomContractError,
+    events::{BurnEvent, ContractUpgradedEvent, MintEvent, NFTDisabled, NFTEnabled},
+};
 use access_control::{impl_access_control_for, AccessControl};
 use pauser::{impl_pauser_for, Pauser};
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
+use soroban_sdk::{
+    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
+};
 use stbl_core_types::{
     asset_definition::YLDMetadata,
     utils::{touch_instance, touch_persistent},
@@ -10,6 +15,7 @@ use stbl_core_types::{
 };
 use stellar_tokens::non_fungible::{Base, NonFungibleToken};
 
+pub(crate) mod errors;
 pub mod events;
 
 /// Internal storage keys
@@ -21,8 +27,6 @@ pub enum DataKey {
     // mapping(uint256 => YLD_Metadata) private nftMetaData;
     NftMetaData(u32),
 }
-
-pub const MAX_CAP: u128 = 10u128.pow(28);
 
 // ---------- small helpers for storage ----------
 
@@ -80,12 +84,12 @@ fn get_yld_metadata(env: &Env, token_id: u32) -> Option<YLDMetadata> {
 fn is_yld_transferable(env: &Env, token_id: u32) -> YLDMetadata {
     let is_yld_metadata = get_yld_metadata(&env, token_id);
     if is_yld_metadata.is_none() {
-        panic!("YLD NFT not found");
+        panic_with_error!(env, CustomContractError::YldNotFound);
     }
     let yld_metadata: YLDMetadata = is_yld_metadata.unwrap();
 
     if yld_metadata.is_disabled == true {
-        panic!("STBL_YLD_Disabled");
+        panic_with_error!(env, CustomContractError::YldDisabled);
     }
     yld_metadata
 }
@@ -162,6 +166,34 @@ impl YldToken {
         Base::set_metadata(&env, base_uri, metadata.name.clone(), metadata.symbol);
     }
 
+    fn u32_to_ascii(env: &Env, mut n: u32) -> Bytes {
+        // Max u32 = 10 digits
+        let mut buf = [0u8; 10];
+        let mut i = 10;
+
+        if n == 0 {
+            return Bytes::from_slice(env, b"0");
+        }
+
+        while n > 0 {
+            i -= 1;
+            buf[i] = b'0' + (n % 10) as u8;
+            n /= 10;
+        }
+
+        Bytes::from_slice(env, &buf[i..])
+    }
+
+    fn build_token_uri(env: &Env, nft_ctr: u32) -> String {
+        let base_uri: String = Base::base_uri(env);
+        let mut bytes = base_uri.to_bytes();
+        bytes.append(&String::from_str(&env, "/").to_bytes());
+
+        // 2. Convert token_id → String → Bytes
+        let ctr_bytes = Self::u32_to_ascii(env, nft_ctr);
+        bytes.append(&ctr_bytes);
+        bytes.to_string()
+    }
     /// mint: Mints a new yield-bearing NFT token
     pub fn mint(env: Env, caller: Address, to: Address, mut yld_metadata: YLDMetadata) -> u32 {
         caller.require_auth();
@@ -171,7 +203,7 @@ impl YldToken {
         let nft_counter: u32 = increase_nft_counter(&env);
         Base::mint(&env, &to, nft_counter as u32);
 
-        yld_metadata.uri = String::from_str(&env, "EncodePackedURI");
+        yld_metadata.uri = Self::build_token_uri(&env, nft_counter);
         set_yld_metadata(&env, nft_counter, &yld_metadata);
 
         env.events().publish_event(&MintEvent {
@@ -189,7 +221,7 @@ impl YldToken {
 
         let mut yld_metadata: YLDMetadata = is_yld_transferable(&env, token_id);
         if Base::owner_of(&env, token_id) != from {
-            panic!("STBL_YLD_NotOwner");
+            panic_with_error!(env, CustomContractError::YldNotOwner);
         }
 
         Base::burn_from(&env, &caller, &from, token_id);
@@ -210,12 +242,12 @@ impl YldToken {
 
         let is_yld_metadata = get_yld_metadata(&env, token_id);
         if is_yld_metadata.is_none() {
-            panic!("YLD NFT not found");
+            panic_with_error!(env, CustomContractError::YldNotFound);
         }
         let mut yld_metadata: YLDMetadata = is_yld_metadata.unwrap();
 
         if yld_metadata.is_disabled == true {
-            panic!("STBL_YLD_AlreadyDisabled");
+            panic_with_error!(env, CustomContractError::YldAlreadyDisabled);
         }
         yld_metadata.is_disabled = true;
         set_yld_metadata(&env, token_id, &yld_metadata);
@@ -230,12 +262,12 @@ impl YldToken {
 
         let is_yld_metadata = get_yld_metadata(&env, token_id);
         if is_yld_metadata.is_none() {
-            panic!("YLD NFT not found");
+            panic_with_error!(env, CustomContractError::YldNotFound);
         }
         let mut yld_metadata: YLDMetadata = is_yld_metadata.unwrap();
 
         if yld_metadata.is_disabled == false {
-            panic!("STBL_YLD_AlreadyEnabled");
+            panic_with_error!(env, CustomContractError::YldAlreadyEnabled);
         }
         yld_metadata.is_disabled = false;
         set_yld_metadata(&env, token_id, &yld_metadata);

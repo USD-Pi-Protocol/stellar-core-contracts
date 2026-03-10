@@ -44,7 +44,7 @@ impl TestIntegratedSystem {
 
         // --- Tokens ---
         let usst = env.register(usst_token::UsstToken, (admin.clone(), None::<u32>));
-        let base_uri: String = String::from_str(&env, "baase_uri");
+        let base_uri: String = String::from_str(&env, "base_uri");
         let yld = env.register(yld_token::YldToken, (admin.clone(), base_uri));
 
         // --- Registry ---
@@ -84,7 +84,16 @@ impl TestIntegratedSystem {
 
         let register_client = register::StblRegisterClient::new(env, &system.registry);
 
-        let token = env.register(stbl_token::StblToken, (system.admin.clone(),));
+        let token_decimals: u32 = 18;
+        let token = env.register(
+            stbl_token::StblToken,
+            (
+                system.admin.clone(),
+                description.clone(),
+                asset_name.clone(),
+                token_decimals,
+            ),
+        );
         system.grant_minting_access(&token, &system.admin);
         // log!(env, "Deployed Token {:?}", token);
         // 1️⃣ Add asset
@@ -113,11 +122,6 @@ impl TestIntegratedSystem {
             (system.admin.clone(), system.registry.clone(), asset_id),
         );
 
-        let vault = env.register(
-            asset_vault::AssetVault,
-            (system.admin.clone(), system.registry.clone(), asset_id),
-        );
-
         let distributor = env.register(
             asset_yield_distributor::AssetYieldDistributor,
             (system.admin.clone(), system.registry.clone(), asset_id),
@@ -133,7 +137,6 @@ impl TestIntegratedSystem {
                 token.clone(),
                 issuer.clone(),
                 distributor.clone(),
-                vault.clone(),
                 oracle.clone(),
             ],
             &10,
@@ -164,6 +167,25 @@ impl TestIntegratedSystem {
         let amount = u128::pow(10, 21);
         token_client.mint(&self.admin, &self.bob, &amount);
         let after_balance: i128 = token_client.balance(&self.bob);
+        assert_eq!(after_balance - before_balance, amount as i128);
+    }
+
+    pub fn mint_tokens_to_user(
+        &self,
+        token_address: &Address,
+        user: &Address,
+        amount: Option<u128>,
+    ) {
+        let env = &self.env;
+
+        // --- Accounts ---
+        let token_client = StblTokenClient::new(env, token_address);
+
+        // Alice User
+        let before_balance: i128 = token_client.balance(&user);
+        let amount = amount.unwrap_or(u128::pow(10, 21));
+        token_client.mint(&self.admin, &user, &amount);
+        let after_balance: i128 = token_client.balance(&user);
         assert_eq!(after_balance - before_balance, amount as i128);
     }
 

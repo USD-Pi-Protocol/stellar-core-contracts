@@ -1,4 +1,4 @@
-use asset_issuer::AssetIssuerClient;
+use asset_issuer::{AssetIssuer, AssetIssuerClient};
 use integration_tests::TestIntegratedSystem;
 use soroban_sdk::testutils::{Ledger, LedgerInfo};
 use soroban_sdk::{vec, Address, Bytes, String, Vec};
@@ -21,7 +21,19 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
 
     let register_client = register::StblRegisterClient::new(env, &system.registry);
 
-    let benji_token = env.register(stbl_token::StblToken, (system.admin.clone(),));
+    let asset_name: String = String::from_str(&env, "BenJi");
+    let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
+    let benji_decimals: u32 = 18;
+
+    let benji_token = env.register(
+        stbl_token::StblToken,
+        (
+            system.admin.clone(),
+            description.clone(),
+            asset_name.clone(),
+            benji_decimals,
+        ),
+    );
     let benji_token_client = StblTokenClient::new(env, &benji_token);
     system.grant_minting_access(&benji_token, &system.admin);
 
@@ -58,12 +70,7 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
     assert_eq!(oracle_client.is_enabled(), true);
 
     let issuer = env.register(
-        asset_issuer::AssetIssuer,
-        (system.admin.clone(), system.registry.clone(), asset_id),
-    );
-
-    let vault = env.register(
-        asset_vault::AssetVault,
+        AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
     );
 
@@ -82,7 +89,6 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
             benji_token.clone(),
             issuer.clone(),
             distributor.clone(),
-            vault.clone(),
             oracle.clone(),
         ],
         &10,
@@ -122,7 +128,7 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
 
     benji_token_client.approve(
         &system.alice,
-        &vault,
+        &issuer,
         &(DEPOSIT_AMOUNT as i128),
         &(env.ledger().sequence() + 60),
     );
@@ -142,20 +148,19 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
 
 #[test]
 fn test_withdraw_pt_asset() {
-    let (system, asset_issuer) = run_setup_till_first_deposit(2);
+    let (system, issuer) = run_setup_till_first_deposit(2);
     let env = &system.env;
     let register_client = register::StblRegisterClient::new(env, &system.registry);
 
-    let asset_issuer = AssetIssuerClient::new(env, &asset_issuer);
+    let asset_issuer = AssetIssuerClient::new(env, &issuer);
     let asset_id: u64 = asset_issuer.fetch_asset_id();
     let asset_definition: AssetDefinition = register_client.fetch_asset_data(&asset_id).unwrap();
-    let oracle_client = AssetOracleClient::new(&env, &asset_definition.oracle.unwrap());
+    let oracle_client = AssetOracleClient::new(&env, &asset_definition.oracle);
     let rwa_oracle_addr: Address = oracle_client.get_rwa_oracle();
     let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle_addr);
-    let benji_token_client = StblTokenClient::new(env, &asset_definition.token.unwrap());
+    let benji_token_client = StblTokenClient::new(env, &asset_definition.token);
     let yld_nft_client = YldTokenClient::new(env, &system.yld);
     let usst_token_client = UsstTokenClient::new(env, &system.usst);
-    let vault = &asset_definition.vault.unwrap();
     let price: u128 = 1000_000_000;
     let first_deposit_id: u32 = 1;
 
@@ -173,7 +178,7 @@ fn test_withdraw_pt_asset() {
     rwa_oracle_client.set_price_data(&price);
     benji_token_client.approve(
         &system.alice,
-        &vault,
+        &issuer,
         &(DEPOSIT_AMOUNT as i128),
         &(env.ledger().sequence() + 60),
     );
@@ -202,7 +207,7 @@ fn test_withdraw_pt_asset() {
     rwa_oracle_client.set_price_data(&price);
     benji_token_client.approve(
         &system.alice,
-        &vault,
+        &issuer,
         &(DEPOSIT_AMOUNT as i128),
         &(env.ledger().sequence() + 60),
     );
@@ -218,11 +223,15 @@ fn test_withdraw_pt_asset() {
     println!("CPU instructions used: {}", cpu);
     println!("Memory bytes used: {}", mem);
 
-    let is_yld_metadata = yld_nft_client.get_nft_data(&first_deposit_id);
+    let is_yld_metadata = yld_nft_client.get_nft_data(&third_deposit_id);
     assert_eq!(is_yld_metadata.is_some(), true);
+    assert_eq!(
+        is_yld_metadata.unwrap().uri,
+        String::from_str(env, "base_uri/3")
+    );
 
     assert_eq!(
-        benji_token_client.balance(&vault),
+        benji_token_client.balance(&issuer),
         3 * DEPOSIT_AMOUNT as i128
     );
 
@@ -338,26 +347,30 @@ fn test_withdraw_pt_asset() {
         &(system.env.ledger().sequence() + 5),
     );
 
+    env.cost_estimate().budget().reset_unlimited();
     asset_issuer.withdraw(&system.alice, &third_deposit_id, &None);
+    let cpu = env.cost_estimate().budget().cpu_instruction_cost();
+    let mem = env.cost_estimate().budget().memory_bytes_cost();
+    println!("CPU instructions used: {}", cpu);
+    println!("Memory bytes used: {}", mem);
 }
 
 #[test]
-#[should_panic(expected = "STBL_Asset_WithdrawDurationExceeded")]
+#[should_panic(expected = "Error(Contract, #413)]")]
 fn test_withdraw_lt_asset() {
-    let (system, asset_issuer) = run_setup_till_first_deposit(1);
+    let (system, issuer) = run_setup_till_first_deposit(1);
     let env = &system.env;
     let register_client = register::StblRegisterClient::new(env, &system.registry);
 
-    let asset_issuer = AssetIssuerClient::new(env, &asset_issuer);
+    let asset_issuer = AssetIssuerClient::new(env, &issuer);
     let asset_id: u64 = asset_issuer.fetch_asset_id();
     let asset_definition: AssetDefinition = register_client.fetch_asset_data(&asset_id).unwrap();
-    let oracle_client = AssetOracleClient::new(&env, &asset_definition.oracle.unwrap());
+    let oracle_client = AssetOracleClient::new(&env, &asset_definition.oracle);
     let rwa_oracle_addr: Address = oracle_client.get_rwa_oracle();
     let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle_addr);
-    let benji_token_client = StblTokenClient::new(env, &asset_definition.token.unwrap());
+    let benji_token_client = StblTokenClient::new(env, &asset_definition.token);
     let yld_nft_client = YldTokenClient::new(env, &system.yld);
     let usst_token_client = UsstTokenClient::new(env, &system.usst);
-    let vault = &asset_definition.vault.unwrap();
     let price: u128 = 1000_000_000;
     let first_deposit_id: u32 = 1;
     // Second Deposit
@@ -374,7 +387,7 @@ fn test_withdraw_lt_asset() {
     rwa_oracle_client.set_price_data(&price);
     benji_token_client.approve(
         &system.alice,
-        &vault,
+        &issuer,
         &(DEPOSIT_AMOUNT as i128),
         &(env.ledger().sequence() + 60),
     );
@@ -403,7 +416,7 @@ fn test_withdraw_lt_asset() {
     rwa_oracle_client.set_price_data(&price);
     benji_token_client.approve(
         &system.alice,
-        &vault,
+        &issuer,
         &(DEPOSIT_AMOUNT as i128),
         &(env.ledger().sequence() + 60),
     );
@@ -494,7 +507,7 @@ fn test_withdraw_lt_asset() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_Asset_YieldDurationNotReached")]
+#[should_panic(expected = "Error(Contract, #412)]")]
 fn test_withdraw_asset_before_yield_duration() {
     let (system, asset_issuer) = run_setup_till_first_deposit(1);
     let env = &system.env;
@@ -503,7 +516,7 @@ fn test_withdraw_asset_before_yield_duration() {
     let asset_issuer = AssetIssuerClient::new(env, &asset_issuer);
     let asset_id: u64 = asset_issuer.fetch_asset_id();
     let asset_definition: AssetDefinition = register_client.fetch_asset_data(&asset_id).unwrap();
-    let oracle_client = AssetOracleClient::new(&env, &asset_definition.oracle.unwrap());
+    let oracle_client = AssetOracleClient::new(&env, &asset_definition.oracle);
     let rwa_oracle_addr: Address = oracle_client.get_rwa_oracle();
     let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle_addr);
     let yld_nft_client = YldTokenClient::new(env, &system.yld);
@@ -537,7 +550,7 @@ fn test_withdraw_asset_before_yield_duration() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_SlippageExceeded")]
+#[should_panic(expected = "Error(Contract, #407)]")]
 fn test_withdraw_pt_asset_with_slippage_exceeded() {
     let (system, asset_issuer) = run_setup_till_first_deposit(2);
     let env = &system.env;
@@ -546,7 +559,7 @@ fn test_withdraw_pt_asset_with_slippage_exceeded() {
     let asset_issuer = AssetIssuerClient::new(env, &asset_issuer);
     let asset_id: u64 = asset_issuer.fetch_asset_id();
     let asset_definition: AssetDefinition = register_client.fetch_asset_data(&asset_id).unwrap();
-    let oracle_client = AssetOracleClient::new(&env, &asset_definition.oracle.unwrap());
+    let oracle_client = AssetOracleClient::new(&env, &asset_definition.oracle);
     let rwa_oracle_addr: Address = oracle_client.get_rwa_oracle();
     let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle_addr);
     let yld_nft_client = YldTokenClient::new(env, &system.yld);

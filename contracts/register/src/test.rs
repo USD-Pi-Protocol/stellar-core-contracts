@@ -9,7 +9,6 @@ use soroban_sdk::{
 use stbl_core_types::asset_definition::AssetStatus;
 
 pub const DEPLOYER: &str = "GABE6NH6YU2TQWQGKPHBQ52F5YTT5LZCML6OSK7FTE4Q2BXI3D4KGCLL";
-pub const REGISTRAR: &str = "GAIH3ULLFQ4DGSECF2AR555KZ4KNDGEKN4AFI4SU2M7B43MGK3QJZNSR";
 pub const YLD: &str = "CCQSMLMMROOHOUOE3UG3ANVBMS3FAIIJE7H22SYESCDD57TDCNUX4DX2";
 pub const USST: &str = "CDWW6SDXZBRCQ6QHQ6KGVH6ZVWVB3OOLUIB76MBDMJ2NPECLODDARZMI";
 pub const UNAUTHORIZED_USER: &str = "GDFRU4RUDYDHREKKPVQ7YFQ7PB5RZC3I2K2NMHF4NXDVWGGFUGCNOIF5";
@@ -79,7 +78,7 @@ fn test_empty_fetch_treasury_call() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_InvalidAssetSetup")]
+#[should_panic(expected = "Error(Contract, #120)]")]
 fn test_setup_asset_invalid_id_panics() {
     let env = Env::default();
     env.mock_all_auths();
@@ -94,14 +93,7 @@ fn test_setup_asset_invalid_id_panics() {
 
     // prepare AssetAddresses and FeeStruct but use invalid id 999
     let zero = Address::from_str(&env, DEPLOYER);
-    let addrs: Vec<Address> = vec![
-        &env,
-        zero.clone(),
-        zero.clone(),
-        zero.clone(),
-        zero.clone(),
-        zero.clone(),
-    ];
+    let addrs: Vec<Address> = vec![&env, zero.clone(), zero.clone(), zero.clone(), zero.clone()];
     let fees: Vec<u128> = vec![&env, 0u128, 0u128, 0u128, 0u128];
 
     // this should panic with STBL_InvalidAssetSetup because id 999 does not exist
@@ -119,7 +111,7 @@ fn test_setup_asset_invalid_id_panics() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #201)]")]
+#[should_panic(expected = "Error(Contract, #121)]")]
 fn test_add_asset_invalid_name_panics() {
     let env = Env::default();
     env.mock_all_auths();
@@ -158,14 +150,7 @@ fn test_full_setup_and_limit_check() {
 
     // setup asset with valid addresses
     let addr = Address::from_str(&env, DEPLOYER);
-    let addrs: Vec<Address> = vec![
-        &env,
-        addr.clone(),
-        addr.clone(),
-        addr.clone(),
-        addr.clone(),
-        addr.clone(),
-    ];
+    let addrs: Vec<Address> = vec![&env, addr.clone(), addr.clone(), addr.clone(), addr.clone()];
 
     let fees = vec![&env, 0u128, 0u128, 0u128, 0u128];
 
@@ -184,8 +169,8 @@ fn test_full_setup_and_limit_check() {
     // fetch asset and verify fields
     let asset = client.fetch_asset_data(&id).expect("asset exists");
     assert_eq!(asset.id, id);
-    assert_eq!(asset.token.unwrap(), addr);
-    assert_eq!(asset.issuer.unwrap(), addr);
+    assert_eq!(asset.token, addr);
+    assert_eq!(asset.issuer, addr);
     assert_eq!(
         asset.status == AssetStatus::Enabled,
         asset.status == AssetStatus::Enabled
@@ -214,7 +199,6 @@ fn test_storage_persistence() {
     let new_wasm_hash = env.deployer().upload_contract_wasm(WASM);
     client.upgrade(&admin, &new_wasm_hash);
     assert_eq!(client.fetch_usst_token(), usst);
-    assert_eq!(client.version(), 2);
     assert_eq!(client.fetch_yld_token(), yld);
 
     log!(&env, "old sequence_number {:?}", env.ledger().sequence());
@@ -300,7 +284,9 @@ fn test_contract_access_control() {
     );
 
     assert_eq!(
-        client.try_set_limit(&unauthorized_user, &0, &0,).is_err(),
+        client
+            .try_set_limits(&unauthorized_user, &0, &0, &0)
+            .is_err(),
         true
     );
 

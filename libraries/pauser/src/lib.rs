@@ -1,9 +1,13 @@
 #![no_std]
 
-use soroban_sdk::{contracttype, Address, Env};
+use soroban_sdk::{contracttype, panic_with_error, Address, Env};
 use stbl_core_types::utils::touch_instance;
 
-use crate::events::{Paused, Unpaused};
+use crate::{
+    errors::CustomContractError,
+    events::{Paused, Unpaused},
+};
+pub(crate) mod errors;
 pub mod events;
 pub mod macros;
 
@@ -25,13 +29,14 @@ pub struct Pauser;
 impl Pauser {
     pub fn init_pauser(env: &Env) {
         let key = get_key();
-        match env.storage().instance().get(&key) {
-            Some(value) => {
-                if value {}
-                panic!("Pauser: State already Initialized");
-            }
-            None => {}
-        };
+        if env
+            .storage()
+            .instance()
+            .get::<DataKey, bool>(&key)
+            .is_some()
+        {
+            panic_with_error!(env, CustomContractError::AlreadyInitialized);
+        }
         env.storage().instance().set(&key, &false);
         touch_instance(&env);
     }
@@ -81,7 +86,7 @@ impl Pauser {
     pub fn when_not_paused(env: &Env) {
         let is_paused: bool = Pauser::is_paused(env);
         if is_paused == true {
-            panic!("Pauser: Contract is Paused");
+            panic_with_error!(env, CustomContractError::Paused);
         }
     }
 
@@ -91,7 +96,7 @@ impl Pauser {
     pub fn when_paused(env: &Env) {
         let is_paused: bool = Pauser::is_paused(env);
         if is_paused == false {
-            panic!("Pauser: Contract is UnPaused");
+            panic_with_error!(env, CustomContractError::UnPaused);
         }
     }
 }

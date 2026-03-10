@@ -35,6 +35,8 @@ pub enum AssetType {
 pub enum ContractType {
     LT,
     PT,
+    DLT,
+    DPT,
     Unknown,
 }
 
@@ -69,6 +71,8 @@ impl ContractType {
         match contract_type {
             1 => ContractType::LT,
             2 => ContractType::PT,
+            3 => ContractType::DLT,
+            4 => ContractType::DPT,
             _ => ContractType::Unknown,
         }
     }
@@ -77,14 +81,22 @@ impl ContractType {
         match self {
             ContractType::LT => 1,
             ContractType::PT => 2,
+            ContractType::DLT => 3,
+            ContractType::DPT => 4,
             _ => u32::MAX,
         }
     }
 
     pub fn get_string_type(&self, env: &Env) -> String {
         match self {
+            // Limited / Time Bounded Contract
             ContractType::LT => String::from_str(env, "LT"),
+            // Perpetual Contract
             ContractType::PT => String::from_str(env, "PT"),
+            // Token Airdrop Limited / Time Bounded Contract
+            ContractType::DLT => String::from_str(env, "DLT"),
+            // Token Airdrop Perpetual Contract
+            ContractType::DPT => String::from_str(env, "DPT"),
             ContractType::Unknown => String::from_str(env, "Unknown"),
         }
     }
@@ -186,12 +198,12 @@ pub struct AssetDefinition {
 
     pub cut: u128,
     pub limit: u128,
+    pub min_deposit_amount: u128,
 
-    pub token: Option<Address>,
-    pub issuer: Option<Address>,
-    pub reward_distributor: Option<Address>,
-    pub oracle: Option<Address>,
-    pub vault: Option<Address>,
+    pub token: Address,
+    pub issuer: Address,
+    pub reward_distributor: Address,
+    pub oracle: Address,
 
     pub deposit_fees: u128,
     pub withdraw_fees: u128,
@@ -237,16 +249,6 @@ pub struct VaultStruct {
 }
 
 impl AssetDefinition {
-    /// Check if an asset definition is valid
-    pub fn is_valid(&self) -> bool {
-        self.id != 0
-            && self.name.len() > 0
-            && self.token.is_some()
-            && self.issuer.is_some()
-            && self.reward_distributor.is_some()
-            && self.vault.is_some()
-    }
-
     /// Check if an asset is active (ENABLED)
     pub fn is_active(&self) -> bool {
         self.status == AssetStatus::Enabled
@@ -261,33 +263,16 @@ impl AssetDefinition {
 
     /// Check if account matches token address
     pub fn is_token(&self, account: &Address) -> bool {
-        match &self.token {
-            Some(addr) => addr == account,
-            None => false,
-        }
-    }
-
-    /// Check if account matches vault address
-    pub fn is_vault(&self, account: &Address) -> bool {
-        match &self.vault {
-            Some(addr) => addr == account,
-            None => false,
-        }
+        &self.token == account
     }
 
     /// Check if account matches issuer address
     pub fn is_issuer(&self, account: &Address) -> bool {
-        match &self.issuer {
-            Some(addr) => addr == account,
-            None => false,
-        }
+        &self.issuer == account
     }
 
     /// Check if account matches reward distributor address
     pub fn is_distributor(&self, account: &Address) -> bool {
-        match &self.reward_distributor {
-            Some(addr) => addr == account,
-            None => false,
-        }
+        &self.reward_distributor == account
     }
 }

@@ -24,7 +24,7 @@ fn test_constructor_and_metadata() {
 
     let admin = addr(&env, ADMIN);
 
-    let base_uri: String = String::from_str(&env, "baase_uri");
+    let base_uri: String = String::from_str(&env, "base_uri");
     let contract_id = env.register(YldToken, (admin.clone(), base_uri));
     let client = YldTokenClient::new(&env, &contract_id);
 
@@ -173,7 +173,7 @@ fn test_base_uri() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_YLD_Disabled")]
+#[should_panic(expected = "Error(Contract, #341)]")]
 fn test_disable_and_transfer() {
     let env = Env::default();
     env.mock_all_auths();
@@ -222,7 +222,7 @@ fn test_disable_and_transfer() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_YLD_Disabled")]
+#[should_panic(expected = "Error(Contract, #341)]")]
 fn test_disable_and_transfer_from() {
     let env = Env::default();
     env.mock_all_auths();
@@ -265,6 +265,11 @@ fn test_disable_and_transfer_from() {
 
     let token_id: u32 = client.mint(&admin, &user1, &yld_metadata);
 
+    let stored_yld_metadata: YLDMetadata = client.get_nft_data(&token_id).unwrap();
+    assert_eq!(
+        stored_yld_metadata.uri,
+        String::from_str(&env, "base_uri/1")
+    );
     client.disable_nft(&admin, &token_id);
 
     client.transfer_from(&admin, &user1, &admin, &token_id);

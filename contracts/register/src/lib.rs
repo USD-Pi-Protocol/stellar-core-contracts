@@ -3,24 +3,26 @@ use soroban_sdk::{
     contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
     Vec,
 };
+use stbl_core_interfaces::register::StblRegisterTrait;
 
-use crate::events::{
-    AddAssetEvent, AdditionalBufferUpdateEvent, AssetDepositDecrementEvent,
-    AssetDepositIncrementEvent, AssetStateUpdateEvent, ContractUpgradedEvent, CoreUpdateEvent,
-    CutUpdateEvent, DurationUpdateEvent, FeeUpdateEvent, LimitUpdateEvent, OracleUpdateEvent,
-    SetupAssetEvent, TreasuryUpdateEvent,
+use crate::{
+    errors::CustomContractError,
+    events::{
+        AddAssetEvent, AdditionalBufferUpdateEvent, AssetDepositDecrementEvent,
+        AssetDepositIncrementEvent, AssetStateUpdateEvent, ContractUpgradedEvent, CoreUpdateEvent,
+        CutUpdateEvent, DurationUpdateEvent, FeeUpdateEvent, LimitUpdateEvent, OracleUpdateEvent,
+        SetupAssetEvent, TreasuryUpdateEvent,
+    },
 };
 use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_types::{
-    asset_definition::{
-        AssetDefinition, AssetStatus, AssetType, ContractType, FEES_CONSTANT, /*, StblError */
-    },
-    errors::StblError,
+    asset_definition::{AssetDefinition, AssetStatus, AssetType, ContractType, FEES_CONSTANT},
+    decimal_converter::DecimalConverter,
     utils::{touch_instance, touch_persistent},
     DEFAULT_ADMIN_ROLE, REGISTER_ROLE, UPGRADER_ROLE,
 };
 
-pub mod errors;
+pub(crate) mod errors;
 pub mod events;
 pub mod utils;
 
@@ -28,7 +30,6 @@ pub mod utils;
 #[derive(Clone)]
 #[contracttype]
 pub enum DataKey {
-    Version,
     AssetCounter,
     USST,
     YLD,
@@ -39,18 +40,6 @@ pub enum DataKey {
 }
 
 // ---------- small helpers for storage ----------
-
-fn get_version(env: &Env) -> u64 {
-    let key = DataKey::Version;
-    touch_instance(env);
-    env.storage().instance().get(&key).unwrap_or(0)
-}
-
-fn set_version(env: &Env, version: u64) {
-    let key = DataKey::Version;
-    env.storage().instance().set(&key, &version);
-    touch_instance(env);
-}
 
 fn get_asset_counter(env: &Env) -> u64 {
     let key = DataKey::AssetCounter;
@@ -153,12 +142,18 @@ fn set_asset_deposits(env: &Env, id: u64, val: u128) {
 
 // ----------------- main contract -----------------
 
+const CONTRACT_NAME: &str = "STBL_REGISTRY";
+// 1_00_00 => (major, minor, patch)
+const CONTRACT_VERSION: u32 = 10002;
 #[contract]
 pub struct StblRegister;
 
 #[contractimpl]
-impl StblRegister {
-    pub fn __constructor(env: Env, caller: Address, yld: Address, usst: Address) {
+impl StblRegister {}
+
+#[contractimpl]
+impl StblRegisterTrait for StblRegister {
+    fn __constructor(env: Env, caller: Address, yld: Address, usst: Address) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
         AccessControl::_grant_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
@@ -168,18 +163,14 @@ impl StblRegister {
         set_yld_address(&env, &yld);
         set_usst_address(&env, &usst);
 
-        // counters and version
-        set_version(&env, 1);
+        // counters
         set_asset_counter(&env, 0);
     }
 
     /// Authorizes contract upgrades and increments version counter
-    pub fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
+    fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, UPGRADER_ROLE));
-
-        let ver = get_version(&env);
-        set_version(&env, ver + 1);
 
         env.deployer()
             .update_current_contract_wasm(new_wasm_hash.clone());
@@ -189,20 +180,16 @@ impl StblRegister {
         });
     }
 
-    pub fn version(env: Env) -> u64 {
-        get_version(&env)
-    }
-
     // ---------- core / treasury / tokens ----------
 
-    pub fn set_core(env: Env, caller: Address, core: Address) {
+    fn set_core(env: Env, caller: Address, core: Address) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
         set_core_address(&env, &core);
         env.events().publish_event(&CoreUpdateEvent { core });
     }
 
-    pub fn set_treasury(env: Env, caller: Address, treasury: Address) {
+    fn set_treasury(env: Env, caller: Address, treasury: Address) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
         set_treasury_address(&env, &treasury);
@@ -212,7 +199,7 @@ impl StblRegister {
 
     // ---------- asset registration ----------
 
-    pub fn add_asset(
+    fn add_asset(
         env: Env,
         caller: Address,
         name: String,
@@ -225,16 +212,17 @@ impl StblRegister {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
 
         if name.len() == 0 {
-            panic_with_error!(&env, StblError::InvalidAssetName);
+            panic_with_error!(&env, CustomContractError::InvalidAssetName);
         }
         if desc.len() == 0 {
-            panic!("STBL_InvalidAssetName");
+            panic_with_error!(&env, CustomContractError::InvalidAssetDescription);
         }
 
         let mut ctr = get_asset_counter(&env);
         ctr = ctr.wrapping_add(1);
         set_asset_counter(&env, ctr);
 
+        let self_addr: Address = env.current_contract_address();
         let asset = AssetDefinition {
             id: ctr,
             name,
@@ -246,11 +234,11 @@ impl StblRegister {
             // the rest remains default/empty for now
             cut: 0,
             limit: 0,
-            token: None,
-            issuer: None,
-            reward_distributor: None,
-            oracle: None,
-            vault: None,
+            min_deposit_amount: 0,
+            token: self_addr.clone(),
+            issuer: self_addr.clone(),
+            reward_distributor: self_addr.clone(),
+            oracle: self_addr.clone(),
             deposit_fees: 0,
             withdraw_fees: 0,
             yield_fees: 0,
@@ -266,11 +254,11 @@ impl StblRegister {
         ctr
     }
 
-    pub fn setup_asset(
+    fn setup_asset(
         env: Env,
         caller: Address,
         id: u64,
-        // contract_addr, issuance_addr, dist_addr, vault_addr, oracle,
+        // contract_addr, issuance_addr, dist_addr, oracle,
         addresses: Vec<Address>,
         cut: u128,
         limit: u128,
@@ -283,20 +271,18 @@ impl StblRegister {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
 
-        let ctr = get_asset_counter(&env);
-        if id == 0 || id > ctr {
-            panic!("STBL_InvalidAssetSetup");
-        }
-
-        let mut asset = get_asset(&env, id).expect("asset not found");
+        let mut asset: AssetDefinition = match get_asset(&env, id) {
+            Some(asset) => asset,
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
+        };
 
         if asset.status != AssetStatus::Initialized {
-            panic!("STBL_SetupAlreadyDone");
+            panic_with_error!(&env, CustomContractError::SetupAlreadyDone);
         }
 
         // fee checks
         if fees.len() != 4 {
-            panic!("STBL_REGISTER_Invalid_fee_data_length");
+            panic_with_error!(&env, CustomContractError::InvalidFeesArrayLength);
         }
         let deposit_fee: u128 = fees.get(0).unwrap();
         let withdraw_fee: u128 = fees.get(1).unwrap();
@@ -304,44 +290,51 @@ impl StblRegister {
         let insurance_fee: u128 = fees.get(3).unwrap();
 
         if deposit_fee > FEES_CONSTANT {
-            panic!("STBL_InvalidFeePercentage");
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
         if withdraw_fee > FEES_CONSTANT {
-            panic!("STBL_InvalidFeePercentage");
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
         if yield_fee > FEES_CONSTANT {
-            panic!("STBL_InvalidFeePercentage");
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
         if insurance_fee > FEES_CONSTANT {
-            panic!("STBL_InvalidFeePercentage");
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
         if cut > FEES_CONSTANT {
-            panic!("STBL_InvalidCutPercentage");
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
         let total = deposit_fee + insurance_fee + withdraw_fee + cut;
         if total > FEES_CONSTANT {
-            panic!("STBL_InvalidFeePercentage");
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
 
         // duration checks
         if yield_duration > duration {
-            panic!("STBL_InvalidDuration");
+            panic_with_error!(&env, CustomContractError::InvalidDuration);
         }
 
-        if addresses.len() != 5 {
-            panic!("STBL_REGISTER_Invalid_addresses_data_length");
+        if addresses.len() != 4 {
+            panic_with_error!(&env, CustomContractError::InvalidAddressesArrayLength);
         }
         let contract_addr: Address = addresses.get(0).clone().unwrap();
         let issuance_addr: Address = addresses.get(1).clone().unwrap();
         let dist_addr: Address = addresses.get(2).clone().unwrap();
-        let vault_addr: Address = addresses.get(3).clone().unwrap();
-        let oracle: Address = addresses.get(4).clone().unwrap();
+        let oracle: Address = addresses.get(3).clone().unwrap();
 
-        asset.token = Some(contract_addr);
-        asset.issuer = Some(issuance_addr);
-        asset.reward_distributor = Some(dist_addr);
-        asset.vault = Some(vault_addr);
-        asset.oracle = Some(oracle);
+        let self_addr: Address = env.current_contract_address();
+        if contract_addr == self_addr
+            || issuance_addr == self_addr
+            || dist_addr == self_addr
+            || oracle == self_addr
+        {
+            panic_with_error!(&env, CustomContractError::InvalidAddress);
+        }
+
+        asset.token = contract_addr;
+        asset.issuer = issuance_addr;
+        asset.reward_distributor = dist_addr;
+        asset.oracle = oracle;
         asset.status = AssetStatus::Enabled;
         asset.cut = cut;
         asset.limit = limit;
@@ -358,21 +351,24 @@ impl StblRegister {
             .publish_event(&SetupAssetEvent { id: id, asset });
     }
 
-    pub fn set_cut(env: Env, caller: Address, id: u64, cut: u128) {
+    fn set_cut(env: Env, caller: Address, id: u64, cut: u128) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
-        let mut asset = get_asset(&env, id).expect("asset not found");
+        let mut asset: AssetDefinition = match get_asset(&env, id) {
+            Some(asset) => asset,
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
+        };
 
         if asset.status != AssetStatus::Enabled {
-            panic!("STBL_AssetNotActive");
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
         if cut > FEES_CONSTANT {
-            panic!("STBL_InvalidCutPercentage");
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
 
         let total = asset.deposit_fees + asset.withdraw_fees + asset.insurance_fees + cut;
         if total > FEES_CONSTANT {
-            panic!("STBL_InvalidFeePercentage");
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
 
         asset.cut = cut;
@@ -380,21 +376,25 @@ impl StblRegister {
         env.events().publish_event(&CutUpdateEvent { id, cut });
     }
 
-    pub fn set_limit(env: Env, caller: Address, id: u64, limit: u128) {
+    fn set_limits(env: Env, caller: Address, id: u64, limit: u128, min_deposit_amount: u128) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
-        let mut asset = get_asset(&env, id).expect("asset not found");
+        let mut asset: AssetDefinition = match get_asset(&env, id) {
+            Some(asset) => asset,
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
+        };
 
         if asset.status != AssetStatus::Enabled {
-            panic!("STBL_AssetNotActive");
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
 
         asset.limit = limit;
+        asset.min_deposit_amount = min_deposit_amount;
         set_asset(&env, &asset);
         env.events().publish_event(&LimitUpdateEvent { id, limit });
     }
 
-    pub fn set_fees(
+    fn set_fees(
         env: Env,
         caller: Address,
         id: u64,
@@ -405,10 +405,13 @@ impl StblRegister {
     ) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
-        let mut asset = get_asset(&env, id).expect("asset not found");
+        let mut asset: AssetDefinition = match get_asset(&env, id) {
+            Some(asset) => asset,
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
+        };
 
         if asset.status != AssetStatus::Enabled {
-            panic!("STBL_AssetNotActive");
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
 
         if deposit_fee > FEES_CONSTANT
@@ -416,12 +419,12 @@ impl StblRegister {
             || yield_fee > FEES_CONSTANT
             || insurance_fee > FEES_CONSTANT
         {
-            panic!("STBL_InvalidFeePercentage");
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
 
         let total = deposit_fee + insurance_fee + withdraw_fee + asset.cut;
         if total > FEES_CONSTANT {
-            panic!("STBL_InvalidFeePercentage");
+            panic_with_error!(&env, CustomContractError::InvalidFeePercentage);
         }
 
         asset.deposit_fees = deposit_fee;
@@ -439,16 +442,19 @@ impl StblRegister {
         });
     }
 
-    pub fn set_durations(env: Env, caller: Address, id: u64, duration: u64, yield_duration: u64) {
+    fn set_durations(env: Env, caller: Address, id: u64, duration: u64, yield_duration: u64) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
-        let mut asset = get_asset(&env, id).expect("asset not found");
+        let mut asset = match get_asset(&env, id) {
+            Some(asset) => asset,
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
+        };
 
         if asset.status != AssetStatus::Enabled {
-            panic!("STBL_AssetNotActive");
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
         if yield_duration > duration {
-            panic!("STBL_InvalidDuration");
+            panic_with_error!(&env, CustomContractError::InvalidDuration);
         }
 
         asset.duration = duration;
@@ -461,13 +467,16 @@ impl StblRegister {
         });
     }
 
-    pub fn set_additional_buffer(env: Env, caller: Address, id: u64, data: Bytes) {
+    fn set_additional_buffer(env: Env, caller: Address, id: u64, data: Bytes) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
-        let mut asset = get_asset(&env, id).expect("asset not found");
+        let mut asset: AssetDefinition = match get_asset(&env, id) {
+            Some(asset) => asset,
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
+        };
 
         if asset.status != AssetStatus::Enabled {
-            panic!("STBL_AssetNotActive");
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
 
         asset.additional_buffer = data.clone();
@@ -477,28 +486,34 @@ impl StblRegister {
             .publish_event(&AdditionalBufferUpdateEvent { id, data });
     }
 
-    pub fn set_oracle(env: Env, caller: Address, id: u64, oracle: Address) {
+    fn set_oracle(env: Env, caller: Address, id: u64, oracle: Address) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
-        let mut asset = get_asset(&env, id).expect("asset not found");
+        let mut asset: AssetDefinition = match get_asset(&env, id) {
+            Some(asset) => asset,
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
+        };
 
         if asset.status != AssetStatus::Enabled {
-            panic!("STBL_AssetNotActive");
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
 
-        asset.oracle = Some(oracle.clone());
+        asset.oracle = oracle.clone();
         set_asset(&env, &asset);
         env.events()
             .publish_event(&OracleUpdateEvent { id, oracle });
     }
 
-    pub fn disable_asset(env: Env, caller: Address, id: u64) {
+    fn disable_asset(env: Env, caller: Address, id: u64) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
-        let mut asset = get_asset(&env, id).expect("asset not found");
+        let mut asset: AssetDefinition = match get_asset(&env, id) {
+            Some(asset) => asset,
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
+        };
 
         if asset.status != AssetStatus::Enabled {
-            panic!("STBL_AssetNotActive");
+            panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
 
         asset.status = AssetStatus::Disabled;
@@ -509,13 +524,16 @@ impl StblRegister {
         });
     }
 
-    pub fn enable_asset(env: Env, caller: Address, id: u64) {
+    fn enable_asset(env: Env, caller: Address, id: u64) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
-        let mut asset = get_asset(&env, id).expect("asset not found");
+        let mut asset: AssetDefinition = match get_asset(&env, id) {
+            Some(asset) => asset,
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
+        };
 
         if asset.status != AssetStatus::Disabled {
-            panic!("STBL_AssetNotActive");
+            panic_with_error!(&env, CustomContractError::AssetNotDisabled);
         }
 
         asset.status = AssetStatus::Enabled;
@@ -526,14 +544,17 @@ impl StblRegister {
         });
     }
 
-    pub fn emergency_stop_asset(env: Env, caller: Address, id: u64) {
+    fn emergency_stop_asset(env: Env, caller: Address, id: u64) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, REGISTER_ROLE));
-        let mut asset = get_asset(&env, id).expect("asset not found");
+        let mut asset: AssetDefinition = match get_asset(&env, id) {
+            Some(asset) => asset,
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
+        };
 
         match asset.status {
             AssetStatus::Enabled | AssetStatus::Disabled => {}
-            _ => panic!("STBL_AssetNotActive"),
+            _ => panic_with_error!(&env, CustomContractError::AssetNotActive),
         }
 
         asset.status = AssetStatus::EmergencyStop;
@@ -546,66 +567,75 @@ impl StblRegister {
 
     // ---------- deposits: Core-only ----------
 
-    pub fn increment_asset_deposits(env: Env, caller: Address, id: u64, amount: u128) {
+    fn increment_asset_deposits(env: Env, caller: Address, id: u64, amount: u128) {
         let core = get_core_address(&env);
         if &core != &caller {
-            panic!("STBL_UnauthorizedCaller");
+            panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
         }
         caller.require_auth();
 
         let current = get_asset_deposits(&env, id);
-        set_asset_deposits(&env, id, current + amount);
+        let updated: u128 = DecimalConverter::add_u128(&env, current, amount);
+        set_asset_deposits(&env, id, updated);
         env.events()
             .publish_event(&AssetDepositIncrementEvent { id, amount });
     }
 
-    pub fn decrement_asset_deposits(env: Env, caller: Address, id: u64, amount: u128) {
+    fn decrement_asset_deposits(env: Env, caller: Address, id: u64, amount: u128) {
         let core = get_core_address(&env);
         if &core != &caller {
-            panic!("STBL_UnauthorizedCaller");
+            panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
         }
         caller.require_auth();
 
         let current = get_asset_deposits(&env, id);
-        set_asset_deposits(&env, id, current - amount);
+        let updated: u128 = DecimalConverter::subtract_u128(&env, current, amount);
+        set_asset_deposits(&env, id, updated);
         env.events()
             .publish_event(&AssetDepositDecrementEvent { id, amount });
     }
 
     // ---------- views ----------
 
-    pub fn fetch_asset_data(env: Env, id: u64) -> Option<AssetDefinition> {
+    fn get_contract_version(env: Env) -> (String, u32) {
+        (String::from_str(&env, CONTRACT_NAME), CONTRACT_VERSION)
+    }
+
+    fn fetch_asset_data(env: Env, id: u64) -> Option<AssetDefinition> {
         get_asset(&env, id)
     }
 
-    pub fn fetch_usst_token(env: Env) -> Address {
+    fn fetch_usst_token(env: Env) -> Address {
         get_usst_address(&env)
     }
 
-    pub fn fetch_yld_token(env: Env) -> Address {
+    fn fetch_yld_token(env: Env) -> Address {
         get_yld_address(&env)
     }
 
-    pub fn fetch_core(env: Env) -> Address {
+    fn fetch_core(env: Env) -> Address {
         get_core_address(&env)
     }
 
-    pub fn fetch_treasury(env: Env) -> Address {
+    fn fetch_treasury(env: Env) -> Address {
         get_treasury_address(&env)
     }
 
-    pub fn fetch_counter(env: Env) -> u64 {
+    fn fetch_counter(env: Env) -> u64 {
         get_asset_counter(&env)
     }
 
-    pub fn fetch_deposits(env: Env, asset_id: u64) -> u128 {
+    fn fetch_deposits(env: Env, asset_id: u64) -> u128 {
         get_asset_deposits(&env, asset_id)
     }
 
-    pub fn is_deposit_limit_reached(env: Env, asset_id: u64, amount: u128) -> bool {
-        let total = get_asset_deposits(&env, asset_id);
-        let asset = get_asset(&env, asset_id).expect("asset not found");
-        total + amount > asset.limit
+    fn is_deposit_limit_reached(env: Env, asset_id: u64, amount: u128) -> bool {
+        let current = get_asset_deposits(&env, asset_id);
+        let asset: AssetDefinition = match get_asset(&env, asset_id) {
+            Some(asset) => asset,
+            None => panic_with_error!(&env, CustomContractError::AssetNotFound),
+        };
+        DecimalConverter::add_u128(&env, current, amount) > asset.limit
     }
 }
 

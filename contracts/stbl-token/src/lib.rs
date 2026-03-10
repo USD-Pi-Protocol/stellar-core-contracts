@@ -1,13 +1,22 @@
 #![no_std]
-use crate::events::{BridgeBurn, BridgeMint, ContractUpgradedEvent};
+use crate::{
+    errors::CustomContractError,
+    events::{BridgeBurn, BridgeMint, ContractUpgradedEvent},
+};
 use pauser::{impl_pauser_for, Pauser};
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
-use stbl_core_types::{utils::touch_instance, BRIDGE_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE};
+use soroban_sdk::{
+    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
+};
+use stbl_core_types::{
+    decimal_converter::DecimalConverter, utils::touch_instance, BRIDGE_ROLE, MINTER_ROLE,
+    PAUSE_ROLE, UPGRADER_ROLE,
+};
 use stellar_macros::default_impl;
 use stellar_tokens::fungible::{burnable::FungibleBurnable, Base, FungibleToken};
 
 use access_control::{impl_access_control_for, AccessControl};
 
+pub(crate) mod errors;
 pub mod events;
 
 /// Internal storage keys
@@ -40,19 +49,14 @@ pub struct StblToken;
 
 #[contractimpl]
 impl StblToken {
-    pub fn __constructor(env: Env, caller: Address) {
+    pub fn __constructor(env: Env, caller: Address, name: String, symbol: String, decimals: u32) {
         caller.require_auth();
         AccessControl::init_access_control(&env, &caller);
         AccessControl::_grant_role(&env, &caller, &String::from_str(&env, UPGRADER_ROLE));
         Pauser::init_pauser(&env);
 
         set_version(&env, 1);
-        Base::set_metadata(
-            &env,
-            18,
-            String::from_str(&env, "STBL_Token - STBL Governance Token"),
-            String::from_str(&env, "STBL"),
-        );
+        Base::set_metadata(&env, decimals, name, symbol);
     }
 
     /// Authorizes contract upgrades and increments version counter
@@ -82,10 +86,10 @@ impl StblToken {
 
         let current_total_supply = Base::total_supply(&env) as u128;
         if (current_total_supply + amount) > MAX_CAP {
-            panic!("STBL_MaxCapReached");
+            panic_with_error!(env, CustomContractError::MaxCapReached);
         }
 
-        Base::mint(&env, &to, amount as i128);
+        Base::mint(&env, &to, DecimalConverter::convert_to_i128(&env, amount));
     }
 
     /// bridge_mint: mint tokens using BRIDGE_ROLE access
@@ -96,9 +100,9 @@ impl StblToken {
 
         let current_total_supply = Base::total_supply(&env) as u128;
         if (current_total_supply + amount) > MAX_CAP {
-            panic!("STBL_MaxCapReached");
+            panic_with_error!(env, CustomContractError::MaxCapReached);
         }
-        Base::mint(&env, &to, amount as i128);
+        Base::mint(&env, &to, DecimalConverter::convert_to_i128(&env, amount));
         env.events().publish_event(&BridgeMint { to, amount, data });
     }
 
@@ -108,7 +112,12 @@ impl StblToken {
         AccessControl::require_role(&env, &caller, &String::from_str(&env, BRIDGE_ROLE));
         Pauser::when_not_paused(&env);
 
-        Base::burn_from(&env, &caller, &from, amount as i128);
+        Base::burn_from(
+            &env,
+            &caller,
+            &from,
+            DecimalConverter::convert_to_i128(&env, amount),
+        );
         env.events()
             .publish_event(&BridgeBurn { from, amount, data });
     }

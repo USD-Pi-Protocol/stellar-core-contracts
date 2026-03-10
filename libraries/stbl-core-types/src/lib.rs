@@ -13,3 +13,5 @@ pub const LIST_MANAGER_ROLE: &str = "LIST_MANAGER_ROLE";
 pub const REGISTER_ROLE: &str = "REGISTER_ROLE";
 pub const UPGRADER_ROLE: &str = "UPGRADER_ROLE";
 pub const EMERGENCY_ROLE: &str = "EMERGENCY_ROLE";
+pub const SPLITTER_ROLE: &str = "YLD_SPLITTER_ROLE";
+pub const YD_ROLE: &str = "YIELD_DISTRIBUTOR_ROLE";

@@ -1,9 +1,14 @@
 #![no_std]
-use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String, U256};
+use soroban_sdk::{
+    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String, U256,
+};
 
-use crate::events::{
-    ContractUpgradedEvent, RewardClaimedEvent, RewardDistributedEvent, StakingDisabledEvent,
-    StakingEnabledEvent,
+use crate::{
+    errors::CustomContractError,
+    events::{
+        ContractUpgradedEvent, RewardClaimedEvent, RewardDistributedEvent, StakingDisabledEvent,
+        StakingEnabledEvent,
+    },
 };
 use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_interfaces::{
@@ -12,12 +17,14 @@ use stbl_core_interfaces::{
 };
 use stbl_core_types::{
     asset_definition::{AssetDefinition, StakingStruct, YLDMetadata},
+    decimal_converter::DecimalConverter,
     utils::{touch_instance, touch_persistent},
     UPGRADER_ROLE,
 };
 
-pub mod errors;
+pub(crate) mod errors;
 pub mod events;
+
 pub mod utils;
 
 /// Internal storage keys
@@ -164,7 +171,7 @@ impl AssetYieldDistributor {
 
         let role = String::from_str(&env, UPGRADER_ROLE);
         if !reg.has_role(&caller, &role) {
-            panic!("STBL_UnauthorizedCaller");
+            panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
         }
 
         let ver = get_version(&env);
@@ -187,11 +194,11 @@ impl AssetYieldDistributor {
             stbl_register_client.fetch_asset_data(&asset_id);
 
         if asset_data_raw.is_none() {
-            panic!("STBL_AssetNotFound");
+            panic_with_error!(&env, CustomContractError::AssetNotFound);
         }
         let asset_data: AssetDefinition = asset_data_raw.unwrap();
         if !asset_data.is_active() {
-            panic!("STBL_Asset_NotInitialized");
+            panic_with_error!(&env, CustomContractError::AssetNotActive);
         }
         asset_data
     }
@@ -199,7 +206,7 @@ impl AssetYieldDistributor {
     fn assert_issuer(env: &Env, caller: &Address) -> AssetDefinition {
         let asset_data: AssetDefinition = Self::fetch_asset_data(env);
         if !asset_data.is_issuer(caller) {
-            panic!("STBL_Asset_InvalidIssuer");
+            panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
         }
         asset_data
     }
@@ -223,11 +230,11 @@ impl AssetYieldDistributor {
         let yld_token_client = YldTokenClient::new(&env, yld_token);
         let metadata: Option<YLDMetadata> = yld_token_client.get_nft_data(&id);
         if metadata.is_none() {
-            panic!("STBL_Asset_YldMetadatNotFound");
+            panic_with_error!(&env, CustomContractError::YldMetadataNotFound);
         }
         let metadata: YLDMetadata = metadata.unwrap();
         if !metadata.is_valid() {
-            panic!("STBL_YLD_Disabled");
+            panic_with_error!(&env, CustomContractError::YldDisabled);
         }
         metadata
     }
@@ -273,19 +280,19 @@ impl YieldDistributorTrait for AssetYieldDistributor {
         let now = env.ledger().timestamp();
         // revert if not enough time
         if previous_distribution_timestamp + asset.yield_duration >= now {
-            panic!("STBL_Asset_YieldDurationNotReached");
+            panic_with_error!(&env, CustomContractError::YldYieldDurationNotReached);
         }
 
-        if !asset.is_vault(&caller) {
-            panic!("STBL_Asset_InvalidVault");
+        if !asset.is_issuer(&caller) {
+            panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
         }
 
-        let token_client = UsstTokenClient::new(&env, &asset.token.clone().unwrap());
+        let token_client = UsstTokenClient::new(&env, &asset.token);
         let _: () = token_client.transfer_from(
             &env.current_contract_address(),
             &caller,
             &env.current_contract_address(),
-            &(reward as i128),
+            &(DecimalConverter::convert_to_i128(&env, reward)),
         );
         // rewardIndex update:
         let current_total_supply = get_total_supply(&env);
@@ -349,11 +356,11 @@ impl YieldDistributorTrait for AssetYieldDistributor {
         let mut staking_struct: StakingStruct = Self::_update_rewards(&env, staking_struct, id);
 
         if staking_struct.earned != 0 {
-            panic!("STBL_Withdraw_StakingReward_NonZero_Error");
+            panic_with_error!(&env, CustomContractError::UnclaimedRewardsExist);
         }
         // decrement balance & total supply
         if value > staking_struct.balance {
-            panic!("balance underflow");
+            panic_with_error!(&env, CustomContractError::VaultBalanceLow);
         }
         staking_struct.balance = staking_struct
             .balance
@@ -376,8 +383,8 @@ impl YieldDistributorTrait for AssetYieldDistributor {
         let yld_token: Address = Self::fetch_yld_token(&env);
         let owner: Address = Self::yld_owner_of(&env, &yld_token, id as u32);
 
-        if caller != owner && caller != asset.issuer.unwrap() {
-            panic!("STBL_Asset_InvalidCaller");
+        if caller != owner && caller != asset.issuer {
+            panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
         }
 
         let _metadata: YLDMetadata = Self::fetch_yld_metadata(&env, &yld_token, id as u32);
@@ -389,9 +396,12 @@ impl YieldDistributorTrait for AssetYieldDistributor {
         if reward > 0 {
             staking_struct.earned = 0u128;
 
-            let token_client = UsstTokenClient::new(&env, &asset.token.clone().unwrap());
-            let _: () =
-                token_client.transfer(&env.current_contract_address(), &owner, &(reward as i128));
+            let token_client = UsstTokenClient::new(&env, &asset.token);
+            let _: () = token_client.transfer(
+                &env.current_contract_address(),
+                &owner,
+                &(DecimalConverter::convert_to_i128(&env, reward)),
+            );
 
             env.events().publish_event(&RewardClaimedEvent {
                 token_id: id,

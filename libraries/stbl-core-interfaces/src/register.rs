@@ -1,4 +1,4 @@
-use soroban_sdk::{contractclient, Bytes, Env, String};
+use soroban_sdk::{contractclient, Bytes, BytesN, Env, String};
 
 use stbl_core_types::asset_definition::AssetDefinition;
 
@@ -6,7 +6,9 @@ use soroban_sdk::{Address, Vec};
 
 #[contractclient(name = "StblRegisterClient")]
 pub trait StblRegisterTrait {
-    fn version(env: Env) -> u64;
+    fn __constructor(env: Env, caller: Address, yld: Address, usst: Address);
+
+    fn upgrade(env: Env, caller: Address, new_wasm_hash: BytesN<32>);
 
     fn set_core(env: Env, caller: Address, core: Address);
 
@@ -17,6 +19,7 @@ pub trait StblRegisterTrait {
         caller: Address,
         name: String,
         desc: String,
+        asset_type: u32,
         contract_type: u32,
         agg_type: bool,
     ) -> u64;
@@ -25,10 +28,11 @@ pub trait StblRegisterTrait {
         env: Env,
         caller: Address,
         id: u64,
-        // contract_addr, issuance_addr, dist_addr, vault_addr, oracle,
+        // contract_addr, issuance_addr, dist_addr, oracle,
         addresses: Vec<Address>,
         cut: u128,
         limit: u128,
+        // deposit_fee, withdraw_fee, yield_fee, insurance_fee
         fees: Vec<u128>,
         duration: u64,
         yield_duration: u64,
@@ -37,7 +41,7 @@ pub trait StblRegisterTrait {
 
     fn set_cut(env: Env, caller: Address, id: u64, cut: u128);
 
-    fn set_limit(env: Env, caller: Address, id: u64, limit: u128);
+    fn set_limits(env: Env, caller: Address, id: u64, limit: u128, min_deposit_amount: u128);
 
     fn set_fees(
         env: Env,
@@ -66,6 +70,7 @@ pub trait StblRegisterTrait {
     fn decrement_asset_deposits(env: Env, caller: Address, id: u64, amount: u128);
 
     // ---------- views ----------
+    fn get_contract_version(env: Env) -> (String, u32);
 
     fn fetch_asset_data(env: Env, id: u64) -> Option<AssetDefinition>;
 

@@ -1,4 +1,4 @@
-use asset_issuer::AssetIssuerClient;
+use asset_issuer::{AssetIssuer, AssetIssuerClient};
 use integration_tests::TestIntegratedSystem;
 use soroban_sdk::{vec, Bytes, String, Vec};
 
@@ -35,7 +35,6 @@ fn test_core_setup() {
     assert_eq!(yld_address, system.yld);
 
     // Validation of version and other numerical details
-    assert_eq!(register_client.version(), 1);
     assert_eq!(register_client.fetch_counter(), 0);
     assert_eq!(register_client.fetch_asset_data(&1).is_none(), true);
     assert_eq!(register_client.fetch_core(), core_client.address);
@@ -56,13 +55,23 @@ fn test_add_and_setup_asset() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;
 
-    let register_client = register::StblRegisterClient::new(env, &system.registry);
-
-    let benji_token = env.register(stbl_token::StblToken, (system.admin.clone(),));
-    system.grant_minting_access(&benji_token, &system.admin);
-
     let asset_name: String = String::from_str(&env, "BenJi");
     let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
+    let benji_decimals: u32 = 18;
+
+    let register_client = register::StblRegisterClient::new(env, &system.registry);
+
+    let benji_token = env.register(
+        stbl_token::StblToken,
+        (
+            system.admin.clone(),
+            description.clone(),
+            asset_name.clone(),
+            benji_decimals,
+        ),
+    );
+    system.grant_minting_access(&benji_token, &system.admin);
+
     // 1️⃣ Add asset
     let asset_id: u64 =
         register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
@@ -89,12 +98,7 @@ fn test_add_and_setup_asset() {
     assert_eq!(oracle_client.is_enabled(), true);
 
     let issuer = env.register(
-        asset_issuer::AssetIssuer,
-        (system.admin.clone(), system.registry.clone(), asset_id),
-    );
-
-    let vault = env.register(
-        asset_vault::AssetVault,
+        AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
     );
 
@@ -113,7 +117,6 @@ fn test_add_and_setup_asset() {
             benji_token.clone(),
             issuer.clone(),
             distributor.clone(),
-            vault.clone(),
             oracle.clone(),
         ],
         &10,
@@ -139,17 +142,16 @@ fn test_add_and_setup_asset() {
         asset_data.contract_type.get_code(),
         ContractType::LT.get_code()
     );
-    assert_eq!(asset_data.issuer, Some(issuer));
-    assert_eq!(asset_data.token, Some(benji_token));
-    assert_eq!(asset_data.reward_distributor, Some(distributor));
-    assert_eq!(asset_data.vault, Some(vault));
+    assert_eq!(asset_data.issuer, issuer);
+    assert_eq!(asset_data.token, benji_token);
+    assert_eq!(asset_data.reward_distributor, distributor);
 
     let is_asset_available = register_client.fetch_asset_data(&22);
     assert_eq!(is_asset_available.is_none(), true);
 }
 
 #[test]
-#[should_panic(expected = "Access denied: missing role")]
+#[should_panic(expected = "Error(Contract, #2)]")]
 fn test_unauthorized_asset_setup_fails() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;
@@ -193,7 +195,7 @@ fn test_unauthorized_asset_setup_fails() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #201)")]
+#[should_panic(expected = "Error(Contract, #121)")]
 fn test_invalid_asset_name_fails() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;
@@ -207,7 +209,7 @@ fn test_invalid_asset_name_fails() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_InvalidAssetName")]
+#[should_panic(expected = "Error(Contract, #122)")]
 fn test_invalid_asset_description_fails() {
     let system = TestIntegratedSystem::deploy();
     let env = &system.env;

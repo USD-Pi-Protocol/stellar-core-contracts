@@ -1,12 +1,14 @@
-use asset_issuer::AssetIssuerClient;
+use asset_issuer::{AssetIssuer, AssetIssuerClient};
 use integration_tests::TestIntegratedSystem;
 use soroban_sdk::testutils::{Ledger, LedgerInfo};
 use soroban_sdk::{vec, Bytes, String, Vec};
+use stbl_core_interfaces::access_control::AccessControlClient;
 use stbl_core_interfaces::vault::VaultClient;
 use stbl_core_interfaces::{
     oracle::ExternalOracleClient, stbl_token::StblTokenClient, usst_token::UsstTokenClient,
     yield_distributor::YieldDistributorClient, yld_token::YldTokenClient,
 };
+use stbl_core_types::YD_ROLE;
 
 #[test]
 fn test_deposit_yield_and_withdraw_flow() {
@@ -49,14 +51,17 @@ fn test_deposit_yield_and_withdraw_flow() {
     // 3. Issuer / Vault / Distributor
     // ======================================================
     let issuer = env.register(
-        asset_issuer::AssetIssuer,
+        AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
+    );
+    let issuer_access_control_client = AccessControlClient::new(env, &issuer);
+    issuer_access_control_client.grant_role(
+        &system.admin,
+        &system.treasury,
+        &String::from_str(env, YD_ROLE),
     );
 
-    let vault = env.register(
-        asset_vault::AssetVault,
-        (system.admin.clone(), system.registry.clone(), asset_id),
-    );
+    let vault = issuer.clone();
 
     let distributor = env.register(
         asset_yield_distributor::AssetYieldDistributor,
@@ -73,7 +78,6 @@ fn test_deposit_yield_and_withdraw_flow() {
             benji_token.clone(),
             issuer.clone(),
             distributor.clone(),
-            vault.clone(),
             oracle.clone(),
         ],
         &10,
@@ -155,8 +159,8 @@ fn test_deposit_yield_and_withdraw_flow() {
     // ======================================================
     // 8. Withdraw
     // ======================================================
-    let alice_ussegl_before = usst.balance(&system.alice);
-    let bob_ussegl_before = usst.balance(&system.bob);
+    let alice_usst_before = usst.balance(&system.alice);
+    let bob_usst_before = usst.balance(&system.bob);
 
     yld.approve(
         &system.alice,
@@ -188,8 +192,8 @@ fn test_deposit_yield_and_withdraw_flow() {
 
     println!("🏁 Withdraw completed");
 
-    assert!(usst.balance(&system.alice) < alice_ussegl_before);
-    assert!(usst.balance(&system.bob) < bob_ussegl_before);
+    assert!(usst.balance(&system.alice) < alice_usst_before);
+    assert!(usst.balance(&system.bob) < bob_usst_before);
 
     // ======================================================
     // 9. Gas / memory report

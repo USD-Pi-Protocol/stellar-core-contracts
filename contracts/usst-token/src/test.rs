@@ -51,7 +51,7 @@ fn test_grant_roles_and_mint() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_MaxCapReached")]
+#[should_panic(expected = "Error(Contract, #300)]")]
 fn test_mint_exceeds_cap_panics() {
     let env = Env::default();
     env.mock_all_auths();
@@ -69,7 +69,7 @@ fn test_mint_exceeds_cap_panics() {
 }
 
 #[test]
-#[should_panic(expected = "Access denied: missing role")]
+#[should_panic(expected = "Error(Contract, #2)]")]
 fn test_mint_without_role_panics() {
     let env = Env::default();
     env.mock_all_auths();
@@ -111,7 +111,7 @@ fn test_bridge_mint_and_burn() {
 }
 
 #[test]
-#[should_panic(expected = "Access denied: missing role")]
+#[should_panic(expected = "Error(Contract, #2)]")]
 fn test_bridge_mint_without_access() {
     let env = Env::default();
     env.mock_all_auths();
@@ -128,7 +128,7 @@ fn test_bridge_mint_without_access() {
 }
 
 #[test]
-#[should_panic(expected = "Access denied: missing role")]
+#[should_panic(expected = "Error(Contract, #2)]")]
 fn test_pause_and_unpause() {
     let env = Env::default();
     env.mock_all_auths();
@@ -156,7 +156,7 @@ fn test_pause_and_unpause() {
 }
 
 #[test]
-#[should_panic(expected = "Access denied: missing role")]
+#[should_panic(expected = "Error(Contract, #2)]")]
 fn test_pause_without_role_panics() {
     let env = Env::default();
     env.mock_all_auths();
@@ -170,7 +170,7 @@ fn test_pause_without_role_panics() {
 }
 
 #[test]
-#[should_panic(expected = "Access denied: missing role")]
+#[should_panic(expected = "Error(Contract, #2)]")]
 fn test_blacklisted_without_access() {
     let env = Env::default();
     env.mock_all_auths();
@@ -195,7 +195,7 @@ fn test_blacklisted_without_access() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_AlreadyBlackListed")]
+#[should_panic(expected = "Error(Contract, #302)]")]
 fn test_already_blacklisted() {
     let env = Env::default();
     env.mock_all_auths();
@@ -216,8 +216,8 @@ fn test_already_blacklisted() {
 }
 
 #[test]
-#[should_panic(expected = "STBL_AlreadyUnBlackListed")]
-fn test_already_unblacklisted() {
+#[should_panic(expected = "Error(Contract, #303)]")]
+fn test_already_non_blacklisted() {
     let env = Env::default();
     env.mock_all_auths();
 

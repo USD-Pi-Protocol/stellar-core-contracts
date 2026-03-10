@@ -10,6 +10,10 @@ impl Dummy {
         Pauser::init_pauser(&env);
     }
 
+    pub fn call_init(env: Env) {
+        Pauser::init_pauser(&env);
+    }
+
     pub fn pause(env: Env, caller: Address) -> bool {
         Pauser::pause(&env, &caller);
         true

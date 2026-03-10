@@ -1,8 +1,14 @@
 #![no_std]
-use crate::events::{Blacklisted, BridgeBurn, BridgeMint, ContractUpgradedEvent, Unblacklisted};
+use crate::{
+    errors::CustomContractError,
+    events::{Blacklisted, BridgeBurn, BridgeMint, ContractUpgradedEvent, UnBlacklisted},
+};
 use pauser::{impl_pauser_for, Pauser};
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, BytesN, Env, String};
+use soroban_sdk::{
+    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
+};
 use stbl_core_types::{
+    decimal_converter::DecimalConverter,
     utils::{touch_instance, touch_persistent},
     BRIDGE_ROLE, LIST_MANAGER_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE,
 };
@@ -11,6 +17,7 @@ use stellar_tokens::fungible::{burnable::FungibleBurnable, Base, FungibleToken};
 
 use access_control::{impl_access_control_for, AccessControl};
 
+pub(crate) mod errors;
 pub mod events;
 
 /// Internal storage keys
@@ -63,13 +70,13 @@ fn is_address_blacklisted(env: &Env, from: Option<&Address>, to: Option<&Address
     if from.is_some() {
         let account: &Address = from.unwrap();
         if is_blacklisted(&env, account) {
-            panic!("STBL_USST_BLACKLISTED_ADDRESS");
+            panic_with_error!(env, CustomContractError::AccountBlacklisted);
         }
     }
     if to.is_some() {
         let account: &Address = to.unwrap();
         if is_blacklisted(&env, account) {
-            panic!("STBL_USST_BLACKLISTED_ADDRESS");
+            panic_with_error!(env, CustomContractError::AccountBlacklisted);
         }
     }
 }
@@ -128,11 +135,9 @@ impl UsstToken {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, LIST_MANAGER_ROLE));
 
-        assert_eq!(
-            is_blacklisted(&env, &account),
-            false,
-            "STBL_AlreadyBlackListed"
-        );
+        if is_blacklisted(&env, &account) {
+            panic_with_error!(&env, CustomContractError::AlreadyBlackListed);
+        }
         set_blacklist_status(&env, &account, true);
         env.events().publish_event(&Blacklisted { account });
     }
@@ -141,13 +146,11 @@ impl UsstToken {
     pub fn disable_blacklist(env: Env, caller: Address, account: Address) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, LIST_MANAGER_ROLE));
-        assert_eq!(
-            is_blacklisted(&env, &account),
-            true,
-            "STBL_AlreadyUnBlackListed"
-        );
+        if !is_blacklisted(&env, &account) {
+            panic_with_error!(&env, CustomContractError::AlreadyUnBlackListed);
+        }
         set_blacklist_status(&env, &account, false);
-        env.events().publish_event(&Unblacklisted { account });
+        env.events().publish_event(&UnBlacklisted { account });
     }
 
     /// mint: mint tokens using MINTER_ROLE access
@@ -159,10 +162,10 @@ impl UsstToken {
 
         let current_total_supply = Base::total_supply(&env) as u128;
         if (current_total_supply + amount) > MAX_CAP {
-            panic!("STBL_MaxCapReached");
+            panic_with_error!(&env, CustomContractError::MaxCapReached);
         }
 
-        Base::mint(&env, &to, amount as i128);
+        Base::mint(&env, &to, DecimalConverter::convert_to_i128(&env, amount));
     }
 
     /// bridge_mint: mint tokens using BRIDGE_ROLE access
@@ -174,9 +177,9 @@ impl UsstToken {
 
         let current_total_supply = Base::total_supply(&env) as u128;
         if (current_total_supply + amount) > MAX_CAP {
-            panic!("STBL_MaxCapReached");
+            panic_with_error!(&env, CustomContractError::MaxCapReached);
         }
-        Base::mint(&env, &to, amount as i128);
+        Base::mint(&env, &to, DecimalConverter::convert_to_i128(&env, amount));
         env.events().publish_event(&BridgeMint { to, amount, data });
     }
 
@@ -187,7 +190,12 @@ impl UsstToken {
         Pauser::when_not_paused(&env);
         is_address_blacklisted(&env, Some(&from), None);
 
-        Base::burn_from(&env, &caller, &from, amount as i128);
+        Base::burn_from(
+            &env,
+            &caller,
+            &from,
+            DecimalConverter::convert_to_i128(&env, amount),
+        );
         env.events()
             .publish_event(&BridgeBurn { from, amount, data });
     }

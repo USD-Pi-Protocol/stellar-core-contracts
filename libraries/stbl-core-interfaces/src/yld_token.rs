@@ -47,4 +47,6 @@ pub trait YldTokenTrait {
     fn symbol(env: &Env) -> String;
 
     fn token_uri(e: &Env, token_id: u32) -> String;
+
+    fn get_nft_counter(env: Env) -> u32;
 }

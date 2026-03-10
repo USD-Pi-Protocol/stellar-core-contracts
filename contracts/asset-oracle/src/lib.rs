@@ -1,14 +1,20 @@
 #![no_std]
-use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String, U256};
+use soroban_sdk::{
+    contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String, Vec, U256,
+};
 use stbl_core_types::{utils::touch_instance, DEFAULT_ADMIN_ROLE, UPGRADER_ROLE};
 
-use crate::events::{
-    ContractUpgradedEvent, OracleDisabledEvent, OracleEnabledEvent, OracleSetDecimalsEvent,
-    OracleSetPriceThresholdEvent,
+use crate::{
+    errors::CustomContractError,
+    events::{
+        ContractUpgradedEvent, OracleDisabledEvent, OracleEnabledEvent, OracleSetDecimalsEvent,
+        OracleSetPriceThresholdEvent,
+    },
 };
 use access_control::{impl_access_control_for, AccessControl};
 use stbl_core_interfaces::oracle::{ExternalOracleClient, OracleTrait};
 
+pub(crate) mod errors;
 pub mod events;
 pub mod utils;
 
@@ -149,7 +155,7 @@ impl AssetOracle {
         caller.require_auth();
         let role = String::from_str(&env, UPGRADER_ROLE);
         if !AccessControl::has_role(&env, &caller, &role) {
-            panic!("STBL_UnauthorizedCaller");
+            panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
         }
 
         env.deployer()
@@ -175,7 +181,9 @@ impl OracleTrait for AssetOracle {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
 
-        assert_eq!(is_enabled(&env), false, "Oracle is already enabled");
+        if is_enabled(&env) {
+            panic_with_error!(&env, CustomContractError::OracleAlreadyEnabled);
+        }
         update_flag(&env, true);
         env.events().publish_event(&OracleEnabledEvent {});
     }
@@ -184,7 +192,9 @@ impl OracleTrait for AssetOracle {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
 
-        assert_eq!(is_enabled(&env), true, "Oracle is already disabled");
+        if !is_enabled(&env) {
+            panic_with_error!(&env, CustomContractError::OracleAlreadyDisabled);
+        }
         update_flag(&env, false);
         env.events().publish_event(&OracleDisabledEvent {});
     }
@@ -221,7 +231,7 @@ impl OracleTrait for AssetOracle {
 
     fn fetch_price(env: Env) -> u128 {
         if !is_enabled(&env) {
-            panic!("OracleError::OracleDisabled");
+            panic_with_error!(&env, CustomContractError::OracleDisabled);
         }
         // Load external oracle
         let rwa_addr = get_rwa_oracle(&env);
@@ -230,7 +240,7 @@ impl OracleTrait for AssetOracle {
         let (price, timestamp) = rwa.get_price_data();
 
         if price == 0 {
-            panic!("OracleError::OracleInvalidPrice");
+            panic_with_error!(&env, CustomContractError::OracleInvalidPrice);
         }
 
         let threshold = get_price_threshold(&env);
@@ -238,7 +248,7 @@ impl OracleTrait for AssetOracle {
 
         // Stale price check
         if timestamp + threshold <= now {
-            panic!("OracleError::OracleStalePrice");
+            panic_with_error!(&env, CustomContractError::OracleStalePrice);
         }
 
         price
@@ -265,6 +275,31 @@ impl OracleTrait for AssetOracle {
         value.to_u128().unwrap()
     }
 
+    fn fetch_forward_prices(env: Env, asset_amounts: Vec<u128>) -> Vec<u128> {
+        let price_decimals: u32;
+        let current_price: u128;
+        let mut forward_prices: Vec<u128> = Vec::new(&env);
+        match get_cache(&env) {
+            Some(oracle_cache) => {
+                current_price = oracle_cache.price;
+                price_decimals = oracle_cache.price_decimals;
+            }
+            None => {
+                price_decimals = get_price_decimals(&env);
+                current_price = AssetOracle::fetch_price(env.clone());
+                set_cache(&env, current_price, price_decimals);
+            }
+        };
+        for asset_amount in asset_amounts {
+            let asset_value_with_decimals =
+                U256::from_u128(&env, current_price).mul(&U256::from_u128(&env, asset_amount));
+            let value = asset_value_with_decimals
+                .div(&U256::from_u128(&env, u128::pow(10, price_decimals)));
+            forward_prices.push_back(value.to_u128().unwrap());
+        }
+        forward_prices
+    }
+
     fn fetch_inverse_price(env: Env, asset_value: u128) -> u128 {
         let price_decimals: u32;
         let current_price: u128;
@@ -284,6 +319,31 @@ impl OracleTrait for AssetOracle {
             .mul(&U256::from_u128(&env, u128::pow(10, price_decimals)));
         let value = asset_value_with_decimals.div(&U256::from_u128(&env, current_price));
         value.to_u128().unwrap()
+    }
+
+    fn fetch_inverse_prices(env: Env, asset_values: Vec<u128>) -> Vec<u128> {
+        let price_decimals: u32;
+        let current_price: u128;
+        let mut forward_prices: Vec<u128> = Vec::new(&env);
+        match get_cache(&env) {
+            Some(oracle_cache) => {
+                current_price = oracle_cache.price;
+                price_decimals = oracle_cache.price_decimals;
+            }
+            None => {
+                price_decimals = get_price_decimals(&env);
+                current_price = AssetOracle::fetch_price(env.clone());
+                set_cache(&env, current_price, price_decimals);
+            }
+        };
+        for asset_value in asset_values {
+            let asset_value_with_decimals = U256::from_u128(&env, asset_value)
+                .mul(&U256::from_u128(&env, u128::pow(10, price_decimals)));
+            let value = asset_value_with_decimals.div(&U256::from_u128(&env, current_price));
+            forward_prices.push_back(value.to_u128().unwrap());
+        }
+
+        forward_prices
     }
 
     fn get_cached_price(env: Env) -> u128 {

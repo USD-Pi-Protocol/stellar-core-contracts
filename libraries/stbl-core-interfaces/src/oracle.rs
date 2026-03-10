@@ -1,4 +1,4 @@
-use soroban_sdk::{contractclient, Address, Env};
+use soroban_sdk::{contractclient, Address, Env, Vec};
 
 #[contractclient(name = "ExternalOracleClient")]
 pub trait ExternalRwaOracle {
@@ -28,7 +28,11 @@ pub trait OracleTrait {
 
     fn fetch_forward_price(env: Env, asset_amount: u128) -> u128;
 
+    fn fetch_forward_prices(env: Env, asset_amounts: Vec<u128>) -> Vec<u128>;
+
     fn fetch_inverse_price(env: Env, asset_value: u128) -> u128;
+
+    fn fetch_inverse_prices(env: Env, asset_values: Vec<u128>) -> Vec<u128>;
 
     fn get_rwa_oracle(env: Env) -> Address;
 

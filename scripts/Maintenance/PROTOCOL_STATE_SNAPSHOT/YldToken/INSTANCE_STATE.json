@@ -1,0 +1,16 @@
+{
+  "address": "CDCGTOO4PVKSDAHISS5SRIE2F4UEQFK656YHPDJL7Z7PUX3AOIFYOE4B",
+  "status": "LIVE",
+  "ttl": 3116803,
+  "storage": {
+    "Init": true,
+    "Metadata": {
+      "base_uri": "https://stbl-yld-uri.com/",
+      "name": "STBL_YLD - Yield Bearing NFT",
+      "symbol": "YLD"
+    },
+    "NftCtr": 154,
+    "Paused": false,
+    "Version": "1"
+  }
+}

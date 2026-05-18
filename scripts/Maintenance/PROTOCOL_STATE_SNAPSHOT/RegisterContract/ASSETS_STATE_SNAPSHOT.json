@@ -1,0 +1,142 @@
+[
+  {
+    "id": 1,
+    "definition": {
+      "additional_buffer": "",
+      "asset_type": [
+        "ERC20"
+      ],
+      "contract_type": [
+        "LT"
+      ],
+      "cut": "0",
+      "deposit_fees": "0",
+      "description": "Yield Bearing Ondo U.S. Dollar Yield",
+      "duration": "2592000",
+      "id": "1",
+      "insurance_fees": "0",
+      "is_aggregated": true,
+      "issuer": "CDL5YIKNICWRW4K7W3GNMQPB7VWNUVF2DZWI4G6NBGEA5RAVNDPAQ55G",
+      "limit": "1000000000000000000000000",
+      "min_deposit_amount": "0",
+      "name": "Ondo U.S. Dollar Yield",
+      "oracle": "CCUGUBJAWWODTZ7L4I43JRKEKWYSLYWUJCDL5AXP7AE3ILSZ6PBUNYZQ",
+      "reward_distributor": "CBK46N57MW4WMWZF7CBXC3PQRRPPFJHI3XT6O6ACMDBF6Q5SD7H3KSDG",
+      "status": [
+        "Enabled"
+      ],
+      "token": "CBAX3ONV37WHSEUM4TOM3CZOPHNYDZXYSOQNCMK2DJB4YG2WQFFBEFIV",
+      "withdraw_fees": "0",
+      "yield_duration": "3600",
+      "yield_fees": "0"
+    },
+    "assetTtl": 3728404,
+    "deposits": "1112210000000050051001",
+    "depositsTtl": 3737691
+  },
+  {
+    "id": 2,
+    "definition": {
+      "additional_buffer": "",
+      "asset_type": [
+        "ERC20"
+      ],
+      "contract_type": [
+        "PT"
+      ],
+      "cut": "0",
+      "deposit_fees": "0",
+      "description": "Yield Bearing Ondo U.S. Dollar Yield",
+      "duration": "2592000",
+      "id": "2",
+      "insurance_fees": "0",
+      "is_aggregated": true,
+      "issuer": "CAZZZLEEDC7VQFCMQOVG4OJV62WYKK2ACR2RNBE2T4KFYGHTCPT3RAY4",
+      "limit": "1000000000000000000000000",
+      "min_deposit_amount": "0",
+      "name": "Ondo U.S. Dollar Yield",
+      "oracle": "CDBIDL6K5ECUJJJUBFV3CWLYBSLFKTSXJ72VM6S6UZOGSK3SWPWZO6PE",
+      "reward_distributor": "CCAQK3ACXEFODEWJWN2K3UATCCOZYFGMHTSRCCT52SEVRALEOKWK3ULO",
+      "status": [
+        "Enabled"
+      ],
+      "token": "CBAX3ONV37WHSEUM4TOM3CZOPHNYDZXYSOQNCMK2DJB4YG2WQFFBEFIV",
+      "withdraw_fees": "0",
+      "yield_duration": "3600",
+      "yield_fees": "0"
+    },
+    "assetTtl": 3728447,
+    "deposits": "10000000000051001001",
+    "depositsTtl": 3738139
+  },
+  {
+    "id": 3,
+    "definition": {
+      "additional_buffer": "",
+      "asset_type": [
+        "ERC20"
+      ],
+      "contract_type": [
+        "DLT"
+      ],
+      "cut": "0",
+      "deposit_fees": "0",
+      "description": "Franklin OnChain U.S. Government Money Fund",
+      "duration": "2592000",
+      "id": "3",
+      "insurance_fees": "0",
+      "is_aggregated": true,
+      "issuer": "CBM4SAH5XIRURCMYCKRIOANIYV2547OT323XGMOFTRHLBEQENFM27VHC",
+      "limit": "1000000000000000000000000",
+      "min_deposit_amount": "0",
+      "name": "Franklin OnChain U.S. Government Money Fund",
+      "oracle": "CASKDSIML3ZEIDYWBSVJL4EAS7DP64TJHRN6G6UFV2TQ5ZKXBP2V3TCW",
+      "reward_distributor": "CA6KWBXQ6XJL2SBRCIR4LFYOLFPA7M3733PLNWEI62BBR6MLPXZOUTEX",
+      "status": [
+        "Enabled"
+      ],
+      "token": "CCWNM3F6256F6QMBGD5DQVKCI2DSA2PSNKGUWJPJ73GJX2FRMWGYIRHU",
+      "withdraw_fees": "0",
+      "yield_duration": "3600",
+      "yield_fees": "0"
+    },
+    "assetTtl": 3728487,
+    "deposits": "5100100100000000000",
+    "depositsTtl": 3738620
+  },
+  {
+    "id": 4,
+    "definition": {
+      "additional_buffer": "",
+      "asset_type": [
+        "ERC20"
+      ],
+      "contract_type": [
+        "DPT"
+      ],
+      "cut": "0",
+      "deposit_fees": "0",
+      "description": "Franklin OnChain U.S. Government Money Fund",
+      "duration": "2592000",
+      "id": "4",
+      "insurance_fees": "0",
+      "is_aggregated": true,
+      "issuer": "CCLE5DBAXDB7T4VXACUWMM4HCM2ZWVBL55D7VM5STQCRA4B3CZEXCRXM",
+      "limit": "1000000000000000000000000",
+      "min_deposit_amount": "0",
+      "name": "Franklin OnChain U.S. Government Money Fund",
+      "oracle": "CAREKSHZHKSHW4AHBYRL2ZRAPXIY77LNMVJILCW2UZYQXSK6SOQG6B6Z",
+      "reward_distributor": "CDRLBH3TCJO7I2BW7ZVJIITZJKPFZA4RE5L4PUAVOC6XPYGKUGCR2LU6",
+      "status": [
+        "Enabled"
+      ],
+      "token": "CCWNM3F6256F6QMBGD5DQVKCI2DSA2PSNKGUWJPJ73GJX2FRMWGYIRHU",
+      "withdraw_fees": "0",
+      "yield_duration": "3600",
+      "yield_fees": "0"
+    },
+    "assetTtl": 3728517,
+    "deposits": "100100100000000000",
+    "depositsTtl": 3738631
+  }
+]

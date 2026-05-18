@@ -1,0 +1,12 @@
+{
+  "address": "CASKDSIML3ZEIDYWBSVJL4EAS7DP64TJHRN6G6UFV2TQ5ZKXBP2V3TCW",
+  "status": "LIVE",
+  "ttl": 2739602,
+  "storage": {
+    "Enabled": true,
+    "Init": true,
+    "PriceDecimals": 9,
+    "PriceThreshold": "2592000",
+    "RwaOracle": "CAGXQWTCX7IILCYOWEZBBNCBIS5ANH23JLMQSR7PK2Q5WJSO6YAKVSMW"
+  }
+}

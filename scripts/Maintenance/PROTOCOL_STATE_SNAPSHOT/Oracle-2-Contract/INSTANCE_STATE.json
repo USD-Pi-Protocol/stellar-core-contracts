@@ -1,0 +1,12 @@
+{
+  "address": "CDBIDL6K5ECUJJJUBFV3CWLYBSLFKTSXJ72VM6S6UZOGSK3SWPWZO6PE",
+  "status": "LIVE",
+  "ttl": 2739599,
+  "storage": {
+    "Enabled": true,
+    "Init": true,
+    "PriceDecimals": 9,
+    "PriceThreshold": "2592000",
+    "RwaOracle": "CBY2T2A6KQDPRQNJEDC5ULRVLJMS5VNGREZTTGEFIKZFXCCBD57DNKQY"
+  }
+}

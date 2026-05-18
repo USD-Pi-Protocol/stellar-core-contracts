@@ -1,0 +1,21 @@
+{
+  "address": "CBM4SAH5XIRURCMYCKRIOANIYV2547OT323XGMOFTRHLBEQENFM27VHC",
+  "status": "LIVE",
+  "ttl": 2739604,
+  "storage": {
+    "AssetId": "3",
+    "Init": true,
+    "Registry": "CBBQOVF7ET3BGMH44HY6ASC6HJ2OUM253CFPND4ZSUFL73VGIQ2OFGZL",
+    "VaultData": {
+      "asset_deposit_gross": "5100100100000000000",
+      "asset_deposit_net": "5100100100000000000",
+      "cumulative_hair_cut_value": "0",
+      "deposit_fees": "0",
+      "deposit_value_usd": "5100100100000000000",
+      "insurance_fees": "0",
+      "withdraw_fees": "0",
+      "yield_fees": "0"
+    },
+    "Version": "1"
+  }
+}

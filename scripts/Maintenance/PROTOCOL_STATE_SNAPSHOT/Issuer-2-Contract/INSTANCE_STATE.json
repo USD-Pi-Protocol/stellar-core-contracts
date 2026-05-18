@@ -1,0 +1,21 @@
+{
+  "address": "CAZZZLEEDC7VQFCMQOVG4OJV62WYKK2ACR2RNBE2T4KFYGHTCPT3RAY4",
+  "status": "LIVE",
+  "ttl": 2739600,
+  "storage": {
+    "AssetId": "2",
+    "Init": true,
+    "Registry": "CBBQOVF7ET3BGMH44HY6ASC6HJ2OUM253CFPND4ZSUFL73VGIQ2OFGZL",
+    "VaultData": {
+      "asset_deposit_gross": "10000000000051001001",
+      "asset_deposit_net": "10000000000051001001",
+      "cumulative_hair_cut_value": "0",
+      "deposit_fees": "0",
+      "deposit_value_usd": "10000000000051001001",
+      "insurance_fees": "0",
+      "withdraw_fees": "0",
+      "yield_fees": "0"
+    },
+    "Version": "1"
+  }
+}

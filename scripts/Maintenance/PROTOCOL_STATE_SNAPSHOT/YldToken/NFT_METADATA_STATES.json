@@ -1,0 +1,4196 @@
+[
+  {
+    "id": 1,
+    "ttl": 3737691,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772187782",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//1",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 2,
+    "ttl": 3738139,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772190024",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//2",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 3,
+    "ttl": 3738186,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "1000000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772190259",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1000000000000000000000",
+      "stable_value_net": "1000000000000000000000",
+      "uri": "https://stbl-yld-uri.com//3",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 4,
+    "ttl": 3738193,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "1000000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772190295",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1000000000000000000000",
+      "stable_value_net": "1000000000000000000000",
+      "uri": "https://stbl-yld-uri.com//4",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 5,
+    "ttl": 3738620,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "100000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772192432",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "100000000000000000000",
+      "stable_value_net": "100000000000000000000",
+      "uri": "https://stbl-yld-uri.com//5",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 6,
+    "ttl": 3738624,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "100000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772192452",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "100000000000000000000",
+      "stable_value_net": "100000000000000000000",
+      "uri": "https://stbl-yld-uri.com//6",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 7,
+    "ttl": 3738631,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "4",
+      "asset_value": "100000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772192487",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "100000000000000000000",
+      "stable_value_net": "100000000000000000000",
+      "uri": "https://stbl-yld-uri.com//7",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 8,
+    "ttl": 3788991,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "1000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444537",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1000000000000000000",
+      "stable_value_net": "1000000000000000000",
+      "uri": "https://stbl-yld-uri.com//8",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 9,
+    "ttl": 3788993,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "5000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444547",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "5000000000000000000",
+      "stable_value_net": "5000000000000000000",
+      "uri": "https://stbl-yld-uri.com//9",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 10,
+    "ttl": 3788995,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "100000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444557",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "100000000000000000000",
+      "stable_value_net": "100000000000000000000",
+      "uri": "https://stbl-yld-uri.com//10",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 11,
+    "ttl": 3788998,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "1",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444572",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1",
+      "stable_value_net": "1",
+      "uri": "https://stbl-yld-uri.com//11",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 12,
+    "ttl": 3789000,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "1000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444582",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1000000000000000000",
+      "stable_value_net": "1000000000000000000",
+      "uri": "https://stbl-yld-uri.com//12",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 13,
+    "ttl": 3789002,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "5000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444592",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "5000000000000000000",
+      "stable_value_net": "5000000000000000000",
+      "uri": "https://stbl-yld-uri.com//13",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 14,
+    "ttl": 3789004,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "100000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444602",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "100000000000000000000",
+      "stable_value_net": "100000000000000000000",
+      "uri": "https://stbl-yld-uri.com//14",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 15,
+    "ttl": 3789006,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "1",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444612",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1",
+      "stable_value_net": "1",
+      "uri": "https://stbl-yld-uri.com//15",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 16,
+    "ttl": 3789008,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "1000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444622",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1000000000000000000",
+      "stable_value_net": "1000000000000000000",
+      "uri": "https://stbl-yld-uri.com//16",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 17,
+    "ttl": 3789010,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "5000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444632",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "5000000000000000000",
+      "stable_value_net": "5000000000000000000",
+      "uri": "https://stbl-yld-uri.com//17",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 18,
+    "ttl": 3789012,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "100000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444642",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "100000000000000000000",
+      "stable_value_net": "100000000000000000000",
+      "uri": "https://stbl-yld-uri.com//18",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 19,
+    "ttl": 3789015,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "100000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444657",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "100000000000",
+      "stable_value_net": "100000000000",
+      "uri": "https://stbl-yld-uri.com//19",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 20,
+    "ttl": 3789017,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "4",
+      "asset_value": "1000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444667",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1000000000000000000",
+      "stable_value_net": "1000000000000000000",
+      "uri": "https://stbl-yld-uri.com//20",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 21,
+    "ttl": 3789019,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "4",
+      "asset_value": "5000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444677",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "5000000000000000000",
+      "stable_value_net": "5000000000000000000",
+      "uri": "https://stbl-yld-uri.com//21",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 22,
+    "ttl": 3789024,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "4",
+      "asset_value": "100000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772444702",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "100000000000",
+      "stable_value_net": "100000000000",
+      "uri": "https://stbl-yld-uri.com//22",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 23,
+    "ttl": 3790641,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "1000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772452796",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1000",
+      "stable_value_net": "1000",
+      "uri": "https://stbl-yld-uri.com//23",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 24,
+    "ttl": 3790645,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "1000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772452816",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1000000",
+      "stable_value_net": "1000000",
+      "uri": "https://stbl-yld-uri.com//24",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 25,
+    "ttl": 3790649,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "1",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772452836",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1",
+      "stable_value_net": "1",
+      "uri": "https://stbl-yld-uri.com//25",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 26,
+    "ttl": 3790651,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "1000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772452847",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1000",
+      "stable_value_net": "1000",
+      "uri": "https://stbl-yld-uri.com//26",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 27,
+    "ttl": 3790653,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "50000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772452856",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "50000",
+      "stable_value_net": "50000",
+      "uri": "https://stbl-yld-uri.com//27",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 28,
+    "ttl": 3790657,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "50000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772452876",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "50000000",
+      "stable_value_net": "50000000",
+      "uri": "https://stbl-yld-uri.com//28",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 29,
+    "ttl": 3790661,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "100000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772452896",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "100000000000000",
+      "stable_value_net": "100000000000000",
+      "uri": "https://stbl-yld-uri.com//29",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 30,
+    "ttl": 3790665,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "100000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772452916",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "100000000000000000",
+      "stable_value_net": "100000000000000000",
+      "uri": "https://stbl-yld-uri.com//30",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 31,
+    "ttl": 3790667,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "5000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772452926",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "5000000000000000000",
+      "stable_value_net": "5000000000000000000",
+      "uri": "https://stbl-yld-uri.com//31",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 32,
+    "ttl": 3790671,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "4",
+      "asset_value": "100000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772452946",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "100000000000000",
+      "stable_value_net": "100000000000000",
+      "uri": "https://stbl-yld-uri.com//32",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 33,
+    "ttl": 3790675,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "4",
+      "asset_value": "100000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772452967",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "100000000000000000",
+      "stable_value_net": "100000000000000000",
+      "uri": "https://stbl-yld-uri.com//33",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 34,
+    "ttl": 3790677,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "4",
+      "asset_value": "5000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772452977",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "5000000000000000000",
+      "stable_value_net": "5000000000000000000",
+      "uri": "https://stbl-yld-uri.com//34",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 35,
+    "ttl": 3791929,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "1000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772459242",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1000000000000000000",
+      "stable_value_net": "1000000000000000000",
+      "uri": "https://stbl-yld-uri.com//35",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 36,
+    "ttl": 3792051,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "1000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1772459853",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1000000000000000000",
+      "stable_value_net": "1000000000000000000",
+      "uri": "https://stbl-yld-uri.com//36",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 37,
+    "ttl": 3907862,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "1000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039570",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "1000",
+      "stable_value_net": "1000",
+      "uri": "https://stbl-yld-uri.com//37",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 38,
+    "ttl": 3907864,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "50000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039580",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "50000",
+      "stable_value_net": "50000",
+      "uri": "https://stbl-yld-uri.com//38",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 39,
+    "ttl": 3907868,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "50000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039600",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "50000000",
+      "stable_value_net": "50000000",
+      "uri": "https://stbl-yld-uri.com//39",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 40,
+    "ttl": 3907870,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "1",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039610",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "1",
+      "stable_value_net": "1",
+      "uri": "https://stbl-yld-uri.com//40",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 41,
+    "ttl": 3907872,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "1000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039620",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "1000",
+      "stable_value_net": "1000",
+      "uri": "https://stbl-yld-uri.com//41",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 42,
+    "ttl": 3907876,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "1000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039640",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "1000000",
+      "stable_value_net": "1000000",
+      "uri": "https://stbl-yld-uri.com//42",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 43,
+    "ttl": 3907878,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "50000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039650",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "50000000",
+      "stable_value_net": "50000000",
+      "uri": "https://stbl-yld-uri.com//43",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 44,
+    "ttl": 3907880,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "2",
+      "asset_value": "1",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039660",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "1",
+      "stable_value_net": "1",
+      "uri": "https://stbl-yld-uri.com//44",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 45,
+    "ttl": 3907882,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "100000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039670",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "100000000000000",
+      "stable_value_net": "100000000000000",
+      "uri": "https://stbl-yld-uri.com//45",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 46,
+    "ttl": 3907886,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "100000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039690",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "100000000000000000",
+      "stable_value_net": "100000000000000000",
+      "uri": "https://stbl-yld-uri.com//46",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 47,
+    "ttl": 3907888,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "5000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039700",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "5000000000000000000",
+      "stable_value_net": "5000000000000000000",
+      "uri": "https://stbl-yld-uri.com//47",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 48,
+    "ttl": 3907890,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "3",
+      "asset_value": "100000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039710",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "100000000000",
+      "stable_value_net": "100000000000",
+      "uri": "https://stbl-yld-uri.com//48",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 49,
+    "ttl": 3907892,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "4",
+      "asset_value": "100000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039720",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "100000000000000",
+      "stable_value_net": "100000000000000",
+      "uri": "https://stbl-yld-uri.com//49",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 50,
+    "ttl": 3907897,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "4",
+      "asset_value": "100000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039745",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "100000000000000000",
+      "stable_value_net": "100000000000000000",
+      "uri": "https://stbl-yld-uri.com//50",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 51,
+    "ttl": 3907901,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "4",
+      "asset_value": "100000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773039765",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "100000000000",
+      "stable_value_net": "100000000000",
+      "uri": "https://stbl-yld-uri.com//51",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 52,
+    "ttl": 3932842,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773164620",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//52",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 53,
+    "ttl": 3932845,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773164635",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//53",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 54,
+    "ttl": 3932876,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773164790",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//54",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 55,
+    "ttl": 3932878,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773164800",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//55",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 56,
+    "ttl": 3932880,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773164810",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//56",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 57,
+    "ttl": 3932882,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773164820",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//57",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 58,
+    "ttl": 3932884,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773164830",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//58",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 59,
+    "ttl": 3932886,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773164840",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//59",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 60,
+    "ttl": 3932888,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773164850",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//60",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 61,
+    "ttl": 3932890,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773164860",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//61",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 62,
+    "ttl": 3932892,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773164870",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//62",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 63,
+    "ttl": 3932894,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773164880",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//63",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 64,
+    "ttl": 3933132,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773166071",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//64",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 65,
+    "ttl": 3933134,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773166081",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//65",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 66,
+    "ttl": 3933136,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773166091",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//66",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 67,
+    "ttl": 3933138,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773166101",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//67",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 68,
+    "ttl": 3933140,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773166111",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//68",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 69,
+    "ttl": 3933142,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773166121",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//69",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 70,
+    "ttl": 3933144,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773166131",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//70",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 71,
+    "ttl": 3933146,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773166141",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//71",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 72,
+    "ttl": 3933148,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773166151",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//72",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 73,
+    "ttl": 3933150,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773166161",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//73",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 74,
+    "ttl": 3933421,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773167518",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//74",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 75,
+    "ttl": 3933423,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773167528",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//75",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 76,
+    "ttl": 3933425,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773167538",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//76",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 77,
+    "ttl": 3933427,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773167548",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//77",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 78,
+    "ttl": 3933429,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773167558",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//78",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 79,
+    "ttl": 3933431,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773167568",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//79",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 80,
+    "ttl": 3933433,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773167578",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//80",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 81,
+    "ttl": 3933435,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773167588",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//81",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 82,
+    "ttl": 3933437,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773167598",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//82",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 83,
+    "ttl": 3933439,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773167608",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//83",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 84,
+    "ttl": 3938962,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195257",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//84",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 85,
+    "ttl": 3938964,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195267",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//85",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 86,
+    "ttl": 3938966,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195277",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//86",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 87,
+    "ttl": 3938968,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195287",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//87",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 88,
+    "ttl": 3938970,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195297",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//88",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 89,
+    "ttl": 3938972,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195307",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//89",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 90,
+    "ttl": 3938974,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195317",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//90",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 91,
+    "ttl": 3938976,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195327",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//91",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 92,
+    "ttl": 3938979,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195342",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//92",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 93,
+    "ttl": 3938982,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195357",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//93",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 94,
+    "ttl": 3938985,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195372",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//94",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 95,
+    "ttl": 3938987,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195382",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//95",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 96,
+    "ttl": 3938990,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195397",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//96",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 97,
+    "ttl": 3938992,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195407",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//97",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 98,
+    "ttl": 3938994,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195417",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//98",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 99,
+    "ttl": 3938996,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195427",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//99",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 100,
+    "ttl": 3938999,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195442",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//100",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 101,
+    "ttl": 3939002,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195457",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//101",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 102,
+    "ttl": 3939004,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195467",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//102",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 103,
+    "ttl": 3939006,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195477",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//103",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 104,
+    "ttl": 3939008,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195487",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//104",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 105,
+    "ttl": 3939011,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195502",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//105",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 106,
+    "ttl": 3939013,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195512",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//106",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 107,
+    "ttl": 3939015,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195522",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//107",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 108,
+    "ttl": 3939018,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195537",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//108",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 109,
+    "ttl": 3939020,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195547",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//109",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 110,
+    "ttl": 3939022,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195557",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//110",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 111,
+    "ttl": 3939024,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195567",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//111",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 112,
+    "ttl": 3939027,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195582",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//112",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 113,
+    "ttl": 3939029,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195592",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//113",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 114,
+    "ttl": 3939031,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195602",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//114",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 115,
+    "ttl": 3939034,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195617",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//115",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 116,
+    "ttl": 3939036,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195627",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//116",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 117,
+    "ttl": 3939038,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195637",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//117",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 118,
+    "ttl": 3939040,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195647",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//118",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 119,
+    "ttl": 3939043,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195662",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//119",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 120,
+    "ttl": 3939046,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195677",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//120",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 121,
+    "ttl": 3939049,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195692",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//121",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 122,
+    "ttl": 3939051,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195702",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//122",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 123,
+    "ttl": 3939053,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195712",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//123",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 124,
+    "ttl": 3939055,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195722",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//124",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 125,
+    "ttl": 3939058,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195737",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//125",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 126,
+    "ttl": 3939061,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195752",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//126",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 127,
+    "ttl": 3939063,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195762",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//127",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 128,
+    "ttl": 3939065,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195772",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//128",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 129,
+    "ttl": 3939068,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195787",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//129",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 130,
+    "ttl": 3939070,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195797",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//130",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 131,
+    "ttl": 3939072,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195807",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//131",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 132,
+    "ttl": 3939074,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195818",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//132",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 133,
+    "ttl": 3939076,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195828",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//133",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 134,
+    "ttl": 3939078,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195838",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//134",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 135,
+    "ttl": 3939081,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195853",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//135",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 136,
+    "ttl": 3939084,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195868",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//136",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 137,
+    "ttl": 3939087,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195883",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//137",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 138,
+    "ttl": 3939089,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195893",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//138",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 139,
+    "ttl": 3939091,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195903",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//139",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 140,
+    "ttl": 3939094,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195918",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//140",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 141,
+    "ttl": 3939096,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195928",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//141",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 142,
+    "ttl": 3939099,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195943",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//142",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 143,
+    "ttl": 3939101,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195953",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//143",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 144,
+    "ttl": 3939104,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195968",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//144",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 145,
+    "ttl": 3939107,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195983",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//145",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 146,
+    "ttl": 3939110,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773195998",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//146",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 147,
+    "ttl": 3939113,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773196013",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//147",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 148,
+    "ttl": 3939116,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773196028",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//148",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 149,
+    "ttl": 3939118,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "10000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1773196038",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "10000000000000000000",
+      "stable_value_net": "10000000000000000000",
+      "uri": "https://stbl-yld-uri.com//149",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 150,
+    "ttl": 4652061,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "1000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1776765704",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "1010000000000000000",
+      "stable_value_net": "1010000000000000000",
+      "uri": "https://stbl-yld-uri.com//150",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 151,
+    "ttl": 4652144,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "1000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1776766120",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "1010000000000000000",
+      "stable_value_net": "1010000000000000000",
+      "uri": "https://stbl-yld-uri.com//151",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 152,
+    "ttl": 4652160,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "100000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1776766200",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "101000000000000000000",
+      "stable_value_net": "101000000000000000000",
+      "uri": "https://stbl-yld-uri.com//152",
+      "withdraw_fee_amount": "0"
+    }
+  },
+  {
+    "id": 153,
+    "ttl": 4652393,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "500000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1776767368",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": true,
+      "stable_value_gross": "505000000000000000000",
+      "stable_value_net": "505000000000000000000",
+      "uri": "https://stbl-yld-uri.com//153",
+      "withdraw_fee_amount": "0"
+    },
+    "isDisabled": true
+  },
+  {
+    "id": 154,
+    "ttl": 4652542,
+    "value": {
+      "additional_buffer": "",
+      "asset_id": "1",
+      "asset_value": "20000000000000000000",
+      "deposit_fee_amount": "0",
+      "deposit_timestamp": "1776768114",
+      "fees": {
+        "deposit_fee": "0",
+        "duration": "2592000",
+        "hair_cut": "0",
+        "insurance_fee": "0",
+        "withdraw_fee": "0",
+        "yield_duration": "3600"
+      },
+      "haircut_amount": "0",
+      "haircut_amount_asset_value": "0",
+      "insurance_fee_amount": "0",
+      "is_disabled": false,
+      "stable_value_gross": "20200000000000000000",
+      "stable_value_net": "20200000000000000000",
+      "uri": "https://stbl-yld-uri.com//154",
+      "withdraw_fee_amount": "0"
+    }
+  }
+]

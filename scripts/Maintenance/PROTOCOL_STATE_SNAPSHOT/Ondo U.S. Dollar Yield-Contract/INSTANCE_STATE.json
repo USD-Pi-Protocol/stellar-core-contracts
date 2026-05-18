@@ -1,0 +1,16 @@
+{
+  "address": "CBAX3ONV37WHSEUM4TOM3CZOPHNYDZXYSOQNCMK2DJB4YG2WQFFBEFIV",
+  "status": "LIVE",
+  "ttl": 2739597,
+  "storage": {
+    "METADATA": {
+      "decimals": 18,
+      "name": "Ondo U.S. Dollar Yield",
+      "symbol": "USDY"
+    },
+    "Init": true,
+    "Paused": false,
+    "TotalSupply": "4101000000000000000000",
+    "Version": "1"
+  }
+}

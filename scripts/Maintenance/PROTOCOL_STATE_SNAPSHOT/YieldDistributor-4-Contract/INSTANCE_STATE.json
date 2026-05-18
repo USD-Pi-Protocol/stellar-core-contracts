@@ -1,0 +1,14 @@
+{
+  "address": "CDRLBH3TCJO7I2BW7ZVJIITZJKPFZA4RE5L4PUAVOC6XPYGKUGCR2LU6",
+  "status": "LIVE",
+  "ttl": 2739060,
+  "storage": {
+    "AssetId": "4",
+    "Init": true,
+    "PreviousDistribution": "1772141927",
+    "Registry": "CBBQOVF7ET3BGMH44HY6ASC6HJ2OUM253CFPND4ZSUFL73VGIQ2OFGZL",
+    "RewardIndex": "0",
+    "TotalSupply": "100100100000000000",
+    "Version": "1"
+  }
+}

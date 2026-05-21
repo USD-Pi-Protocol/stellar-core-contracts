@@ -267,7 +267,34 @@ impl AssetIssuer {
         let current_balance = token_client.balance(&env.current_contract_address());
         let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
 
-        let usd_value_of_deposit = oracle_client.fetch_forward_price(&(current_balance as u128));
+        // [H-01 Fix] Excluding accumulated fee reserves from the solvency check.
+        //
+        // Earlier, the full contract balance was being considered during the solvency
+        // validation. Because of this, fee reserve tokens were also indirectly backing
+        // user positions. In some edge cases, this could allow withdrawals even when
+        // the actual user collateral (excluding fees) was insufficient.
+        //
+        // This may result in draining protocol fee reserves and can also create issues
+        // with DLT confiscation handling.
+        //
+        // We are now applying the same fee-exclusion logic here which is already being
+        // used inside `calculate_price_differentiation_internal`.
+        //
+        // In practice, we are carefully vetting and whitelisting only those assets
+        // which are expected to maintain a non-decreasing price trend over time.
+        // Still, having this additional validation makes the system safer and avoids
+        // relying completely on external assumptions.
+        let accumulated_fees = vault.deposit_fees
+            + vault.withdraw_fees
+            + vault.insurance_fees
+            + vault.yield_fees;
+        let accumulated_fees_in_token_terms =
+            DecimalConverter::convert_from_18_decimals(accumulated_fees, token_decimals);
+        let balance_without_fees =
+            (current_balance as u128).saturating_sub(accumulated_fees_in_token_terms);
+
+        let usd_value_of_deposit =
+            oracle_client.fetch_forward_price(&balance_without_fees);
         let usd_value_of_deposit =
             DecimalConverter::normalize_to_decimals_18(usd_value_of_deposit, token_decimals);
         if usd_value_of_deposit < vault.deposit_value_usd {

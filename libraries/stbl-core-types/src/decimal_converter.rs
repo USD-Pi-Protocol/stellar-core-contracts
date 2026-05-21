@@ -70,7 +70,7 @@ impl DecimalConverter {
     pub fn convert_to_u128(env: &Env, value: i128) -> u128 {
         match value.try_into() {
             Ok(value) => value,
-            Err(_) => panic_with_error!(&env, CustomContractError::ValueUnderFlow)
+            Err(_) => panic_with_error!(&env, CustomContractError::ValueUnderFlow),
         }
     }
 

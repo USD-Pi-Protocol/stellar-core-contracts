@@ -812,10 +812,8 @@ impl AssetIssuerTrait for AssetIssuer {
 
         let dist = YieldDistributorClient::new(&env, &asset.reward_distributor);
 
-        // If NFT is disabled, claim yield first
-        if yld_metadata.is_disabled {
-            dist.claim(&env.current_contract_address(), &(token_id as u64));
-        }
+        // claim yield first
+        dist.claim(&env.current_contract_address(), &(token_id as u64));
 
         // Vault withdraw to treasury
         Self::withdraw_erc20(&env, &asset, &treasury, &yld_metadata);

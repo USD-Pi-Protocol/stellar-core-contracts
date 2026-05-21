@@ -22,3 +22,24 @@ members = [
 ]
 
 resolver = "2"
+
+# ============================================================
+# WORKSPACE DEPENDENCIES — Single source of truth for versions
+# ============================================================
+[workspace.dependencies]
+soroban-sdk = { version = "25.3.0", default-features = false }
+stellar-tokens = { version = "0.7.1", default-features = false }
+stellar-macros = { version = "0.7.1", default-features = false }
+
+
+# ============================================================
+# RELEASE PROFILE
+# ============================================================
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = false
+strip = "symbols"
+codegen-units = 1
+lto = true               # Link-time optimization
+panic = "abort"          # Smaller WASM, no unwinding

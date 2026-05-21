@@ -449,10 +449,8 @@ impl AssetIssuer {
 
         // Fee calculations (like STBL_MetadataLib.calculateDepositFees)
         // All fee percentages are in FEES_CONSTANT (e.g., 1e9).
-        meta.deposit_fee_amount =
-            (meta.stable_value_gross * meta.fees.deposit_fee) / FEES_CONSTANT;
-        meta.haircut_amount =
-            (meta.stable_value_gross * meta.fees.hair_cut) / FEES_CONSTANT;
+        meta.deposit_fee_amount = (meta.stable_value_gross * meta.fees.deposit_fee) / FEES_CONSTANT;
+        meta.haircut_amount = (meta.stable_value_gross * meta.fees.hair_cut) / FEES_CONSTANT;
         meta.insurance_fee_amount =
             (meta.stable_value_gross * meta.fees.insurance_fee) / FEES_CONSTANT;
         meta.withdraw_fee_amount =

@@ -3,7 +3,7 @@ use soroban_sdk::contracterror;
 #[contracterror]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
-pub enum CustomContractError {
+pub enum PauserError {
     // 051–060 => Pauser
     AlreadyInitialized = 51,
     Paused = 52,

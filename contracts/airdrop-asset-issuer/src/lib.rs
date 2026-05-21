@@ -284,17 +284,14 @@ impl AssetIssuer {
         // which are expected to maintain a non-decreasing price trend over time.
         // Still, having this additional validation makes the system safer and avoids
         // relying completely on external assumptions.
-        let accumulated_fees = vault.deposit_fees
-            + vault.withdraw_fees
-            + vault.insurance_fees
-            + vault.yield_fees;
+        let accumulated_fees =
+            vault.deposit_fees + vault.withdraw_fees + vault.insurance_fees + vault.yield_fees;
         let accumulated_fees_in_token_terms =
             DecimalConverter::convert_from_18_decimals(accumulated_fees, token_decimals);
         let balance_without_fees =
             (current_balance as u128).saturating_sub(accumulated_fees_in_token_terms);
 
-        let usd_value_of_deposit =
-            oracle_client.fetch_forward_price(&balance_without_fees);
+        let usd_value_of_deposit = oracle_client.fetch_forward_price(&balance_without_fees);
         let usd_value_of_deposit =
             DecimalConverter::normalize_to_decimals_18(usd_value_of_deposit, token_decimals);
         if usd_value_of_deposit < vault.deposit_value_usd {
@@ -499,10 +496,8 @@ impl AssetIssuer {
 
         // Fee calculations (like STBL_MetadataLib.calculateDepositFees)
         // All fee percentages are in FEES_CONSTANT (e.g., 1e9).
-        meta.deposit_fee_amount =
-            (meta.stable_value_gross * meta.fees.deposit_fee) / FEES_CONSTANT;
-        meta.haircut_amount =
-            (meta.stable_value_gross * meta.fees.hair_cut) / FEES_CONSTANT;
+        meta.deposit_fee_amount = (meta.stable_value_gross * meta.fees.deposit_fee) / FEES_CONSTANT;
+        meta.haircut_amount = (meta.stable_value_gross * meta.fees.hair_cut) / FEES_CONSTANT;
         meta.insurance_fee_amount =
             (meta.stable_value_gross * meta.fees.insurance_fee) / FEES_CONSTANT;
         meta.withdraw_fee_amount =

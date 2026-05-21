@@ -5,14 +5,15 @@ use crate::{
 };
 use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{
-    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
+    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env,
+    MuxedAddress, String,
 };
 use stbl_core_types::{
     decimal_converter::DecimalConverter,
     utils::{touch_instance, touch_persistent},
     BRIDGE_ROLE, LIST_MANAGER_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE,
 };
-use stellar_macros::default_impl;
+
 use stellar_tokens::fungible::{burnable::FungibleBurnable, Base, FungibleToken};
 
 use access_control::{impl_access_control_for, AccessControl};
@@ -206,9 +207,9 @@ impl FungibleToken for UsstToken {
     type ContractType = Base;
 
     // ✅ OVERRIDDEN
-    fn transfer(env: &Env, from: Address, to: Address, amount: i128) {
+    fn transfer(env: &Env, from: Address, to: MuxedAddress, amount: i128) {
         // ---- custom rules ----
-        is_address_blacklisted(&env, Some(&from), Some(&to));
+        is_address_blacklisted(&env, Some(&from), Some(&to.address()));
 
         // ---- call base implementation ----
         Base::transfer(env, &from, &to, amount);
@@ -255,8 +256,7 @@ impl FungibleToken for UsstToken {
 impl_access_control_for!(UsstToken);
 impl_pauser_for!(UsstToken, PAUSE_ROLE);
 
-#[default_impl]
-#[contractimpl]
+#[contractimpl(contracttrait)]
 impl FungibleBurnable for UsstToken {}
 
 mod test;

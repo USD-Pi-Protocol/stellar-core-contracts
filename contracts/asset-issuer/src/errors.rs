@@ -31,4 +31,5 @@ pub enum CustomContractError {
     UnauthorizedCaller = 417,
     IncorrectDepositAmount = 418,
     AssetIsNotInEmergencyStop = 419,
+    StakingValueMismatch = 420,
 }

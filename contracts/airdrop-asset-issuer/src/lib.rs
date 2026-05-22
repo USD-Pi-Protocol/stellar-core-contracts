@@ -542,6 +542,24 @@ impl AssetIssuerTrait for AssetIssuer {
         assert_eq!(token_ids.len() == stakes.len(), true);
         assert_eq!(token_ids.len() == flags.len(), true);
 
+        // Value conservation: total stake being disabled (burned positions)
+        // must equal total stake being enabled (new positions). Prevents the splitter
+        // role from forging or destroying staking value during a split/merge.
+        let mut disabled_total: u128 = 0;
+        let mut enabled_total: u128 = 0;
+        for index in 0..token_ids.len() {
+            let flag: bool = flags.get(index).unwrap();
+            let stake: u128 = stakes.get(index).unwrap();
+            if flag {
+                enabled_total += stake;
+            } else {
+                disabled_total += stake;
+            }
+        }
+        if disabled_total != enabled_total {
+            panic_with_error!(&env, CustomContractError::StakingValueMismatch);
+        }
+
         for index in 0..token_ids.len() {
             let token_id: u32 = token_ids.get(index).unwrap();
             let flag: bool = flags.get(index).unwrap();

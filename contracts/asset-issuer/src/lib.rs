@@ -189,12 +189,22 @@ impl AssetIssuer {
 
         let token_amount =
             DecimalConverter::convert_from_18_decimals(metadata.asset_value, token_decimals);
+
+        let balance_before = token_client.balance(&env.current_contract_address()) as u128;
+
         token_client.transfer_from(
             &env.current_contract_address(),
             &from,
             &env.current_contract_address(),
             &(DecimalConverter::convert_to_i128(&env, token_amount)),
         );
+
+        let balance_after = token_client.balance(&env.current_contract_address()) as u128;
+        let received = balance_after.saturating_sub(balance_before);
+        if received != token_amount {
+            panic_with_error!(&env, CustomContractError::IncorrectDepositAmount);
+        }
+
         // Calculate fee asset values
         let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
 

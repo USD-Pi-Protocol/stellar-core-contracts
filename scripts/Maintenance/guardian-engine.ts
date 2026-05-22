@@ -7,6 +7,7 @@ import { MultiContractDeployer, DeploymentConfig } from "./multi-contract-deploy
 import { DeploymentManager } from "./deployment-manager";
 
 dotenv.config();
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -18,7 +19,7 @@ if (!fs.existsSync(SNAPSHOT_DIR)) {
 
 // TTL Threshold Definitions (aligned with stbl-core-types/src/utils.rs)
 const INSTANCE_THRESHOLD = 100000;  // Bump if less than 100,000 ledgers remaining
-const PERSISTENT_THRESHOLD = 500000; // Bump if less than 500,000 ledgers remaining
+const PERSISTENT_THRESHOLD = 400000; // Bump if less than 400,000 ledgers remaining
 
 function bigintReplacer(key: string, value: any) {
     if (typeof value === 'bigint') {
@@ -84,7 +85,109 @@ async function main() {
     // ==========================================
     console.log("[1/3] Crawling & auditing current blockchain state...");
     const deployments = JSON.parse(fs.readFileSync(deploymentFilePath, "utf8"));
-    const contracts = deployments.deployments[tag].testnet;
+    const tagDeployments = deployments.deployments[tag]?.testnet || {};
+
+    // Define an object to hold the dynamically discovered contracts
+    const contracts: { [name: string]: { address: string } } = {};
+
+    let registerContractAddress = process.env.REGISTER_CONTRACT_ADDRESS || "";
+    if (!registerContractAddress) {
+        registerContractAddress = tagDeployments["RegisterContract"]?.address || "";
+    }
+
+    if (!registerContractAddress) {
+        throw new Error("RegisterContract address is missing! Specify REGISTER_CONTRACT_ADDRESS in .env or check deployments.json");
+    }
+
+    contracts["RegisterContract"] = { address: registerContractAddress };
+    console.log(`[Discovery] Starting dynamic contract discovery using RegisterContract: ${registerContractAddress}...`);
+
+    // 1. Fetch CoreContract, UsstToken, YldToken dynamically from RegisterContract
+    try {
+        const coreAddress = await multiContractDeployer.readContract(registerContractAddress, "fetch_core");
+        if (coreAddress) {
+            contracts["CoreContract"] = { address: coreAddress };
+            console.log(`  [OK] CoreContract dynamically discovered at: ${coreAddress}`);
+        }
+    } catch (e: any) {
+        console.error(`  [Warning] Failed to fetch CoreContract from Registry: ${e.message}`);
+    }
+
+    try {
+        const usstAddress = await multiContractDeployer.readContract(registerContractAddress, "fetch_usst_token");
+        if (usstAddress) {
+            contracts["UsstToken"] = { address: usstAddress };
+            console.log(`  [OK] UsstToken dynamically discovered at: ${usstAddress}`);
+        }
+    } catch (e: any) {
+        console.error(`  [Warning] Failed to fetch UsstToken from Registry: ${e.message}`);
+    }
+
+    try {
+        const yldAddress = await multiContractDeployer.readContract(registerContractAddress, "fetch_yld_token");
+        if (yldAddress) {
+            contracts["YldToken"] = { address: yldAddress };
+            console.log(`  [OK] YldToken dynamically discovered at: ${yldAddress}`);
+        }
+    } catch (e: any) {
+        console.error(`  [Warning] Failed to fetch YldToken from Registry: ${e.message}`);
+    }
+
+    // 2. Fetch all asset data and dynamically register RWA tokens, Issuers, Oracles, and Yield Distributors
+    let assetCounter = 0;
+    try {
+        const counterVal = await multiContractDeployer.readContract(registerContractAddress, "fetch_counter");
+        assetCounter = Number(counterVal);
+        console.log(`  [OK] Total dynamic assets recorded in Registry: ${assetCounter}`);
+    } catch (e: any) {
+        console.error(`  [Warning] Failed to fetch asset counter from Registry: ${e.message}`);
+    }
+
+    for (let id = 1; id <= assetCounter; id++) {
+        try {
+            const assetData: any = await multiContractDeployer.readContract(registerContractAddress, "fetch_asset_data", [nativeToScVal(id, { type: "u64" })]);
+            if (assetData) {
+                console.log(`  [Asset Discovery] Processing Asset ID ${id}: ${assetData.name || "Unnamed"}`);
+                
+                if (assetData.token) {
+                    const tokenName = assetData.name ? `${assetData.name}-Contract` : `MockRWA-Token-${id}`;
+                    contracts[tokenName] = { address: assetData.token };
+                    console.log(`    [OK] RWA Token for Asset ${id} discovered at: ${assetData.token}`);
+                }
+                if (assetData.issuer) {
+                    const issuerName = `Issuer-${id}-Contract`;
+                    contracts[issuerName] = { address: assetData.issuer };
+                    console.log(`    [OK] Issuer for Asset ${id} discovered at: ${assetData.issuer}`);
+                }
+                if (assetData.oracle) {
+                    const oracleName = `Oracle-${id}-Contract`;
+                    contracts[oracleName] = { address: assetData.oracle };
+                    console.log(`    [OK] Oracle for Asset ${id} discovered at: ${assetData.oracle}`);
+                }
+                if (assetData.reward_distributor) {
+                    const distributorName = `YieldDistributor-${id}-Contract`;
+                    contracts[distributorName] = { address: assetData.reward_distributor };
+                    console.log(`    [OK] YieldDistributor for Asset ${id} discovered at: ${assetData.reward_distributor}`);
+                }
+            }
+        } catch (e: any) {
+            console.error(`    [Warning] Failed to fetch asset data for ID ${id}: ${e.message}`);
+        }
+    }
+
+    // 3. Fill in standard infrastructural/governance contracts as fallback if present in deployment file
+    const infraKeys = ["PauserContract", "AccessControl", "ContractsUpgrader", "YldSplitter"];
+    for (const key of infraKeys) {
+        if (tagDeployments[key]?.address) {
+            contracts[key] = { address: tagDeployments[key].address };
+            console.log(`  [Infra Fallback] Loaded ${key} at: ${contracts[key].address}`);
+        }
+    }
+
+    // Override manager.getDeployment dynamically to use live discovered addresses
+    (manager as any).getDeployment = (tag: string, network: string, name: string) => {
+        return contracts[name] ? { address: contracts[name].address } : null;
+    };
 
     const archivedKeys: { name: string; contractAddress: string; keyNative: any; keyHex: string }[] = [];
     const activeStatesInfo: { [key: string]: { ttl: number; persistentKeys: { [subKey: string]: number } } } = {};
@@ -167,10 +270,46 @@ async function main() {
             console.error(`    [Warning] Failed to read Instance Storage: ${e.message}`);
         }
 
+        // Dynamic Token name, symbol, decimals, totalSupply and pause status metadata crawling
+        const metadata: any = {};
+        let isPausedStatus = "UNSUPPORTED";
+        if (instanceStatus === "LIVE") {
+            try {
+                const nameSc = await multiContractDeployer.readContract((data as any).address, "name");
+                if (nameSc !== null) metadata.name = String(nameSc);
+            } catch (e) {}
+            try {
+                const symbolSc = await multiContractDeployer.readContract((data as any).address, "symbol");
+                if (symbolSc !== null) metadata.symbol = String(symbolSc);
+            } catch (e) {}
+            try {
+                const decimalsSc = await multiContractDeployer.readContract((data as any).address, "decimals");
+                if (decimalsSc !== null) metadata.decimals = Number(decimalsSc);
+            } catch (e) {}
+            try {
+                const supplySc = await multiContractDeployer.readContract((data as any).address, "total_supply");
+                if (supplySc !== null) metadata.totalSupply = String(supplySc);
+            } catch (e) {}
+            try {
+                if (name === "YldToken") {
+                    const counterSc = await multiContractDeployer.readContract((data as any).address, "get_nft_counter");
+                    if (counterSc !== null) metadata.nftCounter = Number(counterSc);
+                }
+            } catch (e) {}
+            try {
+                const pausedSc = await multiContractDeployer.readContract((data as any).address, "is_paused");
+                if (pausedSc !== null) {
+                    isPausedStatus = pausedSc ? "PAUSED" : "ACTIVE";
+                }
+            } catch (e) {}
+        }
+
         const instanceSnapshot = {
             address: (data as any).address,
             status: instanceStatus,
             ttl: instanceTtl,
+            isPaused: isPausedStatus,
+            metadata: metadata,
             storage: instanceStorage
         };
         fs.writeFileSync(
@@ -226,6 +365,12 @@ async function main() {
                     durability: xdr.ContractDataDurability.persistent()
                 })).toXDR("base64");
 
+                let tokenUri = "";
+                try {
+                    const uriSc = await multiContractDeployer.readContract((data as any).address, "token_uri", [nativeToScVal(id, { type: "u32" })]);
+                    if (uriSc !== null) tokenUri = String(uriSc);
+                } catch (e) {}
+
                 const metaRes = entriesMap.get(metaKeyB64);
                 let isDisabled = false;
                 if (metaRes) {
@@ -236,9 +381,9 @@ async function main() {
                     isDisabled = nativeVal.is_disabled === true;
                     if (isDisabled) {
                         disabledNftIds.add(id);
-                        nftMetadataList.push({ id, ttl, value: nativeVal, isDisabled: true });
+                        nftMetadataList.push({ id, ttl, value: nativeVal, tokenUri, isDisabled: true });
                     } else {
-                        nftMetadataList.push({ id, ttl, value: nativeVal });
+                        nftMetadataList.push({ id, ttl, value: nativeVal, tokenUri });
                     }
                     activeStatesInfo[name].persistentKeys[`NftMetaData_${id}`] = ttl;
                 }
@@ -377,14 +522,16 @@ async function main() {
         }
     }
 
-    // PHASE 1.5: Dynamic USST User Balance Crawling & Auditing
+    // PHASE 1.5: Dynamic USST User Balance & Blacklist Crawling & Auditing
     const usstAddress = contracts["UsstToken"]?.address;
     if (usstAddress && activeUsers.size > 0) {
-        console.log(`\n  Dynamic Auditing: USST Token Holder Balances (${activeUsers.size} active wallets found)`);
-        const balanceKeys: xdr.LedgerKey[] = [];
+        console.log(`\n  Dynamic Auditing: USST Token Holder Balances and Blacklist status (${activeUsers.size} active wallets found)`);
+        const queryKeys: xdr.LedgerKey[] = [];
         const balanceMappings = new Map<string, string>(); // base64 -> userAddress
+        const blacklistMappings = new Map<string, string>(); // base64 -> userAddress
 
         for (const user of activeUsers) {
+            // 1. Balance Key
             const balKey = xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({
                 contract: new Address(usstAddress).toScAddress(),
                 key: xdr.ScVal.scvVec([
@@ -393,23 +540,49 @@ async function main() {
                 ]),
                 durability: xdr.ContractDataDurability.persistent()
             }));
-            balanceKeys.push(balKey);
+            queryKeys.push(balKey);
             balanceMappings.set(balKey.toXDR("base64"), user);
+
+            // 2. Blacklisted Key
+            const blackKey = xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({
+                contract: new Address(usstAddress).toScAddress(),
+                key: xdr.ScVal.scvVec([
+                    xdr.ScVal.scvSymbol("Blacklisted"),
+                    new Address(user).toScVal()
+                ]),
+                durability: xdr.ContractDataDurability.persistent()
+            }));
+            queryKeys.push(blackKey);
+            blacklistMappings.set(blackKey.toXDR("base64"), user);
         }
 
-        console.log(`    [Query] Batch querying ${balanceKeys.length} balance entries for UsstToken...`);
+        console.log(`    [Query] Batch querying ${queryKeys.length} ledger entries (balances & blacklists) for UsstToken...`);
         try {
-            const balEntries = await fetchLedgerEntriesInBatches(server, balanceKeys);
+            const entries = await fetchLedgerEntriesInBatches(server, queryKeys);
             const usstBalancesReport = [];
+            const usstBlacklistReport = [];
             
-            for (const [balKeyB64, entry] of balEntries.entries()) {
-                const user = balanceMappings.get(balKeyB64)!;
-                const ttl = entry.liveUntilLedgerSeq || 0;
-                const nativeVal = scValToNative(entry.val.contractData().val());
-                
-                usstBalancesReport.push({ user, ttl, balance: nativeVal });
-                if (activeStatesInfo["UsstToken"]) {
-                    activeStatesInfo["UsstToken"].persistentKeys[`Balance_${user}`] = ttl;
+            for (const [keyB64, entry] of entries.entries()) {
+                if (balanceMappings.has(keyB64)) {
+                    const user = balanceMappings.get(keyB64)!;
+                    const ttl = entry.liveUntilLedgerSeq || 0;
+                    const nativeVal = scValToNative(entry.val.contractData().val());
+                    
+                    usstBalancesReport.push({ user, ttl, balance: nativeVal });
+                    if (activeStatesInfo["UsstToken"]) {
+                        activeStatesInfo["UsstToken"].persistentKeys[`Balance_${user}`] = ttl;
+                    }
+                } else if (blacklistMappings.has(keyB64)) {
+                    const user = blacklistMappings.get(keyB64)!;
+                    const ttl = entry.liveUntilLedgerSeq || 0;
+                    const isBlacked = scValToNative(entry.val.contractData().val());
+                    
+                    if (isBlacked === true) {
+                        usstBlacklistReport.push({ user, ttl, isBlacklisted: true });
+                        if (activeStatesInfo["UsstToken"]) {
+                            activeStatesInfo["UsstToken"].persistentKeys[`Blacklisted_${user}`] = ttl;
+                        }
+                    }
                 }
             }
             
@@ -418,15 +591,28 @@ async function main() {
                 fs.mkdirSync(usstFolder, { recursive: true });
             }
             fs.writeFileSync(path.join(usstFolder, "USER_BALANCES.json"), JSON.stringify(usstBalancesReport, bigintReplacer, 2));
-            console.log(`    [OK] Audited and recorded ${usstBalancesReport.length} active USST user balances.`);
+            fs.writeFileSync(path.join(usstFolder, "USER_BLACKLIST.json"), JSON.stringify(usstBlacklistReport, bigintReplacer, 2));
+            console.log(`    [OK] Audited USST balances: recorded ${usstBalancesReport.length} active holders.`);
+            console.log(`    [OK] Audited USST blacklists: recorded ${usstBlacklistReport.length} blacklisted wallets.`);
         } catch (e: any) {
-            console.error(`    [Warning] Failed to batch crawl USST balance entries: ${e.message}`);
+            console.error(`    [Warning] Failed to batch crawl USST entries: ${e.message}`);
         }
     }
 
     // PHASE 1.6: Dynamic Access Control Role Auditing
     console.log(`\n  Dynamic Auditing: Access Control Roles Across All Active Contracts...`);
-    const standardRoles = ["DEFAULT_ADMIN_ROLE", "UPGRADER_ROLE", "MINTER_ROLE", "PAUSER_ROLE", "ORACLE_ROLE", "KEEPER_ROLE"];
+    const standardRoles = [
+        "DEFAULT_ADMIN_ROLE",
+        "BRIDGE_ROLE",
+        "PAUSE_ROLE",
+        "MINTER_ROLE",
+        "LIST_MANAGER_ROLE",
+        "REGISTER_ROLE",
+        "UPGRADER_ROLE",
+        "EMERGENCY_ROLE",
+        "YLD_SPLITTER_ROLE",
+        "YIELD_DISTRIBUTOR_ROLE"
+    ];
     const roleKeys: xdr.LedgerKey[] = [];
     const roleMappings = new Map<string, { contractName: string, role: string, account: string }>();
 
@@ -698,7 +884,7 @@ async function main() {
             }
         }
 
-        console.log("\nSECTION 3.5: USST User Balance Key Protections");
+        console.log("\nSECTION 3.5: USST User Balance and Blacklist Key Protections");
         const usstDep = manager.getDeployment(tag, network, "UsstToken");
         if (usstDep) {
             const activeBalances = Object.keys(activeStatesInfo["UsstToken"]?.persistentKeys || {}).filter(k => k.startsWith("Balance_"));
@@ -714,6 +900,23 @@ async function main() {
                         if (ok) updatePersistentTTLInMemory("UsstToken", key);
                     } catch (err: any) {
                         console.log(`    [Warning] Balance touch for ${user} skipped or failed: ${err.message}`);
+                    }
+                }
+            }
+
+            const activeBlacklists = Object.keys(activeStatesInfo["UsstToken"]?.persistentKeys || {}).filter(k => k.startsWith("Blacklisted_"));
+            console.log(`  Auditing ${activeBlacklists.length} active USST blacklisted wallets...`);
+            for (const key of activeBlacklists) {
+                const user = key.replace("Blacklisted_", "");
+                const touchBlack = shouldTouchPersistent("UsstToken", key);
+                if (touchBlack) {
+                    try {
+                        console.log(`  Bumping USST blacklist key for active user: ${user.slice(0, 8)}...`);
+                        const arg = [new Address(user).toScVal()];
+                        const ok = await multiContractDeployer.invokeContract(usstDep.address, "is_blacklisted", arg);
+                        if (ok) updatePersistentTTLInMemory("UsstToken", key);
+                    } catch (err: any) {
+                        console.log(`    [Warning] Blacklist touch for ${user} skipped or failed: ${err.message}`);
                     }
                 }
             }

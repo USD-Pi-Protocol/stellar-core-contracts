@@ -218,6 +218,7 @@ impl FungibleToken for UsstToken {
     // ✅ OVERRIDDEN
     fn transfer_from(env: &Env, spender: Address, from: Address, to: Address, amount: i128) {
         // ---- custom rules ----
+        is_address_blacklisted(&env, Some(&spender), None);
         is_address_blacklisted(&env, Some(&from), Some(&to));
 
         // ---- call base implementation ----
@@ -237,6 +238,8 @@ impl FungibleToken for UsstToken {
     }
 
     fn approve(env: &Env, owner: Address, spender: Address, amount: i128, live_until_ledger: u32) {
+        // new allowances — prevents indirect USST movement after blacklisting.
+        is_address_blacklisted(&env, Some(&owner), Some(&spender));
         Base::approve(env, &owner, &spender, amount, live_until_ledger)
     }
 
@@ -256,7 +259,22 @@ impl FungibleToken for UsstToken {
 impl_access_control_for!(UsstToken);
 impl_pauser_for!(UsstToken, PAUSE_ROLE);
 
+// ✅ OVERRIDDEN — explicit impl so burn paths enforce blacklist + pause
 #[contractimpl(contracttrait)]
-impl FungibleBurnable for UsstToken {}
+impl FungibleBurnable for UsstToken {
+    // ✅ OVERRIDDEN
+    fn burn(env: &Env, from: Address, amount: i128) {
+        Pauser::when_not_paused(env);
+        is_address_blacklisted(env, Some(&from), None);
+        Base::burn(env, &from, amount);
+    }
+
+    // ✅ OVERRIDDEN
+    fn burn_from(env: &Env, spender: Address, from: Address, amount: i128) {
+        Pauser::when_not_paused(env);
+        is_address_blacklisted(env, Some(&spender), Some(&from));
+        Base::burn_from(env, &spender, &from, amount);
+    }
+}
 
 mod test;

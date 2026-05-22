@@ -695,9 +695,10 @@ impl AssetIssuerTrait for AssetIssuer {
         let asset_id = get_asset_id(&env);
         let asset: AssetDefinition = reg_client.fetch_asset_data(&asset_id).unwrap();
 
-        if asset.is_active() {
-            panic_with_error!(&env, CustomContractError::AssetIsActive);
+        if !asset.is_in_emergency_stop() {
+            panic_with_error!(&env, CustomContractError::AssetIsNotInEmergencyStop);
         }
+
         let vault: VaultStruct = get_vault_data(&env);
 
         let total_fees =

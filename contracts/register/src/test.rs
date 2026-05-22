@@ -335,3 +335,58 @@ fn test_contract_access_control() {
         true
     );
 }
+
+#[test]
+fn test_asset_status_lifecycle() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let admin = Address::from_str(&env, DEPLOYER);
+    let yld = Address::from_str(&env, YLD);
+    let usst = Address::from_str(&env, USST);
+
+    let contract_id = env.register(StblRegister, (admin.clone(), yld.clone(), usst.clone()));
+    let client = StblRegisterClient::new(&env, &contract_id);
+
+    // add asset
+    let name = String::from_str(&env, "ASSET");
+    let desc = String::from_str(&env, "asset desc");
+    let id = client.add_asset(&admin, &name, &desc, &1, &1u32, &false);
+
+    // setup asset with valid addresses
+    let addr = Address::from_str(&env, DEPLOYER);
+    let addrs: Vec<Address> = vec![&env, addr.clone(), addr.clone(), addr.clone(), addr.clone()];
+
+    let fees = vec![&env, 0u128, 0u128, 0u128, 0u128];
+
+    client.setup_asset(
+        &admin,
+        &id,
+        &addrs,
+        &10u128,
+        &1_000_000u128,
+        &fees,
+        &100u64,
+        &50u64,
+        &Bytes::new(&env),
+    );
+
+    // fetch asset and verify fields
+    let asset = client.fetch_asset_data(&id).expect("asset exists");
+    assert_eq!(asset.status, AssetStatus::Enabled);
+
+    client.disable_asset(&admin, &id);
+    let asset = client.fetch_asset_data(&id).expect("asset exists");
+    assert_eq!(asset.status, AssetStatus::Disabled);
+
+    client.enable_asset(&admin, &id);
+    let asset = client.fetch_asset_data(&id).expect("asset exists");
+    assert_eq!(asset.status, AssetStatus::Enabled);
+
+    client.emergency_stop_asset(&admin, &id);
+    let asset = client.fetch_asset_data(&id).expect("asset exists");
+    assert_eq!(asset.status, AssetStatus::EmergencyStop);
+
+    assert_eq!(client.try_disable_asset(&admin, &id).is_err(), true);
+    assert_eq!(client.try_enable_asset(&admin, &id).is_err(), true);
+}

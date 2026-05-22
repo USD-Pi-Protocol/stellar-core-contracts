@@ -254,6 +254,10 @@ impl AssetDefinition {
         self.status == AssetStatus::Enabled
     }
 
+    pub fn is_in_emergency_stop(&self) -> bool {
+        self.status == AssetStatus::EmergencyStop
+    }
+
     /// Calculate yield fees: returns (net_amount, yield_fee)
     pub fn calculate_yield_fee(&self, amount: u128) -> (u128, u128) {
         let fee = (amount.saturating_mul(self.yield_fees)) / FEES_CONSTANT;

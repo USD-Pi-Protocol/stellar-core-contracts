@@ -30,4 +30,5 @@ pub enum CustomContractError {
     UncollectedFeesExist = 416,
     UnauthorizedCaller = 417,
     IncorrectDepositAmount = 418,
+    AssetIsNotInEmergencyStop = 419,
 }

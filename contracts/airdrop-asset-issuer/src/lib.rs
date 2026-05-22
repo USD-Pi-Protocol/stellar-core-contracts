@@ -18,7 +18,9 @@ use stbl_core_interfaces::{
     yield_distributor::YieldDistributorClient, yld_token::YldTokenClient,
 };
 use stbl_core_types::{
-    asset_definition::{AssetDefinition, ContractType, VaultStruct, YLDMetadata, FEES_CONSTANT},
+    asset_definition::{
+        AssetDefinition, AssetType, ContractType, VaultStruct, YLDMetadata, FEES_CONSTANT,
+    },
     decimal_converter::DecimalConverter,
     utils::touch_instance,
     EMERGENCY_ROLE, SPLITTER_ROLE, UPGRADER_ROLE, YD_ROLE,
@@ -120,6 +122,9 @@ impl AssetIssuer {
         let asset: AssetDefinition = Self::fetch_asset_data(&env);
         if asset.contract_type != ContractType::DLT && asset.contract_type != ContractType::DPT {
             panic_with_error!(&env, CustomContractError::InvalidContractType);
+        }
+        if asset.asset_type != AssetType::ERC20 {
+            panic_with_error!(&env, CustomContractError::InvalidAsset);
         }
     }
 

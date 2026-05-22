@@ -7,13 +7,13 @@ edition = "2021"
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
-soroban-sdk = { workspace = true }
-access-control = { path = "../../libraries/access-control" }
-stbl-core-interfaces = { path = "../../libraries/stbl-core-interfaces" }
-stbl-core-types = { path = "../../libraries/stbl-core-types" }
+soroban-sdk             = { workspace = true }
+access-control          = { workspace = true }
+stbl-core-interfaces    = { workspace = true }
+stbl-core-types         = { workspace = true }
 
 [dev-dependencies]
-soroban-sdk = { workspace = true, features = ["testutils"] }
+soroban-sdk             = { workspace = true, features = ["testutils"] }
 
 [features]
 default = []

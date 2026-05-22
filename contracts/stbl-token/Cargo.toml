@@ -7,16 +7,16 @@ edition = "2021"
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
-soroban-sdk = { workspace = true }
-stellar-tokens  = { workspace = true }
-stellar-macros = { workspace = true }
+soroban-sdk             = { workspace = true }
+stellar-tokens          = { workspace = true }
+stellar-macros          = { workspace = true }
 
-access-control = { path = "../../libraries/access-control" }
-pauser = { path = "../../libraries/pauser" }
-stbl-core-types = { path = "../../libraries/stbl-core-types" }
+access-control          = { workspace = true }
+pauser                  = { workspace = true }
+stbl-core-types         = { workspace = true }
 
 [dev-dependencies]
-soroban-sdk = { workspace = true, features = ["testutils"] }
+soroban-sdk             = { workspace = true, features = ["testutils"] }
 
 [features]
 default = []

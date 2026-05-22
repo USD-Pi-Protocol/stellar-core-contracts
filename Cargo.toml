@@ -27,10 +27,29 @@ resolver = "2"
 # WORKSPACE DEPENDENCIES — Single source of truth for versions
 # ============================================================
 [workspace.dependencies]
-soroban-sdk = { version = "25.3.0", default-features = false }
-stellar-tokens = { version = "0.7.1", default-features = false }
-stellar-macros = { version = "0.7.1", default-features = false }
+soroban-sdk             = { version = "25.3.0", default-features = false }
+stellar-tokens          = { version = "0.7.1", default-features = false }
+stellar-macros          = { version = "0.7.1", default-features = false }
 
+# --- Internal Libraries ---
+access-control         = { path = "libraries/access-control" }
+pauser                 = { path = "libraries/pauser" }
+stbl-core-interfaces   = { path = "libraries/stbl-core-interfaces" }
+stbl-core-types        = { path = "libraries/stbl-core-types" }
+
+# --- Internal Contracts (needed by integration-tests or cross-contract) ---
+stbl-core              = { path = "contracts/core" }
+register               = { path = "contracts/register" }
+stbl-token             = { path = "contracts/stbl-token" }
+usst-token             = { path = "contracts/usst-token" }
+yld-token              = { path = "contracts/yld-token" }
+yld-splitter           = { path = "contracts/yld-splitter" }
+airdrop-asset-issuer   = { path = "contracts/airdrop-asset-issuer" }
+asset-issuer           = { path = "contracts/asset-issuer" }
+asset-oracle           = { path = "contracts/asset-oracle" }
+asset-yield-distributor = { path = "contracts/asset-yield-distributor" }
+contracts-upgrader     = { path = "contracts/contracts-upgrader" }
+rwa-oracle             = { path = "mock/rwa-oracle" }
 
 # ============================================================
 # RELEASE PROFILE

@@ -855,6 +855,8 @@ impl AssetIssuerTrait for AssetIssuer {
             &total_stake,
         );
 
+        yld.disable_nft(&env.current_contract_address(), &token_id);
+
         env.events().publish_event(&WithdrawAssetTreasuryEvent {
             treasury,
             token_id,

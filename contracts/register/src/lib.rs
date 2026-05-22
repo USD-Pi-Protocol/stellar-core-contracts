@@ -388,6 +388,10 @@ impl StblRegisterTrait for StblRegister {
             panic_with_error!(&env, CustomContractError::AssetNotEnabled);
         }
 
+        if limit == 0 || min_deposit_amount >= limit {
+            panic_with_error!(&env, CustomContractError::InvalidLimitConfig);
+        }
+
         asset.limit = limit;
         asset.min_deposit_amount = min_deposit_amount;
         set_asset(&env, &asset);

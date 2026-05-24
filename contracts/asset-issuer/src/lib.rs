@@ -576,14 +576,9 @@ impl AssetIssuerTrait for AssetIssuer {
 
         let decimal_adjusted_total_fees =
             DecimalConverter::convert_from_18_decimals(total_fees, token_decimals);
-        token_client.transfer(
-            &env.current_contract_address(),
-            &treasury,
-            &(DecimalConverter::convert_to_i128(&env, decimal_adjusted_total_fees)),
-        );
 
         env.events().publish_event(&FeesWithdrawnEvent {
-            treasury,
+            treasury: treasury.clone(),
             deposit_fees: vault.deposit_fees,
             withdraw_fees: vault.withdraw_fees,
             yield_fees: vault.yield_fees,
@@ -596,7 +591,11 @@ impl AssetIssuerTrait for AssetIssuer {
         vault.withdraw_fees = 0;
         vault.yield_fees = 0;
         vault.insurance_fees = 0;
-
+        token_client.transfer(
+            &env.current_contract_address(),
+            &treasury,
+            &(DecimalConverter::convert_to_i128(&env, decimal_adjusted_total_fees)),
+        );
         set_vault_data(&env, &vault);
     }
 

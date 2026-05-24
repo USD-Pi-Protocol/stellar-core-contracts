@@ -14,4 +14,5 @@ pub enum CustomContractError {
     PriceFeedUnavailable = 505,
     OracleAlreadyEnabled = 506,
     OracleAlreadyDisabled = 507,
+    OracleFutureTimestamp = 508,
 }

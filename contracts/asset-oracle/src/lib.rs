@@ -246,6 +246,11 @@ impl OracleTrait for AssetOracle {
         let threshold = get_price_threshold(&env);
         let now = env.ledger().timestamp();
 
+        // Reject future timestamps — a clock/config mistake or faulty
+        // adapter should not silently extend a price's validity window.
+        if timestamp > now {
+            panic_with_error!(&env, CustomContractError::OracleFutureTimestamp);
+        }
         // Stale price check
         if timestamp + threshold <= now {
             panic_with_error!(&env, CustomContractError::OracleStalePrice);

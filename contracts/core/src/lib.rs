@@ -149,6 +149,10 @@ impl StblCoreTrait for StblCore {
             panic_with_error!(&env, CustomContractError::UnauthorizedIssuer);
         }
 
+        if !asset_data.is_active() {
+            panic_with_error!(&env, CustomContractError::AssetNotActive);
+        }
+
         // Check deposit limit via registry.isDepositLimitReached(_id, amount)
         let limit_reached: bool =
             stbl_register_client.is_deposit_limit_reached(&meta.asset_id, &meta.stable_value_net);
@@ -202,6 +206,10 @@ impl StblCoreTrait for StblCore {
 
         if !asset_data.is_issuer(&caller) {
             panic_with_error!(&env, CustomContractError::UnauthorizedIssuer);
+        }
+
+        if !asset_data.is_active() {
+            panic_with_error!(&env, CustomContractError::AssetNotActive);
         }
 
         // burn USST and YLD

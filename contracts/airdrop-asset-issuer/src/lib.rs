@@ -693,12 +693,12 @@ impl AssetIssuerTrait for AssetIssuer {
         vault.withdraw_fees = 0;
         vault.yield_fees = 0;
         vault.insurance_fees = 0;
+        set_vault_data(&env, &vault);
         token_client.transfer(
             &env.current_contract_address(),
             &treasury,
             &(DecimalConverter::convert_to_i128(&env, decimal_adjusted_total_fees)),
         );
-        set_vault_data(&env, &vault);
     }
 
     //////////////////////////////////////////////////////

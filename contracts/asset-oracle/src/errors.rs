@@ -15,4 +15,6 @@ pub enum CustomContractError {
     OracleAlreadyEnabled = 506,
     OracleAlreadyDisabled = 507,
     OracleFutureTimestamp = 508,
+    OracleInvalidDecimals = 509,
+    OracleInvalidThreshold = 510,
 }

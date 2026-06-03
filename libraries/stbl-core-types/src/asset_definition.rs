@@ -193,6 +193,7 @@ pub struct AssetDefinition {
     pub description: String,
     pub asset_type: AssetType,
     pub contract_type: ContractType,
+    pub decimals: u32,
     pub is_aggregated: bool,
     pub status: AssetStatus,
 

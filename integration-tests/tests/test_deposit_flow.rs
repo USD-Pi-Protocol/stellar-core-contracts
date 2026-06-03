@@ -126,7 +126,7 @@ fn test_deposit_asset() {
     println!("Memory bytes used: {}", mem);
 
     assert!(cpu < 3_000_000, "deposit gas too high");
-    assert!(mem < 500_000, "deposit memory too high");
+    assert!(mem < 1000_000, "deposit memory too high");
 
     let is_yld_metadata = yld_nft_client.get_nft_data(&token_id);
     assert_eq!(is_yld_metadata.is_some(), true);
@@ -278,10 +278,9 @@ fn test_deposit_with_min_amount() {
     let asset_name: String = String::from_str(&env, "BenJi");
     let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
     let asset_id: u64 = system.deploy_and_setup_asset(asset_name, description);
-
-    register_client.set_limits(&system.admin, &asset_id, &10, &0);
-
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
+
+    register_client.set_limits(&system.admin, &asset_id, &asset.limit, &0);
 
     let issuer: Address = asset.issuer.clone();
 

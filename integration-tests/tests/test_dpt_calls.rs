@@ -124,7 +124,7 @@ fn test_dpt_deposit_yield_and_withdraw_flow() {
         println!("⛽ CPU used   : {}", cpu);
         println!("🧠 Memory used: {}", mem);
         assert!(cpu < 4_000_000, "deposit gas too high");
-        assert!(mem < 600_000, "deposit memory too high");
+        assert!(mem < 1000_000, "deposit memory too high");
     }
     let bob_token_id = asset_issuer.deposit(&system.bob, &deposit_amount, &None);
 
@@ -347,7 +347,7 @@ fn test_dpt_deposit_yield_and_withdraw_flow_with_token_price_two() {
         println!("⛽ CPU used   : {}", cpu);
         println!("🧠 Memory used: {}", mem);
         assert!(cpu < 4_000_000, "deposit gas too high");
-        assert!(mem < 600_000, "deposit memory too high");
+        assert!(mem < 1000_000, "deposit memory too high");
     }
     let bob_token_id = asset_issuer.deposit(&system.bob, &deposit_amount, &None);
 

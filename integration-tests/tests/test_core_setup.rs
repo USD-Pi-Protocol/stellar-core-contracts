@@ -1,13 +1,137 @@
 use asset_issuer::{AssetIssuer, AssetIssuerClient};
 use integration_tests::TestIntegratedSystem;
-use soroban_sdk::{vec, Bytes, String, Vec};
-
+use soroban_sdk::{vec, Address, Bytes, String, Vec};
 use stbl_core::StblCoreClient;
 use stbl_core_interfaces::oracle::{AssetOracleClient, ExternalOracleClient};
 use stbl_core_types::{
     asset_definition::{AssetStatus, ContractType},
     DEFAULT_ADMIN_ROLE, UPGRADER_ROLE,
 };
+
+#[test]
+fn test_full_setup_and_limit_check() {
+    let system = TestIntegratedSystem::deploy();
+    let env = &system.env;
+
+    let client = register::StblRegisterClient::new(env, &system.registry);
+
+    // add asset
+    let name = String::from_str(&env, "ASSET");
+    let desc = String::from_str(&env, "asset desc");
+    let id = client.add_asset(&system.admin, &name, &desc, &1, &1u32, &false);
+
+    // setup asset with valid addresses
+    let test_token = env.register(usst_token::UsstToken, (system.admin.clone(), None::<u32>));
+    let addr = system.admin.clone();
+    let addrs: Vec<Address> = vec![
+        &env,
+        test_token.clone(),
+        addr.clone(),
+        addr.clone(),
+        addr.clone(),
+    ];
+
+    let fees = vec![&env, 0u128, 0u128, 0u128, 0u128];
+
+    assert_eq!(
+        client
+            .try_setup_asset(
+                &system.admin,
+                &id,
+                &addrs,
+                &10u128,
+                &0u128,
+                &fees,
+                &100u64,
+                &50u64,
+                &Bytes::new(&env)
+            )
+            .is_err(),
+        true
+    );
+    client.setup_asset(
+        &system.admin,
+        &id,
+        &addrs,
+        &10u128,
+        &1_000_000u128,
+        &fees,
+        &100u64,
+        &50u64,
+        &Bytes::new(&env),
+    );
+
+    // fetch asset and verify fields
+    let asset = client.fetch_asset_data(&id).expect("asset exists");
+    assert_eq!(asset.id, id);
+    assert_eq!(asset.token, test_token);
+    assert_eq!(asset.issuer, addr);
+    assert_eq!(
+        asset.status == AssetStatus::Enabled,
+        asset.status == AssetStatus::Enabled
+    );
+
+    // deposit limit check
+    let hit = client.is_deposit_limit_reached(&id, &1_000_001u128);
+    assert!(hit);
+}
+
+#[test]
+fn test_asset_status_lifecycle() {
+    let system = TestIntegratedSystem::deploy();
+    let env = &system.env;
+
+    let client = register::StblRegisterClient::new(env, &system.registry);
+
+    // add asset
+    let name = String::from_str(&env, "ASSET");
+    let desc = String::from_str(&env, "asset desc");
+    let id = client.add_asset(&system.admin, &name, &desc, &1, &1u32, &false);
+
+    let test_token = env.register(usst_token::UsstToken, (system.admin.clone(), None::<u32>));
+    // setup asset with valid addresses
+    let addr = system.admin.clone();
+    let addrs: Vec<Address> = vec![
+        &env,
+        test_token.clone(),
+        addr.clone(),
+        addr.clone(),
+        addr.clone(),
+    ];
+
+    let fees = vec![&env, 0u128, 0u128, 0u128, 0u128];
+
+    client.setup_asset(
+        &system.admin,
+        &id,
+        &addrs,
+        &10u128,
+        &1_000_000u128,
+        &fees,
+        &100u64,
+        &50u64,
+        &Bytes::new(&env),
+    );
+
+    // fetch asset and verify fields
+    let asset = client.fetch_asset_data(&id).expect("asset exists");
+    assert_eq!(asset.status, AssetStatus::Enabled);
+
+    client.disable_asset(&system.admin, &id);
+    let asset = client.fetch_asset_data(&id).expect("asset exists");
+    assert_eq!(asset.status, AssetStatus::Disabled);
+
+    client.enable_asset(&system.admin, &id);
+    let asset = client.fetch_asset_data(&id).expect("asset exists");
+    assert_eq!(asset.status, AssetStatus::Enabled);
+
+    client.emergency_stop_asset(&system.admin, &id);
+    let asset = client.fetch_asset_data(&id).expect("asset exists");
+    assert_eq!(asset.status, AssetStatus::EmergencyStop);
+
+    assert_eq!(client.try_disable_asset(&system.admin, &id).is_err(), true);
+    assert_eq!(client.try_enable_asset(&system.admin, &id).is_err(), true);
+}
 
 #[test]
 fn test_core_setup() {

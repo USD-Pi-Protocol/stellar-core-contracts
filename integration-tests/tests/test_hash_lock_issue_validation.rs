@@ -135,5 +135,9 @@ fn test_h2_and_l5_issues() {
     assert_eq!(yld_owner_of, system.alice);
     assert_eq!(yld_metadata.is_disabled, true);
 
-    assert_eq!(yld.try_transfer(&system.alice, &system.bob, &alice_token_id).is_err(), true);
+    assert_eq!(
+        yld.try_transfer(&system.alice, &system.bob, &alice_token_id)
+            .is_err(),
+        true
+    );
 }

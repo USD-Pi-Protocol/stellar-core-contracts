@@ -190,7 +190,7 @@ impl AssetIssuer {
         let token = asset.token.clone();
         let token_client = UsstTokenClient::new(&env, &token);
 
-        let token_decimals = token_client.decimals();
+        let token_decimals = asset.decimals;
 
         let token_amount =
             DecimalConverter::convert_from_18_decimals(metadata.asset_value, token_decimals);
@@ -277,7 +277,7 @@ impl AssetIssuer {
         // Transfer out
         let token = asset.token.clone();
         let token_client = UsstTokenClient::new(&env, &token);
-        let token_decimals = token_client.decimals();
+        let token_decimals = asset.decimals;
 
         let withdraw_amount =
             DecimalConverter::convert_from_18_decimals(withdraw_asset_value, token_decimals);
@@ -444,8 +444,7 @@ impl AssetIssuer {
         meta.is_disabled = false;
         meta.deposit_timestamp = env.ledger().timestamp();
 
-        let token_client = UsstTokenClient::new(env, &asset.token);
-        let token_decimals = token_client.decimals();
+        let token_decimals = asset.decimals;
         meta.asset_value = DecimalConverter::normalize_to_decimals_18(asset_value, token_decimals);
 
         // Snapshot fee struct from asset
@@ -518,7 +517,7 @@ impl AssetIssuerTrait for AssetIssuer {
         let distributor_client = YieldDistributorClient::new(&env, &distributor);
 
         let token_client = UsstTokenClient::new(&env, &asset.token);
-        let token_decimals = token_client.decimals();
+        let token_decimals = asset.decimals;
 
         let decimal_adjusted_yield_asset_value =
             DecimalConverter::convert_from_18_decimals(yield_asset, token_decimals);
@@ -572,7 +571,7 @@ impl AssetIssuerTrait for AssetIssuer {
         }
 
         let token_client = UsstTokenClient::new(&env, &asset.token);
-        let token_decimals = token_client.decimals();
+        let token_decimals = asset.decimals;
 
         let decimal_adjusted_total_fees =
             DecimalConverter::convert_from_18_decimals(total_fees, token_decimals);

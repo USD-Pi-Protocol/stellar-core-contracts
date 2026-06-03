@@ -330,6 +330,10 @@ impl StblRegisterTrait for StblRegister {
         {
             panic_with_error!(&env, CustomContractError::InvalidAddress);
         }
+        let min_deposit_amount = 1;
+        if min_deposit_amount >= limit {
+            panic_with_error!(&env, CustomContractError::InvalidLimitConfig);
+        }
 
         asset.token = contract_addr;
         asset.issuer = issuance_addr;
@@ -338,6 +342,7 @@ impl StblRegisterTrait for StblRegister {
         asset.status = AssetStatus::Enabled;
         asset.cut = cut;
         asset.limit = limit;
+        asset.min_deposit_amount = min_deposit_amount;
         asset.deposit_fees = deposit_fee;
         asset.withdraw_fees = withdraw_fee;
         asset.yield_fees = yield_fee;
@@ -347,8 +352,7 @@ impl StblRegisterTrait for StblRegister {
         asset.additional_buffer = additional_bytes;
 
         set_asset(&env, &asset);
-        env.events()
-            .publish_event(&SetupAssetEvent { id: id, asset });
+        env.events().publish_event(&SetupAssetEvent { id, asset });
     }
 
     fn set_cut(env: Env, caller: Address, id: u64, cut: u128) {

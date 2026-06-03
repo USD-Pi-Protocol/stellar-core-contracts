@@ -154,6 +154,22 @@ fn test_full_setup_and_limit_check() {
 
     let fees = vec![&env, 0u128, 0u128, 0u128, 0u128];
 
+    assert_eq!(
+        client
+            .try_setup_asset(
+                &admin,
+                &id,
+                &addrs,
+                &10u128,
+                &0u128,
+                &fees,
+                &100u64,
+                &50u64,
+                &Bytes::new(&env)
+            )
+            .is_err(),
+        true
+    );
     client.setup_asset(
         &admin,
         &id,

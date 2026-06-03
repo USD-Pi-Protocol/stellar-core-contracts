@@ -11,7 +11,7 @@ use stbl_core::StblCore;
 use stbl_core_interfaces::{
     access_control::AccessControlClient, oracle::ExternalOracleClient, stbl_token::StblTokenClient,
 };
-use stbl_core_types::MINTER_ROLE;
+use stbl_core_types::{ISSUER_ROLE, MINTER_ROLE};
 
 #[derive(Clone)]
 pub struct TestIntegratedSystem {
@@ -196,5 +196,14 @@ impl TestIntegratedSystem {
         let token_client = AccessControlClient::new(env, token_address);
 
         token_client.grant_role(&admin, minter, &String::from_str(env, MINTER_ROLE));
+    }
+
+    pub fn grant_issuer_role(&self, yld_address: &Address, issuer: &Address) {
+        let env = &self.env;
+
+        let admin = Address::from_str(&env, ADMIN);
+        let token_client = AccessControlClient::new(env, yld_address);
+
+        token_client.grant_role(&admin, issuer, &String::from_str(env, ISSUER_ROLE));
     }
 }

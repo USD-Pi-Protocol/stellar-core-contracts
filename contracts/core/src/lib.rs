@@ -223,6 +223,13 @@ impl StblCoreTrait for StblCore {
 
         let yld = get_yld_address(&env);
         let yld_token_client = YldTokenClient::new(&env, &yld);
+        let is_nft_exists = yld_token_client.get_nft_data(&token_id);
+        if is_nft_exists.is_none() {
+            panic_with_error!(&env, CustomContractError::AssetNotFound);
+        }
+        let yld_metadata: YLDMetadata = is_nft_exists.unwrap();
+        assert_eq!(yld_metadata.asset_id, asset_id);
+        assert_eq!(yld_metadata.stable_value_net, value);
         let _: () = yld_token_client.burn(&env.current_contract_address(), &from, &token_id);
 
         // decrement deposits

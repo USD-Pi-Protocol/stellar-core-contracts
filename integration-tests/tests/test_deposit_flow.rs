@@ -42,7 +42,7 @@ fn test_deposit_asset() {
     let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
     // 1️⃣ Add asset
     let asset_id: u64 =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &2, &true);
     assert_eq!(asset_id, 1);
 
     // --- Asset contracts ---
@@ -317,7 +317,7 @@ fn test_asset_decimal_normalization() {
     let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
     // 1️⃣ Add asset
     let asset_id: u64 =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &2, &true);
     assert_eq!(asset_id, 1);
 
     // --- Asset contracts ---
@@ -492,7 +492,7 @@ fn test_fuzz_deposit_calls() {
     let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
     // 1️⃣ Add asset
     let asset_id: u64 =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &2, &true);
     assert_eq!(asset_id, 1);
 
     // --- Asset contracts ---
@@ -644,7 +644,7 @@ fn test_fuzz_deposit_calls_on_new_issuer() {
     let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
     // 1️⃣ Add asset
     let asset_id: u64 =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &2, &true);
     assert_eq!(asset_id, 1);
 
     // --- Asset contracts ---

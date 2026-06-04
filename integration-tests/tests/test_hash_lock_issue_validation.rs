@@ -23,7 +23,7 @@ fn test_h2_and_l5_issues() {
     let asset_name = String::from_str(env, "BenJi");
     let description = String::from_str(env, "Franklin OnChain U.S. Government Money Fund");
 
-    let contract_type: u32 = ContractType::DLT.get_code();
+    let contract_type: u32 = ContractType::DPT.get_code();
     let asset_type: u32 = AssetType::ERC20.get_code();
     let asset_id = register_client.add_asset(
         &system.admin,
@@ -121,23 +121,6 @@ fn test_h2_and_l5_issues() {
     assert_eq!(yld_metadata.is_disabled, false);
     assert_eq!(
         current_ledger_timestamp - yld_metadata.deposit_timestamp > duration,
-        true
-    );
-
-    // Call Admin Withdraw
-    let treasury_before = benji_token_client.balance(&system.treasury);
-    asset_issuer.withdraw_expired(&system.treasury, &alice_token_id);
-    println!("Admin Called Expired Withdraw on Alice's YLD");
-    assert!(benji_token_client.balance(&system.treasury) > treasury_before);
-
-    let yld_metadata = yld.get_nft_data(&alice_token_id).unwrap();
-    let yld_owner_of = yld.owner_of(&alice_token_id);
-    assert_eq!(yld_owner_of, system.alice);
-    assert_eq!(yld_metadata.is_disabled, true);
-
-    assert_eq!(
-        yld.try_transfer(&system.alice, &system.bob, &alice_token_id)
-            .is_err(),
         true
     );
 }

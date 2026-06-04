@@ -32,7 +32,7 @@ fn test_deposit_yield_and_withdraw_flow() {
     let description = String::from_str(env, "Franklin OnChain U.S. Government Money Fund");
 
     let asset_id =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &2, &true);
     assert_eq!(asset_id, 1);
 
     // ======================================================
@@ -232,7 +232,7 @@ fn test_issuer_emergency_flow() {
     let description = String::from_str(env, "Franklin OnChain U.S. Government Money Fund");
 
     let asset_id =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &2, &true);
     assert_eq!(asset_id, 1);
 
     // ======================================================

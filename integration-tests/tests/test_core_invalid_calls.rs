@@ -16,7 +16,7 @@ fn test_invalid_auth_core_put_function_fails() {
     let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
     // 1️⃣ Add asset
     let asset_id: u64 =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &2, &true);
     assert_eq!(asset_id, 1);
 
     let core_client = StblCoreClient::new(env, &system.core);
@@ -38,7 +38,7 @@ fn test_invalid_auth_core_exit_function_fails() {
     let description: String = String::from_str(&env, "Franklin OnChain U.S. Government Money Fund");
     // 1️⃣ Add asset
     let asset_id: u64 =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &2, &true);
     assert_eq!(asset_id, 1);
 
     let core_client = StblCoreClient::new(env, &system.core);

@@ -197,8 +197,15 @@ fn test_add_and_setup_asset() {
     system.grant_minting_access(&benji_token, &system.admin);
 
     // 1️⃣ Add asset
-    let asset_id: u64 =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
+    let contract_type = ContractType::PT.get_code();
+    let asset_id: u64 = register_client.add_asset(
+        &system.admin,
+        &asset_name,
+        &description,
+        &1,
+        &contract_type,
+        &true,
+    );
     assert_eq!(asset_id, 1);
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
     assert_eq!(asset.status, AssetStatus::Initialized);
@@ -262,10 +269,7 @@ fn test_add_and_setup_asset() {
     let asset_data = is_asset_available.unwrap();
     assert_eq!(asset_data.status, AssetStatus::Enabled);
     assert_eq!(asset_data.is_aggregated, true);
-    assert_eq!(
-        asset_data.contract_type.get_code(),
-        ContractType::LT.get_code()
-    );
+    assert_eq!(asset_data.contract_type.get_code(), contract_type);
     assert_eq!(asset_data.issuer, issuer);
     assert_eq!(asset_data.token, benji_token);
     assert_eq!(asset_data.reward_distributor, distributor);

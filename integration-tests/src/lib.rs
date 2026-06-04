@@ -98,7 +98,7 @@ impl TestIntegratedSystem {
         // log!(env, "Deployed Token {:?}", token);
         // 1️⃣ Add asset
         let asset_id: u64 =
-            register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
+            register_client.add_asset(&system.admin, &asset_name, &description, &1, &2, &true);
         assert_eq!(asset_id, 1);
 
         // --- Asset contracts ---

@@ -8,8 +8,7 @@ use crate::{
     errors::CustomContractError,
     events::{
         ContractUpgradedEvent, DepositAssetEvent, DepositEvent, EmergencyFundsWithdrawEvent,
-        FeesWithdrawnEvent, WithdrawAssetEvent, WithdrawAssetTreasuryEvent, WithdrawEvent,
-        YieldDistributedEvent,
+        FeesWithdrawnEvent, WithdrawAssetEvent, WithdrawEvent, YieldDistributedEvent,
     },
 };
 use stbl_core_interfaces::{
@@ -120,7 +119,7 @@ impl AssetIssuer {
         set_asset_id(&env, asset_id);
 
         let asset: AssetDefinition = Self::fetch_asset_data(&env);
-        if asset.contract_type != ContractType::LT && asset.contract_type != ContractType::PT {
+        if asset.contract_type != ContractType::PT {
             panic_with_error!(&env, CustomContractError::InvalidContractType);
         }
         if asset.asset_type != AssetType::ERC20 {
@@ -394,11 +393,6 @@ impl AssetIssuer {
 
         if yld_metadata.deposit_timestamp + yld_metadata.fees.yield_duration > now {
             panic_with_error!(&env, CustomContractError::YieldDurationNotReached);
-        }
-        if asset.contract_type == ContractType::LT
-            && yld_metadata.deposit_timestamp + yld_metadata.fees.duration < now
-        {
-            panic_with_error!(&env, CustomContractError::WithdrawalDurationExceeded);
         }
 
         // Claim rewards
@@ -743,74 +737,6 @@ impl AssetIssuerTrait for AssetIssuer {
                 panic_with_error!(&env, CustomContractError::SlippageExceeded);
             }
         }
-    }
-
-    /// withdraw(tokenId, owner) – caller triggers withdraw for `_owner`
-    // pub fn withdraw_for(env: Env, caller: Address, token_id: u32, owner: Address) {
-    //     // Caller can be some authorized actor; ownership is still checked within.
-    //     let _ = caller;
-    //     Self::internal_withdraw(&env, token_id, owner);
-    // }
-
-    /// withdrawExpired(tokenId) – treasury-only
-    fn withdraw_expired(env: Env, caller: Address, token_id: u32) {
-        caller.require_auth();
-        let asset = Self::assert_setup_done(&env);
-        let registry = get_registry(&env);
-        let reg = StblRegisterClient::new(&env, &registry);
-
-        let treasury = reg.fetch_treasury();
-        if caller != treasury {
-            panic_with_error!(&env, CustomContractError::InvalidTreasury);
-        }
-        if asset.contract_type != ContractType::LT {
-            panic_with_error!(&env, CustomContractError::WithdrawExpiredNotAllowed);
-        }
-
-        let yld_addr = reg.fetch_yld_token();
-        let yld = YldTokenClient::new(&env, &yld_addr);
-
-        let is_nft_exists = yld.get_nft_data(&token_id);
-        if is_nft_exists.is_none() {
-            panic_with_error!(&env, CustomContractError::AssetNotFound);
-        }
-        let yld_metadata: YLDMetadata = is_nft_exists.unwrap();
-        if yld_metadata.asset_id != get_asset_id(&env) {
-            // STBL_Asset_InvalidAsset
-            panic_with_error!(&env, CustomContractError::InvalidAsset);
-        }
-
-        let now = env.ledger().timestamp();
-
-        // ensures protocol can only withdraw AFTER duration has passed
-        // Solidity: if (depositTimestamp + duration) >= now) revert
-        if yld_metadata.deposit_timestamp + yld_metadata.fees.duration >= now {
-            panic_with_error!(&env, CustomContractError::WithdrawalDurationNotReached);
-        }
-
-        let dist = YieldDistributorClient::new(&env, &asset.reward_distributor);
-
-        // claim yield first
-        dist.claim(&env.current_contract_address(), &(token_id as u64));
-
-        // Vault withdraw to treasury
-        Self::withdraw_erc20(&env, &asset, &treasury, &yld_metadata);
-
-        // Disable staking
-        let total_stake = yld_metadata.stable_value_net + yld_metadata.haircut_amount;
-        dist.disable_staking(
-            &env.current_contract_address(),
-            &(token_id as u64),
-            &total_stake,
-        );
-
-        yld.disable_nft(&env.current_contract_address(), &token_id);
-
-        env.events().publish_event(&WithdrawAssetTreasuryEvent {
-            treasury,
-            token_id,
-            yld_metadata,
-        });
     }
 }
 impl_access_control_for!(AssetIssuer);

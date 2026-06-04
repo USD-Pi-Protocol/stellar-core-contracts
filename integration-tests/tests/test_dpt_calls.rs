@@ -32,7 +32,7 @@ fn test_dpt_deposit_yield_and_withdraw_flow() {
     let description = String::from_str(env, "Franklin OnChain U.S. Government Money Fund");
 
     let asset_id =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &3, &true);
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &4, &true);
     assert_eq!(asset_id, 1);
 
     // ======================================================
@@ -255,7 +255,7 @@ fn test_dpt_deposit_yield_and_withdraw_flow_with_token_price_two() {
     let description = String::from_str(env, "Franklin OnChain U.S. Government Money Fund");
 
     let asset_id =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &3, &true);
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &4, &true);
     assert_eq!(asset_id, 1);
 
     // ======================================================

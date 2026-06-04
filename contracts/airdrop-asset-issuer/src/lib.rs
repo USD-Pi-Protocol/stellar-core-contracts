@@ -8,8 +8,7 @@ use crate::{
     errors::CustomContractError,
     events::{
         ContractUpgradedEvent, DepositAssetEvent, DepositEvent, EmergencyFundsWithdrawEvent,
-        FeesWithdrawnEvent, WithdrawAssetEvent, WithdrawAssetTreasuryEvent, WithdrawEvent,
-        YieldDistributedEvent,
+        FeesWithdrawnEvent, WithdrawAssetEvent, WithdrawEvent, YieldDistributedEvent,
     },
 };
 use stbl_core_interfaces::{
@@ -120,7 +119,7 @@ impl AssetIssuer {
         set_asset_id(&env, asset_id);
 
         let asset: AssetDefinition = Self::fetch_asset_data(&env);
-        if asset.contract_type != ContractType::DLT && asset.contract_type != ContractType::DPT {
+        if asset.contract_type != ContractType::DPT {
             panic_with_error!(&env, CustomContractError::InvalidContractType);
         }
         if asset.asset_type != AssetType::ERC20 {
@@ -282,23 +281,6 @@ impl AssetIssuer {
         let current_balance = token_client.balance(&env.current_contract_address());
         let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
 
-        // [H-01 Fix] Excluding accumulated fee reserves from the solvency check.
-        //
-        // Earlier, the full contract balance was being considered during the solvency
-        // validation. Because of this, fee reserve tokens were also indirectly backing
-        // user positions. In some edge cases, this could allow withdrawals even when
-        // the actual user collateral (excluding fees) was insufficient.
-        //
-        // This may result in draining protocol fee reserves and can also create issues
-        // with DLT confiscation handling.
-        //
-        // We are now applying the same fee-exclusion logic here which is already being
-        // used inside `calculate_price_differentiation_internal`.
-        //
-        // In practice, we are carefully vetting and whitelisting only those assets
-        // which are expected to maintain a non-decreasing price trend over time.
-        // Still, having this additional validation makes the system safer and avoids
-        // relying completely on external assumptions.
         let accumulated_fees =
             vault.deposit_fees + vault.withdraw_fees + vault.insurance_fees + vault.yield_fees;
         let accumulated_fees_in_token_terms =
@@ -441,11 +423,6 @@ impl AssetIssuer {
 
         if yld_metadata.deposit_timestamp + yld_metadata.fees.yield_duration > now {
             panic_with_error!(&env, CustomContractError::YieldDurationNotReached);
-        }
-        if asset.contract_type == ContractType::DLT
-            && yld_metadata.deposit_timestamp + yld_metadata.fees.duration < now
-        {
-            panic_with_error!(&env, CustomContractError::WithdrawalDurationExceeded);
         }
 
         // Claim rewards
@@ -792,74 +769,6 @@ impl AssetIssuerTrait for AssetIssuer {
                 panic_with_error!(&env, CustomContractError::SlippageExceeded);
             }
         }
-    }
-
-    /// withdraw(tokenId, owner) – caller triggers withdraw for `_owner`
-    // pub fn withdraw_for(env: Env, caller: Address, token_id: u32, owner: Address) {
-    //     // Caller can be some authorized actor; ownership is still checked within.
-    //     let _ = caller;
-    //     Self::internal_withdraw(&env, token_id, owner);
-    // }
-
-    /// withdrawExpired(tokenId) – treasury-only
-    fn withdraw_expired(env: Env, caller: Address, token_id: u32) {
-        caller.require_auth();
-        let asset = Self::assert_setup_done(&env);
-        let registry = get_registry(&env);
-        let reg = StblRegisterClient::new(&env, &registry);
-
-        let treasury = reg.fetch_treasury();
-        if caller != treasury {
-            panic_with_error!(&env, CustomContractError::InvalidTreasury);
-        }
-        if asset.contract_type != ContractType::DLT {
-            panic_with_error!(&env, CustomContractError::WithdrawExpiredNotAllowed);
-        }
-
-        let yld_addr = reg.fetch_yld_token();
-        let yld = YldTokenClient::new(&env, &yld_addr);
-
-        let is_nft_exists = yld.get_nft_data(&token_id);
-        if is_nft_exists.is_none() {
-            panic_with_error!(&env, CustomContractError::AssetNotFound);
-        }
-        let yld_metadata: YLDMetadata = is_nft_exists.unwrap();
-        if yld_metadata.asset_id != get_asset_id(&env) {
-            // STBL_Asset_InvalidAsset
-            panic_with_error!(&env, CustomContractError::InvalidAsset);
-        }
-
-        let now = env.ledger().timestamp();
-
-        // ensures protocol can only withdraw AFTER duration has passed
-        // Solidity: if (depositTimestamp + duration) >= now) revert
-        if yld_metadata.deposit_timestamp + yld_metadata.fees.duration >= now {
-            panic_with_error!(&env, CustomContractError::WithdrawalDurationNotReached);
-        }
-
-        let dist = YieldDistributorClient::new(&env, &asset.reward_distributor);
-
-        // claim yield first
-        dist.claim(&env.current_contract_address(), &(token_id as u64));
-
-        // Vault withdraw to treasury
-        Self::withdraw_erc20(&env, &asset, &treasury, &yld_metadata);
-
-        // Disable staking
-        let total_stake = yld_metadata.stable_value_net + yld_metadata.haircut_amount;
-        dist.disable_staking(
-            &env.current_contract_address(),
-            &(token_id as u64),
-            &total_stake,
-        );
-
-        yld.disable_nft(&env.current_contract_address(), &token_id);
-
-        env.events().publish_event(&WithdrawAssetTreasuryEvent {
-            treasury,
-            token_id,
-            yld_metadata,
-        });
     }
 }
 

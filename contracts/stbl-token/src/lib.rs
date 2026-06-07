@@ -5,13 +5,13 @@ use crate::{
 };
 use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{
-    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
+    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env,
+    MuxedAddress, String,
 };
 use stbl_core_types::{
     decimal_converter::DecimalConverter, utils::touch_instance, BRIDGE_ROLE, MINTER_ROLE,
     PAUSE_ROLE, UPGRADER_ROLE,
 };
-use stellar_macros::default_impl;
 use stellar_tokens::fungible::{burnable::FungibleBurnable, Base, FungibleToken};
 
 use access_control::{impl_access_control_for, AccessControl};
@@ -126,14 +126,12 @@ impl StblToken {
 impl_access_control_for!(StblToken);
 impl_pauser_for!(StblToken, PAUSE_ROLE);
 
-#[default_impl]
-#[contractimpl]
+#[contractimpl(contracttrait)]
 impl FungibleToken for StblToken {
     type ContractType = Base;
 }
 
-#[default_impl]
-#[contractimpl]
+#[contractimpl(contracttrait)]
 impl FungibleBurnable for StblToken {}
 
 mod test;

@@ -16,6 +16,7 @@ pub enum CustomContractError {
     InvalidFeePercentage = 125,
     InvalidAddressesArrayLength = 126,
     InvalidFeesArrayLength = 127,
+    InvalidLimitConfig = 128,
 
     // 150–179 => Asset Lifecycle & State
     SetupAlreadyDone = 150,

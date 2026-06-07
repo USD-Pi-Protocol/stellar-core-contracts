@@ -18,8 +18,6 @@ pub trait AssetIssuerTrait {
 
     // fn withdraw_for(env: Env, caller: Address, token_id: u32, owner: Address);
 
-    fn withdraw_expired(env: Env, caller: Address, token_id: u32);
-
     fn modify_staking(
         env: Env,
         caller: Address,

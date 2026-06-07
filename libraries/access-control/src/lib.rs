@@ -3,7 +3,7 @@ use soroban_sdk::{contracttype, panic_with_error, Address, Env, String};
 use stbl_core_types::utils::{touch_instance, touch_persistent};
 
 use crate::{
-    errors::CustomContractError,
+    errors::AcessControlError,
     events::{RoleAdminChanged, RoleGranted, RoleRevoked},
 };
 
@@ -38,7 +38,7 @@ impl AccessControl {
         let key = DataKey::Init;
         let is_init_already: bool = env.storage().instance().get(&key).unwrap_or(false);
         if is_init_already {
-            panic_with_error!(env, CustomContractError::AlreadyInitialized);
+            panic_with_error!(env, AcessControlError::AlreadyInitialized);
         }
         AccessControl::_grant_role(env, account, &role);
         env.storage().instance().set(&key, &true);
@@ -161,7 +161,7 @@ impl AccessControl {
         let has_role = AccessControl::has_role(env, caller, &current_role_admin);
 
         if !has_role {
-            panic_with_error!(env, CustomContractError::MissingRole);
+            panic_with_error!(env, AcessControlError::MissingRole);
         }
     }
 
@@ -171,7 +171,7 @@ impl AccessControl {
     pub fn require_role(env: &Env, caller: &Address, role: &String) {
         let has_role = AccessControl::has_role(env, caller, &role);
         if !has_role {
-            panic_with_error!(env, CustomContractError::MissingRole);
+            panic_with_error!(env, AcessControlError::MissingRole);
         }
     }
 }

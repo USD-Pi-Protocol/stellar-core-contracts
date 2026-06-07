@@ -1,6 +1,6 @@
 use soroban_sdk::{panic_with_error, Env};
 
-use crate::errors::CustomContractError;
+use crate::errors::UtilsError;
 
 pub struct DecimalConverter;
 
@@ -62,7 +62,7 @@ impl DecimalConverter {
 
     pub fn convert_to_i128(env: &Env, value: u128) -> i128 {
         if value > i128::MAX as u128 {
-            panic_with_error!(&env, CustomContractError::ValueOverflow);
+            panic_with_error!(&env, UtilsError::ValueOverflow);
         }
         value as i128
     }
@@ -70,21 +70,21 @@ impl DecimalConverter {
     pub fn convert_to_u128(env: &Env, value: i128) -> u128 {
         match value.try_into() {
             Ok(value) => value,
-            Err(_) => panic_with_error!(&env, CustomContractError::ValueUnderFlow)
+            Err(_) => panic_with_error!(&env, UtilsError::ValueUnderFlow),
         }
     }
 
     pub fn add_u128(env: &Env, a: u128, b: u128) -> u128 {
         match a.checked_add(b) {
             Some(value) => value,
-            None => panic_with_error!(&env, CustomContractError::ValueOverflow),
+            None => panic_with_error!(&env, UtilsError::ValueOverflow),
         }
     }
 
     pub fn subtract_u128(env: &Env, a: u128, b: u128) -> u128 {
         match a.checked_sub(b) {
             Some(value) => value,
-            None => panic_with_error!(&env, CustomContractError::ValueOverflow),
+            None => panic_with_error!(&env, UtilsError::ValueOverflow),
         }
     }
 }

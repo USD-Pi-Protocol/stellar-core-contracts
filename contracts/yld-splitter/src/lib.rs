@@ -94,7 +94,7 @@ impl YldSplitter {
         new_metadata.withdraw_fee_amount /= split_count_as_u128;
         new_metadata.insurance_fee_amount /= split_count_as_u128;
 
-        if new_metadata.asset_value < min_deposit_amount {
+        if new_metadata.asset_value <= min_deposit_amount {
             panic_with_error!(env, CustomContractError::SplittedNftAmountIsLow);
         }
 
@@ -120,7 +120,7 @@ impl YldSplitter {
         last_new_metadata.insurance_fee_amount =
             meta_original.insurance_fee_amount - new_metadata.insurance_fee_amount * multiplier;
 
-        if last_new_metadata.asset_value < min_deposit_amount {
+        if last_new_metadata.asset_value <= min_deposit_amount {
             panic_with_error!(env, CustomContractError::SplittedNftAmountIsLow);
         }
         new_metadata_array.push_back(last_new_metadata);
@@ -168,10 +168,10 @@ impl YldSplitter {
         meta2.withdraw_fee_amount -= meta1.withdraw_fee_amount;
         meta2.insurance_fee_amount -= meta1.insurance_fee_amount;
 
-        if meta1.asset_value < min_deposit_amount {
+        if meta1.asset_value <= min_deposit_amount {
             panic_with_error!(env, CustomContractError::SplittedNftAmountIsLow);
         }
-        if meta2.asset_value < min_deposit_amount {
+        if meta2.asset_value <= min_deposit_amount {
             panic_with_error!(env, CustomContractError::SplittedNftAmountIsLow);
         }
         new_metadata_array.push_back(meta1);

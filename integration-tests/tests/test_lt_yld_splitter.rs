@@ -33,7 +33,7 @@ fn test_lt_asset_yld_splitter_calls() {
     let description = String::from_str(env, "Franklin OnChain U.S. Government Money Fund");
 
     let asset_id =
-        register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &2, &true);
     assert_eq!(asset_id, 1);
 
     // ======================================================
@@ -327,4 +327,177 @@ fn test_lt_asset_yld_splitter_calls() {
 
     assert!(alice_yield > 0);
     assert!(bob_yield > 0);
+}
+
+#[test]
+fn test_fake_lt_asset_yld_splitter_calls() {
+    let system = TestIntegratedSystem::deploy();
+    let env = &system.env;
+
+    // ======================================================
+    // 1. Registry + Asset setup
+    // ======================================================
+    let register_client = register::StblRegisterClient::new(env, &system.registry);
+
+    let benji_decimals: u32 = 6;
+    let benji_token = env.register(
+        usst_token::UsstToken,
+        (system.admin.clone(), Some(benji_decimals)),
+    );
+    let benji_token_client = StblTokenClient::new(env, &benji_token);
+    system.grant_minting_access(&benji_token, &system.admin);
+
+    let asset_name = String::from_str(env, "BenJi");
+    let description = String::from_str(env, "Franklin OnChain U.S. Government Money Fund");
+
+    let asset_id =
+        register_client.add_asset(&system.admin, &asset_name, &description, &1, &2, &true);
+    assert_eq!(asset_id, 1);
+
+    // ======================================================
+    // 2. Oracle
+    // ======================================================
+    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
+    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
+    rwa_oracle_client.set_price_data(&1_000_000_000);
+
+    let oracle = env.register(
+        asset_oracle::AssetOracle,
+        (system.admin.clone(), rwa_oracle.clone(), &9u32, &60u64),
+    );
+
+    // ======================================================
+    // 3. Issuer / YLD Splitter / Distributor
+    // ======================================================
+    let yld_splitter = system.admin.clone();
+    let issuer = env.register(
+        AssetIssuer,
+        (system.admin.clone(), system.registry.clone(), asset_id),
+    );
+
+    let issuer_access_control_client = AccessControlClient::new(env, &issuer);
+    issuer_access_control_client.grant_role(
+        &system.admin,
+        &system.treasury,
+        &String::from_str(env, YD_ROLE),
+    );
+    issuer_access_control_client.grant_role(
+        &system.admin,
+        &yld_splitter,
+        &String::from_str(env, SPLITTER_ROLE),
+    );
+    let yld_access_control_client = AccessControlClient::new(env, &system.yld);
+    yld_access_control_client.grant_role(
+        &system.admin,
+        &yld_splitter,
+        &String::from_str(env, MINTER_ROLE),
+    );
+
+    let vault = issuer.clone();
+
+    let distributor = env.register(
+        asset_yield_distributor::AssetYieldDistributor,
+        (system.admin.clone(), system.registry.clone(), asset_id),
+    );
+
+    let fees: Vec<u128> = vec![env, 10, 10, 10, 10];
+
+    register_client.setup_asset(
+        &system.admin,
+        &asset_id,
+        &vec![
+            env,
+            benji_token.clone(),
+            issuer.clone(),
+            distributor.clone(),
+            oracle.clone(),
+        ],
+        &10,
+        &u128::pow(10, 24),
+        &fees,
+        &10800,
+        &3600,
+        &Bytes::new(env),
+    );
+
+    // ======================================================
+    // 4. Initial balances
+    // ======================================================
+    let asset_issuer = AssetIssuerClient::new(env, &issuer);
+    let yld = YldTokenClient::new(env, &system.yld);
+
+    system.mint_tokens(&benji_token);
+
+    system.env.ledger().set(LedgerInfo {
+        sequence_number: env.ledger().sequence() + 1 as u32,
+        timestamp: env.ledger().timestamp() + 5,
+        ..system.env.ledger().get()
+    });
+    let deposit_amount: u128 = u128::from(1000u128) * u128::pow(10, benji_decimals);
+
+    benji_token_client.approve(&system.alice, &vault, &(deposit_amount as i128), &60);
+    benji_token_client.approve(&system.bob, &vault, &(deposit_amount as i128), &60);
+
+    // ======================================================
+    // 5. Deposits (Alice + Bob)
+    // ======================================================
+    env.cost_estimate().budget().reset_unlimited();
+
+    let alice_token_id = asset_issuer.deposit(&system.alice, &deposit_amount, &None);
+    let bob_token_id = asset_issuer.deposit(&system.bob, &deposit_amount, &None);
+
+    assert_eq!(alice_token_id, 1);
+    assert_eq!(bob_token_id, 2);
+
+    println!("✅ Deposits completed");
+    println!("   Alice NFT ID = {}", alice_token_id);
+    println!("   Bob   NFT ID = {}", bob_token_id);
+    let alice_nft_count = yld.balance(&system.alice);
+    let bob_nft_count = yld.balance(&system.bob);
+    assert_eq!(alice_nft_count, 1);
+    assert_eq!(bob_nft_count, 1);
+
+    // ======================================================
+    // 6. Simulate 2 months of yield
+    // ======================================================
+    let distributor_client: YieldDistributorClient = YieldDistributorClient::new(env, &distributor);
+    let asset_vault_client: VaultClient = VaultClient::new(env, &vault);
+
+    let mut price: u128 = 1_000_000_000;
+    for _ in 1..=2 {
+        system.env.ledger().set(LedgerInfo {
+            sequence_number: env.ledger().sequence() + (3605 / 5) as u32,
+            timestamp: env.ledger().timestamp() + 3605 as u64,
+            ..system.env.ledger().get()
+        });
+        price += price / 100;
+        rwa_oracle_client.set_price_data(&price);
+        asset_vault_client.distribute_yield(&system.treasury);
+    }
+
+    // ======================================================
+    // 6. Split Alice YLD by Count & Bob YLD by Ratio (Need to Claim yield Before Calling Split call)
+    // ======================================================
+    let old_alice_yld_metadata = yld.get_nft_data(&alice_token_id).unwrap();
+
+    let alice_yield = distributor_client.claim(&system.alice, &(alice_token_id as u64));
+    println!("💰 Alice claimed yield = {}", alice_yield);
+    assert_eq!(yld.balance(&system.alice), 1);
+    let nft_counter = yld.get_nft_counter();
+    let issuer_client = AssetIssuerClient::new(env, &issuer);
+    assert_eq!(
+        issuer_client
+            .try_modify_staking(
+                &yld_splitter,
+                &vec![&env, alice_token_id, alice_token_id],
+                &vec![
+                    &env,
+                    old_alice_yld_metadata.asset_value,
+                    old_alice_yld_metadata.asset_value
+                ],
+                &vec![&env, false, true],
+            )
+            .is_err(),
+        true
+    );
 }

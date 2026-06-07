@@ -7,21 +7,21 @@ edition = "2021"
 crate-type = ["rlib"]
 
 [dependencies]
-soroban-sdk = { version = "23.4.1", features = ["testutils"] }
-access-control = { path = "../libraries/access-control" }
-pauser = { path = "../libraries/pauser" }
-stbl-core-interfaces = { path = "../libraries/stbl-core-interfaces" }
-stbl-core-types = { path = "../libraries/stbl-core-types" }
+soroban-sdk                 = { workspace = true, features = ["testutils"] }
+access-control              = { workspace = true }
+pauser                      = { workspace = true }
+stbl-core-interfaces        = { workspace = true }
+stbl-core-types             = { workspace = true }
 
-stbl-core = { path = "../contracts/core" }
-register = { path = "../contracts/register" }
-stbl-token = { path = "../contracts/stbl-token" }
-usst-token = { path = "../contracts/usst-token" }
-yld-token = { path = "../contracts/yld-token" }
-asset-issuer = { path = "../contracts/asset-issuer" }
-airdrop-asset-issuer = { path = "../contracts/airdrop-asset-issuer" }
-asset-oracle = { path = "../contracts/asset-oracle" }
-yld-splitter = { path = "../contracts/yld-splitter" }
-asset-yield-distributor = { path = "../contracts/asset-yield-distributor" }
+stbl-core                   = { workspace = true }
+register                    = { workspace = true }
+stbl-token                  = { workspace = true }
+usst-token                  = { workspace = true }
+yld-token                   = { workspace = true }
+asset-issuer                = { workspace = true }
+airdrop-asset-issuer        = { workspace = true }
+asset-oracle                = { workspace = true }
+yld-splitter                = { workspace = true }
+asset-yield-distributor     = { workspace = true }
 
-rwa-oracle = { path = "../mock/rwa-oracle"}
+rwa-oracle                  = { workspace = true }

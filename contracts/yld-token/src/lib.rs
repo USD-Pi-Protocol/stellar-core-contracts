@@ -11,7 +11,7 @@ use soroban_sdk::{
 use stbl_core_types::{
     asset_definition::YLDMetadata,
     utils::{touch_instance, touch_persistent},
-    DEFAULT_ADMIN_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE,
+    DEFAULT_ADMIN_ROLE, ISSUER_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE,
 };
 use stellar_tokens::non_fungible::{Base, NonFungibleToken};
 
@@ -237,7 +237,11 @@ impl YldToken {
     /// disable_blacklist: Disables an NFT, preventing transfers while maintaining ownership
     pub fn disable_nft(env: Env, caller: Address, token_id: u32) {
         caller.require_auth();
-        AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
+        if !AccessControl::has_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE))
+            && !AccessControl::has_role(&env, &caller, &String::from_str(&env, ISSUER_ROLE))
+        {
+            panic_with_error!(env, CustomContractError::UnauthorizedCaller);
+        }
         Pauser::when_not_paused(&env);
 
         let is_yld_metadata = get_yld_metadata(&env, token_id);

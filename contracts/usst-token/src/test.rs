@@ -261,10 +261,25 @@ fn test_blacklist_effect_on_transfers() {
         true
     );
 
-    client.burn(&user1, &250_000_000_000_000_000i128);
-    client.approve(&user1, &user1, &250_000_000_000_000_000i128, &60);
-    client.burn_from(&user1, &user1, &250_000_000_000_000_000i128);
-    assert_eq!(client.balance(&user1), 500_000_000_000_000_000i128);
+    assert_eq!(
+        client
+            .try_burn(&user1, &250_000_000_000_000_000i128)
+            .is_err(),
+        true
+    );
+    assert_eq!(
+        client
+            .try_approve(&user1, &user1, &250_000_000_000_000_000i128, &60)
+            .is_err(),
+        true
+    );
+    assert_eq!(
+        client
+            .try_burn_from(&user1, &user1, &250_000_000_000_000_000i128)
+            .is_err(),
+        true
+    );
+    assert_eq!(client.balance(&user1), 1000_000_000_000_000_000i128);
 
     assert_eq!(
         client

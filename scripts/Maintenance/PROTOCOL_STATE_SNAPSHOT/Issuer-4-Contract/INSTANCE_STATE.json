@@ -1,7 +1,9 @@
 {
   "address": "CCLE5DBAXDB7T4VXACUWMM4HCM2ZWVBL55D7VM5STQCRA4B3CZEXCRXM",
   "status": "LIVE",
-  "ttl": 2739610,
+  "ttl": 3156281,
+  "isPaused": "UNSUPPORTED",
+  "metadata": {},
   "storage": {
     "AssetId": "4",
     "Init": true,

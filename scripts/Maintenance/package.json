@@ -2,18 +2,28 @@
   "name": "stbl-maintenance",
   "version": "1.0.0",
   "description": "Maintenance and TTL management for STBL Protocol",
-  "main": "ttl-extend.ts",
+  "main": "maintenance.ts",
   "scripts": {
-    "maintenance": "ts-node ttl-extend.ts",
-    "guardian": "ts-node guardian-engine.ts"
+    "indexer": "ts-node indexer.ts",
+    "ledger-indexer": "ts-node ledger-indexer.ts",
+    "api": "ts-node api.ts",
+    "validate-live": "ts-node live-validation.ts",
+    "maintenance": "ts-node maintenance.ts",
+    "scheduler": "ts-node scheduler.ts",
+    "migrate": "ts-node migrate.ts",
+    "guardian": "ts-node guardian-engine.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "ts-node tests/ledger-keys.test.ts"
   },
   "dependencies": {
-    "@stellar/stellar-sdk": "^15.1.0",
-    "dotenv": "^16.0.0"
+    "@stellar/stellar-sdk": "15.1.0",
+    "dotenv": "16.6.1",
+    "pg": "8.11.5"
   },
   "devDependencies": {
-    "@types/node": "^18.0.0",
-    "ts-node": "^10.9.0",
-    "typescript": "^5.0.0"
+    "@types/node": "18.19.130",
+    "@types/pg": "8.20.0",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
   }
 }

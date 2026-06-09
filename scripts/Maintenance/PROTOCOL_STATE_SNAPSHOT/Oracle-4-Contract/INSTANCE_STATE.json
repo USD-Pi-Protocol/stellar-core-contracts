@@ -2,6 +2,8 @@
   "address": "CAREKSHZHKSHW4AHBYRL2ZRAPXIY77LNMVJILCW2UZYQXSK6SOQG6B6Z",
   "status": "LIVE",
   "ttl": 2739608,
+  "isPaused": "UNSUPPORTED",
+  "metadata": {},
   "storage": {
     "Enabled": true,
     "Init": true,

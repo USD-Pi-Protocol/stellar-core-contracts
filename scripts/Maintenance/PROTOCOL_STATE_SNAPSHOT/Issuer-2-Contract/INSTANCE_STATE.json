@@ -1,7 +1,9 @@
 {
   "address": "CAZZZLEEDC7VQFCMQOVG4OJV62WYKK2ACR2RNBE2T4KFYGHTCPT3RAY4",
   "status": "LIVE",
-  "ttl": 2739600,
+  "ttl": 3156271,
+  "isPaused": "UNSUPPORTED",
+  "metadata": {},
   "storage": {
     "AssetId": "2",
     "Init": true,

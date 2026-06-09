@@ -1,60 +1,376 @@
-# 🛡️ STBL Protocol State Guardian: Maintenance Engine
+# STBL Indexer And TTL Maintenance
 
-This directory contains the production-grade **State Guardian Engine** for the STBL protocol on Stellar Testnet (Soroban). It is designed to autonomously crawl the protocol to identify active and persistent states, automatically restore any archived keys using the Stellar CLI (to bypass JS SDK serialization bugs), and perform verifiable "touch" operations to prevent future data archival.
+This package runs the STBL protocol indexer, API, PostgreSQL database, and
+Soroban storage TTL maintenance service.
 
----
+## Services
 
-## 🚀 The Single-Command Guardian Sentinel
+- `postgres`: stores contracts, ledger keys, events, checkpoints, and maintenance runs.
+- `ledger-indexer`: authoritative indexer based on `LedgerCloseMeta`.
+- `event-indexer`: builds holder, role, blacklist, and other event-backed views.
+- `maintenance-api`: exposes health, coverage, and indexed data.
+- `maintenance-runner`: audits, restores, extends, and verifies ledger-key TTL.
 
-We have consolidated the entire audit, auto-healing unarchiver, and heartbeat extension routines into a single, unified master script:
+The ledger indexer is authoritative for storage-key lifecycle state. Events and
+snapshots enrich the data, but maintenance is blocked until authoritative
+coverage is complete.
 
-```bash
-npm install
-npm run guardian
-```
+## Requirements
 
-### How the Guardian Flow Works:
+For the recommended Docker installation:
 
-```mermaid
-graph TD
-    A[Start: npm run guardian] --> B[Phase 1: Deep State Audit & Crawl]
-    B --> C[Generate Local JSON Snapshots]
-    C --> D{Any Archived Keys? TTL: 0}
-    D -- Yes --> E[Phase 2: Auto-Restore via Stellar CLI]
-    E --> F[Phase 3: Selective Heartbeat Extensions]
-    D -- No --> F
-    F --> G[Check Instance/Persistent TTL Thresholds]
-    G --> H[Invoke Contract Read Fns to Bump TTL]
-    H --> I[Final Status: 100% Secured]
-    style I fill:#1b4d3e,stroke:#2e7d32,stroke-width:2px;
-```
+- Git
+- Docker Engine or Docker Desktop
+- Docker Compose v2
+- A Stellar RPC endpoint with enough ledger history for `LEDGER_START`
+- The correct `deployments.json` entries for the selected tag and network
+- A funded Stellar source account for maintenance transactions
 
-#### Detailed Phase Breakdown:
+Node.js, PostgreSQL, Go, Rust, and Stellar CLI are not required on the host.
 
-1. **Phase 1: Deep State Audit**: The engine reads your `deployments.json` and scans the ledger for every contract. It builds exact XDR keys for critical persistent data (YLD NFT Metadata, USST Balances, Asset Deposits, Staking Data, and RBAC Roles). It outputs the active state and TTLs to the `PROTOCOL_STATE_SNAPSHOT/` directory.
-2. **Phase 2: Automatic Unarchiving**: If the audit detects any expired entries (`TTL: 0`), it automatically triggers a restoration using `stellar contract restore` via the CLI. This effectively bypasses known XDR payload bugs in newer `@stellar/stellar-sdk` versions.
-3. **Phase 3: Selective Heartbeat**: It checks the remaining TTL against strict safety thresholds (100k ledgers for Instances, 500k for Persistent keys). If a key is nearing expiration, it executes a smart contract read (e.g., `get_nft_data`, `version`) to force the Soroban runtime to reset the TTL back to maximum limits.
+## Configuration
 
----
+The application reads runtime values from `scripts/maintenance/.env`.
+Docker Compose also substitutes `${...}` values from the shell or the root
+`.env` file.
 
-## 📂 Included Components
-
-The folder contains a streamlined toolset required for continuous maintenance:
-
-* **`guardian-engine.ts`** (Master Sentinel): The consolidated main runner file executing Phase 1 (Audit), Phase 2 (Restore via CLI), and Phase 3 (TTL Extension via Invokes).
-* **`multi-contract-deploy.ts`** & **`deployment-manager.ts`**: TypeScript core helpers for transaction builds and deployments extraction.
-* **`PROTOCOL_STATE_SNAPSHOT/`**: The clean offline audit database folder containing localized JSON snapshots of every contract's storage. Note: `MASTER_STATE_REPORT.json` provides a high-level summary of the protocol's health.
-
----
-
-## ⚙️ Configuration
-
-The engine reads configurations from a local `.env` file (copy from `dev.env` if applicable):
+Create or edit `scripts/maintenance/.env`:
 
 ```ini
 NETWORK=testnet
-TAG=stbl-testnet
-SOURCE_SECRET=SCUTH6FW77HF3YKRU77UBN3DS7UDQMJTGUKNIAAXVQ6LOXE5HYECDVKI
+TAG=indexing
 RPC_URL=https://soroban-testnet.stellar.org
-DEPLOYMENT_FILE_PATH=./deployments.json
+LEDGER_START=2996000
+REGISTER_CONTRACT_ADDRESS=YOUR_REGISTER_CONTRACT_ADDRESS
+
+API_KEY=replace-with-a-long-random-value
+
+SOURCE_SECRET=S...
+MAX_INGESTION_LAG=20
+LEDGER_PAGE_SIZE=100
+MAINTENANCE_BATCH_SIZE=50
+MAINTENANCE_INTERVAL_SECONDS=86400
+```
+
+Important:
+
+- `TAG` must exist under the selected network in
+  `scripts/maintenance/deployments.json`.
+- `LEDGER_START` must be at or before the earliest required deployment ledger.
+- The RPC provider must retain history back to `LEDGER_START`.
+- `API_PORT` in the root `.env` selects the host port. The container always
+  listens on port `8080`.
+- Never commit `SOURCE_SECRET`, database passwords, or `API_KEY`.
+- Do not set `NODE_TLS_REJECT_UNAUTHORIZED=0`.
+
+For non-default database credentials, set these in the root `.env` file:
+
+```ini
+POSTGRES_DB=stbl_maintenance
+POSTGRES_USER=stbl
+POSTGRES_PASSWORD=replace-with-a-strong-password
+COMPOSE_DATABASE_URL=postgresql://stbl:replace-with-a-strong-password@postgres:5432/stbl_maintenance
+API_PORT=8080
+```
+
+The password in `COMPOSE_DATABASE_URL` must match `POSTGRES_PASSWORD`.
+
+## Confirm The Deployment Set
+
+Before starting the indexers, confirm that the selected tag contains only the
+contracts intended for this database:
+
+```bash
+grep -A 80 '"indexing"' scripts/maintenance/deployments.json
+```
+
+Each database should normally represent one network and one active deployment
+set. Reusing a database containing older deployments causes old and new
+contracts to appear together in `/v1/holders` and `/v1/roles`.
+
+## Fresh Installation
+
+Run these commands from the repository root.
+
+Build the images and start PostgreSQL:
+
+```bash
+docker compose build
+docker compose up -d postgres
+docker compose run --rm migrate
+```
+
+Discover the configured deployments:
+
+```bash
+docker compose run --rm ledger-indexer resolve-deployments --network testnet
+```
+
+Import the supplied snapshot only when it belongs to the same deployment set:
+
+```bash
+docker compose run --rm ledger-indexer import-snapshot
+```
+
+Backfill authoritative ledger metadata:
+
+```bash
+docker compose run --rm ledger-indexer backfill \
+  --from-ledger <EARLIEST_REQUIRED_LEDGER> \
+  --network testnet
+```
+
+Start all long-running services:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+Do not run maintenance until the backfill is complete and coverage reports
+`maintenanceAllowed: true`.
+
+## Starting With A Truly Empty Database
+
+Stopping containers does not delete PostgreSQL data. Docker preserves it in the
+`postgres-data` volume.
+
+First inspect the existing database:
+
+```bash
+docker compose exec -T postgres psql -U stbl -d stbl_maintenance \
+  -c "SELECT contract_id,name,active FROM contracts ORDER BY name;"
+```
+
+If this is a disposable test environment and a complete reset is intended:
+
+```bash
+docker compose down -v
+docker compose up -d postgres
+docker compose run --rm migrate
+```
+
+`docker compose down -v` permanently deletes the local indexed database. Never
+use it on a production server without a verified backup.
+
+## Verification
+
+Check container state and logs:
+
+```bash
+docker compose ps
+docker compose logs --tail=100 ledger-indexer
+docker compose logs --tail=100 event-indexer
+docker compose logs --tail=100 maintenance-api
+```
+
+When `API_KEY` is configured:
+
+```bash
+export API_KEY='your-api-key'
+curl -H "Authorization: Bearer $API_KEY" http://localhost:8080/health
+curl -H "Authorization: Bearer $API_KEY" http://localhost:8080/v1/coverage
+curl -H "Authorization: Bearer $API_KEY" "http://localhost:8080/v1/holders?limit=20"
+curl -H "Authorization: Bearer $API_KEY" "http://localhost:8080/v1/roles?limit=20"
+curl -H "Authorization: Bearer $API_KEY" "http://localhost:8080/v1/blacklists?limit=20"
+curl -H "Authorization: Bearer $API_KEY" http://localhost:8080/v1/key-families
+```
+
+Healthy authoritative coverage requires:
+
+```text
+historicalReplayComplete=true
+ledgerGaps=0
+unresolvedErrors=0
+unverifiedKeys=0
+ingestionLag<=MAX_INGESTION_LAG
+maintenanceAllowed=true
+```
+
+Also verify that API rows use addresses from the selected deployment tag:
+
+```bash
+curl -H "Authorization: Bearer $API_KEY" \
+  "http://localhost:8080/v1/roles?contractId=<NEW_CONTRACT_ID>"
+
+curl -H "Authorization: Bearer $API_KEY" \
+  "http://localhost:8080/v1/holders?contractId=<NEW_CONTRACT_ID>"
+```
+
+If unfiltered endpoints show old contract addresses, the PostgreSQL volume was
+reused or old contracts remain active in the database.
+
+## Manual Maintenance
+
+Run a read-only plan:
+
+```bash
+docker compose run --rm maintenance-runner plan --network testnet
+```
+
+Create an audit:
+
+```bash
+docker compose run --rm maintenance-runner audit --network testnet
+```
+
+Use the returned audit run ID to apply maintenance:
+
+```bash
+docker compose run --rm maintenance-runner apply \
+  --audit-run <AUDIT_RUN_ID> \
+  --network testnet
+```
+
+Verify the apply run:
+
+```bash
+docker compose run --rm maintenance-runner verify \
+  --maintenance-run <APPLY_RUN_ID> \
+  --network testnet
+```
+
+Persistent keys are extended when fewer than `500,000` ledgers remain and are
+extended to `2,500,000`. Contract instance and WASM keys use a `100,000`
+threshold and are extended to `500,000`.
+
+The scheduler repeats the audit/apply/verify sequence according to
+`MAINTENANCE_INTERVAL_SECONDS`. It will refuse to submit transactions when
+authoritative coverage is incomplete.
+
+## Server Installation
+
+Recommended minimum server setup:
+
+- Linux server with Docker Engine and Compose v2
+- Persistent disk for Docker volumes
+- Firewall allowing SSH and the chosen public API/reverse-proxy ports
+- HTTPS reverse proxy such as Nginx, Caddy, or a managed load balancer
+- API authentication enabled
+- Automated PostgreSQL backups
+
+Clone and configure:
+
+```bash
+git clone <REPOSITORY_URL>
+cd stellar-core-contracts-dev
+nano scripts/maintenance/.env
+nano .env
+```
+
+Build and initialize using the Fresh Installation steps above. Confirm health
+locally before exposing the API:
+
+```bash
+curl -H "Authorization: Bearer $API_KEY" http://127.0.0.1:8080/health
+```
+
+Do not expose PostgreSQL port `5432` publicly. Prefer keeping port `8080`
+private and forwarding HTTPS traffic from a reverse proxy.
+
+Example reverse-proxy destination:
+
+```text
+http://127.0.0.1:8080
+```
+
+After a server restart:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+All long-running services use `restart: unless-stopped`.
+
+## Backup And Restore
+
+Create a PostgreSQL backup:
+
+```bash
+docker compose exec -T postgres pg_dump \
+  -U stbl -d stbl_maintenance -Fc > stbl-maintenance.dump
+```
+
+Restore into an empty database:
+
+```bash
+cat stbl-maintenance.dump | docker compose exec -T postgres pg_restore \
+  -U stbl -d stbl_maintenance --clean --if-exists
+```
+
+Test production backups regularly on a separate database.
+
+## Updating The Application
+
+```bash
+git pull
+docker compose build
+docker compose run --rm migrate
+docker compose up -d --force-recreate
+docker compose ps
+```
+
+Then check `/health`, `/v1/coverage`, and service logs.
+
+## Troubleshooting
+
+### Event indexer reports a provider filter limit
+
+Check how many active contracts are in the database:
+
+```bash
+docker compose exec -T postgres psql -U stbl -d stbl_maintenance \
+  -c "SELECT count(*) FROM contracts WHERE network='testnet' AND active=true;"
+```
+
+The current event-indexer request supports at most 25 active contract IDs per
+stream. A fresh nine-contract deployment should remain below this limit. A
+larger count usually means an older deployment is still present.
+
+### Holders contain `account: null`
+
+Check for keys whose readable native key has not been restored:
+
+```bash
+docker compose exec -T postgres psql -U stbl -d stbl_maintenance \
+  -c "SELECT contract_name,key_type,count(*) FROM storage_keys WHERE native_key='{}'::jsonb GROUP BY contract_name,key_type ORDER BY contract_name,key_type;"
+```
+
+Run the native-key restoration utility only after confirming the XDR keys and
+database backup:
+
+```bash
+docker compose run --rm --entrypoint npm ledger-indexer \
+  exec -- ts-node restore-native-keys.ts
+```
+
+### Health returns `503 degraded`
+
+Read `/v1/coverage`. Maintenance remains blocked when there are ledger gaps,
+ingestion errors, excessive lag, incomplete replay, or unverified keys.
+
+### API container is unhealthy
+
+Confirm that the host `API_PORT` in the root `.env` is available, then recreate
+the API. The container itself always listens on port `8080`:
+
+```bash
+docker compose up -d --force-recreate maintenance-api
+docker compose logs --tail=100 maintenance-api
+```
+
+### Historical backfill fails
+
+The RPC provider may not retain `LEDGER_START`. Use a history-capable provider
+or begin indexing before deploying a fresh contract set. Do not mark replay
+complete when required ledgers are unavailable.
+
+## Local TypeScript Checks
+
+```bash
+cd scripts/maintenance
+npm ci
+npm run typecheck
+npm test
 ```

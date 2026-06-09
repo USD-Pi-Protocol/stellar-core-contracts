@@ -1,7 +1,9 @@
 {
   "address": "CBM4SAH5XIRURCMYCKRIOANIYV2547OT323XGMOFTRHLBEQENFM27VHC",
   "status": "LIVE",
-  "ttl": 2739604,
+  "ttl": 3156275,
+  "isPaused": "UNSUPPORTED",
+  "metadata": {},
   "storage": {
     "AssetId": "3",
     "Init": true,

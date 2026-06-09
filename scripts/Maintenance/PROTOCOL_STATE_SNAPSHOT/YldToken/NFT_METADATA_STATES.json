@@ -24,7 +24,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//1",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/1"
   },
   {
     "id": 2,
@@ -51,7 +52,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//2",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/2"
   },
   {
     "id": 3,
@@ -79,6 +81,7 @@
       "uri": "https://stbl-yld-uri.com//3",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -107,6 +110,7 @@
       "uri": "https://stbl-yld-uri.com//4",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -135,6 +139,7 @@
       "uri": "https://stbl-yld-uri.com//5",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -163,6 +168,7 @@
       "uri": "https://stbl-yld-uri.com//6",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -191,6 +197,7 @@
       "uri": "https://stbl-yld-uri.com//7",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -219,6 +226,7 @@
       "uri": "https://stbl-yld-uri.com//8",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -247,6 +255,7 @@
       "uri": "https://stbl-yld-uri.com//9",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -275,6 +284,7 @@
       "uri": "https://stbl-yld-uri.com//10",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -303,6 +313,7 @@
       "uri": "https://stbl-yld-uri.com//11",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -331,6 +342,7 @@
       "uri": "https://stbl-yld-uri.com//12",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -359,6 +371,7 @@
       "uri": "https://stbl-yld-uri.com//13",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -387,6 +400,7 @@
       "uri": "https://stbl-yld-uri.com//14",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -415,6 +429,7 @@
       "uri": "https://stbl-yld-uri.com//15",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -443,6 +458,7 @@
       "uri": "https://stbl-yld-uri.com//16",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -471,6 +487,7 @@
       "uri": "https://stbl-yld-uri.com//17",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -499,6 +516,7 @@
       "uri": "https://stbl-yld-uri.com//18",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -527,6 +545,7 @@
       "uri": "https://stbl-yld-uri.com//19",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -555,6 +574,7 @@
       "uri": "https://stbl-yld-uri.com//20",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -583,6 +603,7 @@
       "uri": "https://stbl-yld-uri.com//21",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -611,6 +632,7 @@
       "uri": "https://stbl-yld-uri.com//22",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -639,6 +661,7 @@
       "uri": "https://stbl-yld-uri.com//23",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -667,6 +690,7 @@
       "uri": "https://stbl-yld-uri.com//24",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -695,6 +719,7 @@
       "uri": "https://stbl-yld-uri.com//25",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -723,6 +748,7 @@
       "uri": "https://stbl-yld-uri.com//26",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -751,6 +777,7 @@
       "uri": "https://stbl-yld-uri.com//27",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -779,6 +806,7 @@
       "uri": "https://stbl-yld-uri.com//28",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -807,6 +835,7 @@
       "uri": "https://stbl-yld-uri.com//29",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -835,6 +864,7 @@
       "uri": "https://stbl-yld-uri.com//30",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -863,6 +893,7 @@
       "uri": "https://stbl-yld-uri.com//31",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -891,6 +922,7 @@
       "uri": "https://stbl-yld-uri.com//32",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -919,6 +951,7 @@
       "uri": "https://stbl-yld-uri.com//33",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -947,6 +980,7 @@
       "uri": "https://stbl-yld-uri.com//34",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -975,6 +1009,7 @@
       "uri": "https://stbl-yld-uri.com//35",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -1003,6 +1038,7 @@
       "uri": "https://stbl-yld-uri.com//36",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -1030,7 +1066,8 @@
       "stable_value_net": "1000",
       "uri": "https://stbl-yld-uri.com//37",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/37"
   },
   {
     "id": 38,
@@ -1057,7 +1094,8 @@
       "stable_value_net": "50000",
       "uri": "https://stbl-yld-uri.com//38",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/38"
   },
   {
     "id": 39,
@@ -1084,7 +1122,8 @@
       "stable_value_net": "50000000",
       "uri": "https://stbl-yld-uri.com//39",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/39"
   },
   {
     "id": 40,
@@ -1111,7 +1150,8 @@
       "stable_value_net": "1",
       "uri": "https://stbl-yld-uri.com//40",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/40"
   },
   {
     "id": 41,
@@ -1138,7 +1178,8 @@
       "stable_value_net": "1000",
       "uri": "https://stbl-yld-uri.com//41",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/41"
   },
   {
     "id": 42,
@@ -1165,7 +1206,8 @@
       "stable_value_net": "1000000",
       "uri": "https://stbl-yld-uri.com//42",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/42"
   },
   {
     "id": 43,
@@ -1192,7 +1234,8 @@
       "stable_value_net": "50000000",
       "uri": "https://stbl-yld-uri.com//43",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/43"
   },
   {
     "id": 44,
@@ -1219,7 +1262,8 @@
       "stable_value_net": "1",
       "uri": "https://stbl-yld-uri.com//44",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/44"
   },
   {
     "id": 45,
@@ -1246,7 +1290,8 @@
       "stable_value_net": "100000000000000",
       "uri": "https://stbl-yld-uri.com//45",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/45"
   },
   {
     "id": 46,
@@ -1273,7 +1318,8 @@
       "stable_value_net": "100000000000000000",
       "uri": "https://stbl-yld-uri.com//46",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/46"
   },
   {
     "id": 47,
@@ -1300,7 +1346,8 @@
       "stable_value_net": "5000000000000000000",
       "uri": "https://stbl-yld-uri.com//47",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/47"
   },
   {
     "id": 48,
@@ -1327,7 +1374,8 @@
       "stable_value_net": "100000000000",
       "uri": "https://stbl-yld-uri.com//48",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/48"
   },
   {
     "id": 49,
@@ -1354,7 +1402,8 @@
       "stable_value_net": "100000000000000",
       "uri": "https://stbl-yld-uri.com//49",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/49"
   },
   {
     "id": 50,
@@ -1381,7 +1430,8 @@
       "stable_value_net": "100000000000000000",
       "uri": "https://stbl-yld-uri.com//50",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/50"
   },
   {
     "id": 51,
@@ -1408,7 +1458,8 @@
       "stable_value_net": "100000000000",
       "uri": "https://stbl-yld-uri.com//51",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/51"
   },
   {
     "id": 52,
@@ -1435,7 +1486,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//52",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/52"
   },
   {
     "id": 53,
@@ -1462,7 +1514,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//53",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/53"
   },
   {
     "id": 54,
@@ -1489,7 +1542,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//54",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/54"
   },
   {
     "id": 55,
@@ -1516,7 +1570,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//55",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/55"
   },
   {
     "id": 56,
@@ -1543,7 +1598,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//56",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/56"
   },
   {
     "id": 57,
@@ -1570,7 +1626,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//57",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/57"
   },
   {
     "id": 58,
@@ -1597,7 +1654,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//58",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/58"
   },
   {
     "id": 59,
@@ -1624,7 +1682,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//59",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/59"
   },
   {
     "id": 60,
@@ -1651,7 +1710,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//60",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/60"
   },
   {
     "id": 61,
@@ -1678,7 +1738,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//61",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/61"
   },
   {
     "id": 62,
@@ -1705,7 +1766,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//62",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/62"
   },
   {
     "id": 63,
@@ -1732,7 +1794,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//63",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/63"
   },
   {
     "id": 64,
@@ -1759,7 +1822,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//64",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/64"
   },
   {
     "id": 65,
@@ -1786,7 +1850,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//65",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/65"
   },
   {
     "id": 66,
@@ -1813,7 +1878,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//66",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/66"
   },
   {
     "id": 67,
@@ -1840,7 +1906,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//67",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/67"
   },
   {
     "id": 68,
@@ -1867,7 +1934,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//68",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/68"
   },
   {
     "id": 69,
@@ -1894,7 +1962,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//69",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/69"
   },
   {
     "id": 70,
@@ -1921,7 +1990,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//70",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/70"
   },
   {
     "id": 71,
@@ -1948,7 +2018,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//71",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/71"
   },
   {
     "id": 72,
@@ -1975,7 +2046,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//72",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/72"
   },
   {
     "id": 73,
@@ -2002,7 +2074,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//73",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/73"
   },
   {
     "id": 74,
@@ -2029,7 +2102,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//74",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/74"
   },
   {
     "id": 75,
@@ -2056,7 +2130,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//75",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/75"
   },
   {
     "id": 76,
@@ -2083,7 +2158,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//76",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/76"
   },
   {
     "id": 77,
@@ -2110,7 +2186,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//77",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/77"
   },
   {
     "id": 78,
@@ -2137,7 +2214,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//78",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/78"
   },
   {
     "id": 79,
@@ -2164,7 +2242,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//79",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/79"
   },
   {
     "id": 80,
@@ -2191,7 +2270,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//80",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/80"
   },
   {
     "id": 81,
@@ -2218,7 +2298,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//81",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/81"
   },
   {
     "id": 82,
@@ -2245,7 +2326,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//82",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/82"
   },
   {
     "id": 83,
@@ -2272,7 +2354,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//83",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/83"
   },
   {
     "id": 84,
@@ -2299,7 +2382,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//84",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/84"
   },
   {
     "id": 85,
@@ -2326,7 +2410,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//85",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/85"
   },
   {
     "id": 86,
@@ -2353,7 +2438,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//86",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/86"
   },
   {
     "id": 87,
@@ -2380,7 +2466,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//87",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/87"
   },
   {
     "id": 88,
@@ -2407,7 +2494,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//88",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/88"
   },
   {
     "id": 89,
@@ -2434,7 +2522,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//89",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/89"
   },
   {
     "id": 90,
@@ -2461,7 +2550,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//90",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/90"
   },
   {
     "id": 91,
@@ -2488,7 +2578,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//91",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/91"
   },
   {
     "id": 92,
@@ -2515,7 +2606,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//92",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/92"
   },
   {
     "id": 93,
@@ -2542,7 +2634,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//93",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/93"
   },
   {
     "id": 94,
@@ -2569,7 +2662,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//94",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/94"
   },
   {
     "id": 95,
@@ -2596,7 +2690,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//95",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/95"
   },
   {
     "id": 96,
@@ -2623,7 +2718,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//96",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/96"
   },
   {
     "id": 97,
@@ -2650,7 +2746,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//97",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/97"
   },
   {
     "id": 98,
@@ -2677,7 +2774,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//98",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/98"
   },
   {
     "id": 99,
@@ -2704,7 +2802,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//99",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/99"
   },
   {
     "id": 100,
@@ -2731,7 +2830,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//100",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/100"
   },
   {
     "id": 101,
@@ -2758,7 +2858,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//101",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/101"
   },
   {
     "id": 102,
@@ -2785,7 +2886,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//102",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/102"
   },
   {
     "id": 103,
@@ -2812,7 +2914,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//103",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/103"
   },
   {
     "id": 104,
@@ -2839,7 +2942,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//104",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/104"
   },
   {
     "id": 105,
@@ -2866,7 +2970,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//105",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/105"
   },
   {
     "id": 106,
@@ -2893,7 +2998,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//106",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/106"
   },
   {
     "id": 107,
@@ -2920,7 +3026,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//107",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/107"
   },
   {
     "id": 108,
@@ -2947,7 +3054,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//108",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/108"
   },
   {
     "id": 109,
@@ -2974,7 +3082,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//109",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/109"
   },
   {
     "id": 110,
@@ -3001,7 +3110,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//110",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/110"
   },
   {
     "id": 111,
@@ -3028,7 +3138,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//111",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/111"
   },
   {
     "id": 112,
@@ -3055,7 +3166,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//112",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/112"
   },
   {
     "id": 113,
@@ -3082,7 +3194,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//113",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/113"
   },
   {
     "id": 114,
@@ -3109,7 +3222,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//114",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/114"
   },
   {
     "id": 115,
@@ -3136,7 +3250,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//115",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/115"
   },
   {
     "id": 116,
@@ -3163,7 +3278,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//116",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/116"
   },
   {
     "id": 117,
@@ -3190,7 +3306,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//117",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/117"
   },
   {
     "id": 118,
@@ -3217,7 +3334,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//118",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/118"
   },
   {
     "id": 119,
@@ -3244,7 +3362,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//119",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/119"
   },
   {
     "id": 120,
@@ -3271,7 +3390,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//120",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/120"
   },
   {
     "id": 121,
@@ -3298,7 +3418,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//121",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/121"
   },
   {
     "id": 122,
@@ -3325,7 +3446,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//122",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/122"
   },
   {
     "id": 123,
@@ -3352,7 +3474,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//123",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/123"
   },
   {
     "id": 124,
@@ -3379,7 +3502,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//124",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/124"
   },
   {
     "id": 125,
@@ -3406,7 +3530,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//125",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/125"
   },
   {
     "id": 126,
@@ -3433,7 +3558,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//126",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/126"
   },
   {
     "id": 127,
@@ -3460,7 +3586,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//127",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/127"
   },
   {
     "id": 128,
@@ -3487,7 +3614,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//128",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/128"
   },
   {
     "id": 129,
@@ -3514,7 +3642,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//129",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/129"
   },
   {
     "id": 130,
@@ -3541,7 +3670,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//130",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/130"
   },
   {
     "id": 131,
@@ -3568,7 +3698,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//131",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/131"
   },
   {
     "id": 132,
@@ -3595,7 +3726,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//132",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/132"
   },
   {
     "id": 133,
@@ -3622,7 +3754,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//133",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/133"
   },
   {
     "id": 134,
@@ -3649,7 +3782,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//134",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/134"
   },
   {
     "id": 135,
@@ -3676,7 +3810,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//135",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/135"
   },
   {
     "id": 136,
@@ -3703,7 +3838,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//136",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/136"
   },
   {
     "id": 137,
@@ -3730,7 +3866,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//137",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/137"
   },
   {
     "id": 138,
@@ -3757,7 +3894,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//138",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/138"
   },
   {
     "id": 139,
@@ -3784,7 +3922,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//139",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/139"
   },
   {
     "id": 140,
@@ -3811,7 +3950,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//140",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/140"
   },
   {
     "id": 141,
@@ -3838,7 +3978,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//141",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/141"
   },
   {
     "id": 142,
@@ -3865,7 +4006,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//142",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/142"
   },
   {
     "id": 143,
@@ -3892,7 +4034,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//143",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/143"
   },
   {
     "id": 144,
@@ -3919,7 +4062,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//144",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/144"
   },
   {
     "id": 145,
@@ -3946,7 +4090,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//145",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/145"
   },
   {
     "id": 146,
@@ -3973,7 +4118,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//146",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/146"
   },
   {
     "id": 147,
@@ -4000,7 +4146,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//147",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/147"
   },
   {
     "id": 148,
@@ -4027,7 +4174,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//148",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/148"
   },
   {
     "id": 149,
@@ -4054,7 +4202,8 @@
       "stable_value_net": "10000000000000000000",
       "uri": "https://stbl-yld-uri.com//149",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/149"
   },
   {
     "id": 150,
@@ -4081,7 +4230,8 @@
       "stable_value_net": "1010000000000000000",
       "uri": "https://stbl-yld-uri.com//150",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/150"
   },
   {
     "id": 151,
@@ -4109,6 +4259,7 @@
       "uri": "https://stbl-yld-uri.com//151",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -4136,7 +4287,8 @@
       "stable_value_net": "101000000000000000000",
       "uri": "https://stbl-yld-uri.com//152",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/152"
   },
   {
     "id": 153,
@@ -4164,6 +4316,7 @@
       "uri": "https://stbl-yld-uri.com//153",
       "withdraw_fee_amount": "0"
     },
+    "tokenUri": "",
     "isDisabled": true
   },
   {
@@ -4191,6 +4344,7 @@
       "stable_value_net": "20200000000000000000",
       "uri": "https://stbl-yld-uri.com//154",
       "withdraw_fee_amount": "0"
-    }
+    },
+    "tokenUri": "https://stbl-yld-uri.com/154"
   }
 ]

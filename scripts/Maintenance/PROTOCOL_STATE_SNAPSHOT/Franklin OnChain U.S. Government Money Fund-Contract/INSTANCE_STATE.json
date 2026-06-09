@@ -1,7 +1,13 @@
 {
   "address": "CCWNM3F6256F6QMBGD5DQVKCI2DSA2PSNKGUWJPJ73GJX2FRMWGYIRHU",
   "status": "LIVE",
-  "ttl": 2739606,
+  "ttl": 3156277,
+  "isPaused": "UNSUPPORTED",
+  "metadata": {
+    "name": "Franklin OnChain U.S. Government Money Fund",
+    "symbol": "BENJI",
+    "decimals": 7
+  },
   "storage": {
     "METADATA": {
       "decimals": 7,

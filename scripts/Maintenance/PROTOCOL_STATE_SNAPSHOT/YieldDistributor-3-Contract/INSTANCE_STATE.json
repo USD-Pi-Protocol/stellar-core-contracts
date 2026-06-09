@@ -1,7 +1,9 @@
 {
   "address": "CA6KWBXQ6XJL2SBRCIR4LFYOLFPA7M3733PLNWEI62BBR6MLPXZOUTEX",
   "status": "LIVE",
-  "ttl": 2738532,
+  "ttl": 3156239,
+  "isPaused": "UNSUPPORTED",
+  "metadata": {},
   "storage": {
     "AssetId": "3",
     "Init": true,

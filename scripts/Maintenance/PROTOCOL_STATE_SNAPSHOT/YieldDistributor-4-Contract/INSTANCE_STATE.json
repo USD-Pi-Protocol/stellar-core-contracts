@@ -1,7 +1,9 @@
 {
   "address": "CDRLBH3TCJO7I2BW7ZVJIITZJKPFZA4RE5L4PUAVOC6XPYGKUGCR2LU6",
   "status": "LIVE",
-  "ttl": 2739060,
+  "ttl": 3156251,
+  "isPaused": "UNSUPPORTED",
+  "metadata": {},
   "storage": {
     "AssetId": "4",
     "Init": true,

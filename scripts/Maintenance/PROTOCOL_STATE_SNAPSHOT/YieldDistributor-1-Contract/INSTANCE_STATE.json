@@ -1,7 +1,9 @@
 {
   "address": "CBK46N57MW4WMWZF7CBXC3PQRRPPFJHI3XT6O6ACMDBF6Q5SD7H3KSDG",
   "status": "LIVE",
-  "ttl": 2738050,
+  "ttl": 3156179,
+  "isPaused": "UNSUPPORTED",
+  "metadata": {},
   "storage": {
     "AssetId": "1",
     "Init": true,

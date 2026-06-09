@@ -2,6 +2,8 @@
   "address": "CCUGUBJAWWODTZ7L4I43JRKEKWYSLYWUJCDL5AXP7AE3ILSZ6PBUNYZQ",
   "status": "LIVE",
   "ttl": 2739593,
+  "isPaused": "UNSUPPORTED",
+  "metadata": {},
   "storage": {
     "Enabled": true,
     "Init": true,

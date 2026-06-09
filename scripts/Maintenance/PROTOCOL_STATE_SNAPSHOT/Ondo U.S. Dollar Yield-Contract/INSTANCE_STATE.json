@@ -1,7 +1,14 @@
 {
   "address": "CBAX3ONV37WHSEUM4TOM3CZOPHNYDZXYSOQNCMK2DJB4YG2WQFFBEFIV",
   "status": "LIVE",
-  "ttl": 2739597,
+  "ttl": 3156267,
+  "isPaused": "ACTIVE",
+  "metadata": {
+    "name": "Ondo U.S. Dollar Yield",
+    "symbol": "USDY",
+    "decimals": 18,
+    "totalSupply": "4101000000000000000000"
+  },
   "storage": {
     "METADATA": {
       "decimals": 18,

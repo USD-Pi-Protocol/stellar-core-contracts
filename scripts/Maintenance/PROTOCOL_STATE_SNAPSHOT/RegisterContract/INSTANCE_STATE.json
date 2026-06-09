@@ -2,6 +2,8 @@
   "address": "CBBQOVF7ET3BGMH44HY6ASC6HJ2OUM253CFPND4ZSUFL73VGIQ2OFGZL",
   "status": "LIVE",
   "ttl": 3116786,
+  "isPaused": "UNSUPPORTED",
+  "metadata": {},
   "storage": {
     "AssetCounter": "4",
     "Core": "CCLBELZN3UWUOQHKPDH7FAJA4NBE5LSM6VASL76PPZEG2WI2PWNFBUQU",

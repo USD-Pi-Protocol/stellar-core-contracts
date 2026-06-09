@@ -2,6 +2,8 @@
   "address": "CASKDSIML3ZEIDYWBSVJL4EAS7DP64TJHRN6G6UFV2TQ5ZKXBP2V3TCW",
   "status": "LIVE",
   "ttl": 2739602,
+  "isPaused": "UNSUPPORTED",
+  "metadata": {},
   "storage": {
     "Enabled": true,
     "Init": true,

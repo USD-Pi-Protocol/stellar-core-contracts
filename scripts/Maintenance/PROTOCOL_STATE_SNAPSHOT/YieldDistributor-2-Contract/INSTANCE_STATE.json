@@ -1,7 +1,9 @@
 {
   "address": "CCAQK3ACXEFODEWJWN2K3UATCCOZYFGMHTSRCCT52SEVRALEOKWK3ULO",
   "status": "LIVE",
-  "ttl": 2738288,
+  "ttl": 3156227,
+  "isPaused": "UNSUPPORTED",
+  "metadata": {},
   "storage": {
     "AssetId": "2",
     "Init": true,

@@ -13,6 +13,39 @@ use stbl_core_interfaces::{
 };
 use stbl_core_types::{ISSUER_ROLE, MINTER_ROLE};
 
+// ── Soroban Mainnet limits (Protocol 22) ─────────────────────────────────────
+const MAINNET_CPU: u64 = 100_000_000;
+const MAINNET_MEM: u64 = 41_943_040; // ~40 MB
+
+pub fn cost_report(env: &Env, label: &str) {
+    let cpu: u64 = env.cost_estimate().budget().cpu_instruction_cost();
+    let mem: u64 = env.cost_estimate().budget().memory_bytes_cost();
+    let cpu_pct = cpu as f64 / MAINNET_CPU as f64 * 100.0;
+    let mem_pct = mem as f64 / MAINNET_MEM as f64 * 100.0;
+    println!();
+    println!("⛽ Cost: {}", label);
+    println!(
+        "   CPU  {:>12} / {:>11}  = {:.3}%  (budget left: {:.2}%)",
+        cpu,
+        MAINNET_CPU,
+        cpu_pct,
+        100.0 - cpu_pct
+    );
+    println!(
+        "   MEM  {:>12} / {:>11}  = {:.3}%  (budget left: {:.2}%)",
+        mem,
+        MAINNET_MEM,
+        mem_pct,
+        100.0 - mem_pct
+    );
+    if cpu_pct > 50.0 {
+        println!("   ⚠️  CPU > 50% of mainnet limit");
+    }
+    if mem_pct > 50.0 {
+        println!("   ⚠️  MEM > 50% of mainnet limit");
+    }
+}
+
 #[derive(Clone)]
 pub struct TestIntegratedSystem {
     pub env: Env,

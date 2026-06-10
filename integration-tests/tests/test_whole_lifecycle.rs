@@ -1,5 +1,5 @@
 use asset_issuer::{AssetIssuer, AssetIssuerClient};
-use integration_tests::TestIntegratedSystem;
+use integration_tests::{cost_report, TestIntegratedSystem};
 use soroban_sdk::testutils::{Ledger, LedgerInfo};
 use soroban_sdk::{vec, Bytes, String, Vec};
 use stbl_core_interfaces::access_control::AccessControlClient;
@@ -111,9 +111,11 @@ fn test_deposit_yield_and_withdraw_flow() {
     // 5. Deposits (Alice + Bob)
     // ======================================================
     env.cost_estimate().budget().reset_unlimited();
-
     let alice_token_id = asset_issuer.deposit(&system.alice, &deposit_amount, &None);
+    cost_report(env, "deposit() [cold — first ever deposit]");
+    env.cost_estimate().budget().reset_unlimited();
     let bob_token_id = asset_issuer.deposit(&system.bob, &deposit_amount, &None);
+    cost_report(env, "deposit() [Second deposit]");
 
     assert_eq!(alice_token_id, 1);
     assert_eq!(bob_token_id, 2);
@@ -174,7 +176,9 @@ fn test_deposit_yield_and_withdraw_flow() {
         &(i128::MAX),
         &(system.env.ledger().sequence() + 5),
     );
+    env.cost_estimate().budget().reset_unlimited();
     asset_issuer.withdraw(&system.alice, &alice_token_id, &None);
+    cost_report(env, "withdraw() [cold — first ever withdraw]");
 
     yld.approve(
         &system.bob,
@@ -188,7 +192,9 @@ fn test_deposit_yield_and_withdraw_flow() {
         &(i128::MAX),
         &(system.env.ledger().sequence() + 5),
     );
+    env.cost_estimate().budget().reset_unlimited();
     asset_issuer.withdraw(&system.bob, &bob_token_id, &None);
+    cost_report(env, "withdraw() [Second withdraw]");
 
     println!("🏁 Withdraw completed");
 

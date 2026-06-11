@@ -1,0 +1,8 @@
+/node_modules
+.env
+/deployments
+/keys
+deployments-backup.json
+deployments.json
+yarn.lock
+.idea

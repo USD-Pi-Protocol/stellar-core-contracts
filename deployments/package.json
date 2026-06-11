@@ -1,0 +1,30 @@
+{
+    "name": "stellar-contracts-testing-suite",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Deployment and configuration scripts for STBL Soroban protocol",
+    "license": "ISC",
+    "author": "gauc073",
+    "type": "commonjs",
+    "scripts": {
+        "build": "tsc",
+        "deploy:core:testnet": "npm run build && node dist/deploy/deploy-core.js testnet",
+        "deploy:core:dev": "npm run build && node dist/deploy/deploy-core.js dev",
+        "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+        "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
+        "format:ts": "prettier --write \"**/*.ts\"",
+        "lint": "prettier --check ."
+    },
+    "dependencies": {
+        "@fireblocks/ts-sdk": "^19.0.0",
+        "@stellar/stellar-sdk": "14.5.0",
+        "airtable": "^0.12.2",
+        "dotenv": "17.3.1"
+    },
+    "devDependencies": {
+        "@types/node": "^20.11.30",
+        "@types/prettier": "^3.0.0",
+        "prettier": "^3.2.5",
+        "typescript": "5.9.3"
+    }
+}

@@ -2,10 +2,11 @@ import assert from "assert";
 import { Address, StrKey, xdr } from "@stellar/stellar-sdk";
 import { instanceKey, keyXdr, parseKey, vecKey, wasmKey } from "../src/ledger-keys";
 import { extendToFor, thresholdFor } from "../src/policy";
-import { deriveKeys } from "../src/event-indexer";
+import { checkpointLedger, deriveKeys, isCursorError } from "../src/event-indexer";
 import fs from "fs";
 import path from "path";
 import { collectFinalChanges, contractAddressesIn, ledgerKeyFromEntry, snapshotKey } from "../src/authoritative-indexer";
+import { selectEventStream } from "../src/db";
 
 const contract = StrKey.encodeContract(Buffer.alloc(32, 2));
 const roundTrip = (key: xdr.LedgerKey) => assert.equal(parseKey(keyXdr(key)).toXDR("base64"), keyXdr(key));
@@ -20,6 +21,14 @@ const staking = deriveKeys(contract, "YieldDistributor", "StakingDisabledEvent",
 assert.equal(staking.length, 1);
 assert.equal(staking[0].keyType, "StakingData");
 assert.equal(staking[0].active, true);
+assert.equal(checkpointLedger([{ ledger: 100 }, { ledger: 105 }], 999), 105);
+assert.equal(checkpointLedger([], 999), 999);
+assert.equal(isCursorError(new Error("cursor is expired")), true);
+assert.equal(isCursorError(new Error("connection reset")), false);
+assert.equal(selectEventStream(new Map(), new Set(), 25), 0);
+assert.equal(selectEventStream(new Map([[0, 24]]), new Set(), 25), 0);
+assert.equal(selectEventStream(new Map([[0, 25]]), new Set(), 25), 1);
+assert.equal(selectEventStream(new Map([[0, 1]]), new Set([0]), 25), 1);
 
 const registerAsset = deriveKeys(contract, "RegisterContract", "AddAssetEvent", { id: 3, asset: {} });
 assert.deepEqual(registerAsset.map(key => key.keyType), ["Asset"]);

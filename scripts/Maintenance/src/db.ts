@@ -4,6 +4,29 @@ import crypto from "crypto";
 import { Pool, PoolClient } from "pg";
 import { IndexedKey, KeyObservation, LifecycleStatus, Provenance, StorageKind } from "./types";
 
+export interface EventStream {
+    streamNumber: number;
+    contracts: Array<{contractId: string; name: string}>;
+}
+
+export interface EventBackfill {
+    contractId: string;
+    startLedger: number;
+    targetLedger: number;
+    ledger: number;
+    cursor: string | null;
+    status: "pending" | "running" | "completed" | "failed";
+    error: string | null;
+}
+
+export function selectEventStream(
+    streamCounts: ReadonlyMap<number, number>, checkpointedStreams: ReadonlySet<number>, capacity: number,
+): number {
+    const available = [...streamCounts.entries()]
+        .find(([number, count]) => count < capacity && !checkpointedStreams.has(number))?.[0];
+    return available ?? (streamCounts.size ? Math.max(...streamCounts.keys()) + 1 : 0);
+}
+
 export class Repository {
     readonly pool: Pool;
 
@@ -47,6 +70,123 @@ export class Repository {
     async listContracts(network: string): Promise<Array<{contractId: string; name: string}>> {
         const result = await this.pool.query(`SELECT contract_id,name FROM contracts WHERE network=$1 AND active=true ORDER BY contract_id`, [network]);
         return result.rows.map(row => ({ contractId: row.contract_id, name: row.name }));
+    }
+
+    async ensureEventStreamAssignments(network: string, capacity = 25): Promise<EventStream[]> {
+        return this.transaction(async client => {
+            await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`event-streams:${network}`]);
+            const unassigned = await client.query(
+                `SELECT c.contract_id
+                 FROM contracts c
+                 LEFT JOIN event_stream_assignments esa
+                   ON esa.network=c.network AND esa.contract_id=c.contract_id
+                 WHERE c.network=$1 AND c.active=true AND esa.contract_id IS NULL
+                 ORDER BY c.contract_id`,
+                [network],
+            );
+            const counts = await client.query(
+                `SELECT esa.stream_number,count(*)::int AS count,
+                        bool_or(ec.stream IS NOT NULL) AS checkpointed
+                 FROM event_stream_assignments esa
+                 LEFT JOIN event_checkpoints ec
+                   ON ec.network=esa.network
+                  AND ec.stream='protocol-events-' || esa.stream_number::text
+                 WHERE esa.network=$1
+                 GROUP BY esa.stream_number ORDER BY esa.stream_number`,
+                [network],
+            );
+            const streamCounts = new Map<number, number>(
+                counts.rows.map(row => [Number(row.stream_number), Number(row.count)]),
+            );
+            const checkpointedStreams = new Set<number>(
+                counts.rows.filter(row => row.checkpointed).map(row => Number(row.stream_number)),
+            );
+            for (const row of unassigned.rows) {
+                const streamNumber = selectEventStream(streamCounts, checkpointedStreams, capacity);
+                if (!streamCounts.has(streamNumber)) {
+                    streamCounts.set(streamNumber, 0);
+                }
+                await client.query(
+                    `INSERT INTO event_stream_assignments(network,contract_id,stream_number)
+                     VALUES($1,$2,$3) ON CONFLICT(network,contract_id) DO NOTHING`,
+                    [network, row.contract_id, streamNumber],
+                );
+                streamCounts.set(streamNumber, (streamCounts.get(streamNumber) || 0) + 1);
+            }
+            const result = await client.query(
+                `SELECT esa.stream_number,c.contract_id,c.name
+                 FROM event_stream_assignments esa
+                 JOIN contracts c ON c.network=esa.network AND c.contract_id=esa.contract_id
+                 WHERE esa.network=$1 AND c.active=true
+                 ORDER BY esa.stream_number,c.contract_id`,
+                [network],
+            );
+            const streams = new Map<number, EventStream>();
+            for (const row of result.rows) {
+                const streamNumber = Number(row.stream_number);
+                const stream = streams.get(streamNumber) || { streamNumber, contracts: [] };
+                stream.contracts.push({ contractId: row.contract_id, name: row.name });
+                streams.set(streamNumber, stream);
+            }
+            return [...streams.values()];
+        });
+    }
+
+    async enqueueEventBackfill(
+        network: string, contractId: string, startLedger: number, targetLedger: number,
+        client: Pool | PoolClient = this.pool,
+    ): Promise<void> {
+        await client.query(
+            `INSERT INTO event_contract_backfills(network,contract_id,start_ledger,target_ledger,ledger)
+             VALUES($1,$2,$3,$4,$3)
+             ON CONFLICT(network,contract_id) DO UPDATE SET
+               start_ledger=LEAST(event_contract_backfills.start_ledger,EXCLUDED.start_ledger),
+               target_ledger=GREATEST(event_contract_backfills.target_ledger,EXCLUDED.target_ledger),
+               ledger=LEAST(event_contract_backfills.ledger,EXCLUDED.start_ledger),
+               cursor=CASE
+                   WHEN EXCLUDED.start_ledger < event_contract_backfills.start_ledger THEN NULL
+                   ELSE event_contract_backfills.cursor
+               END,
+               status=CASE
+                   WHEN event_contract_backfills.status='completed'
+                    AND EXCLUDED.target_ledger <= event_contract_backfills.target_ledger THEN 'completed'
+                   ELSE 'pending'
+               END,
+               error=NULL,completed_at=NULL,updated_at=now()`,
+            [network, contractId, startLedger, targetLedger],
+        );
+    }
+
+    async listPendingEventBackfills(network: string): Promise<EventBackfill[]> {
+        const result = await this.pool.query(
+            `SELECT contract_id,start_ledger,target_ledger,ledger,cursor,status,error
+             FROM event_contract_backfills
+             WHERE network=$1 AND status IN ('pending','running')
+             ORDER BY created_at,contract_id`,
+            [network],
+        );
+        return result.rows.map(row => ({
+            contractId: row.contract_id,
+            startLedger: Number(row.start_ledger),
+            targetLedger: Number(row.target_ledger),
+            ledger: Number(row.ledger),
+            cursor: row.cursor,
+            status: row.status,
+            error: row.error,
+        }));
+    }
+
+    async updateEventBackfill(
+        network: string, contractId: string, ledger: number, cursor: string | null,
+        status: "pending" | "running" | "completed" | "failed", error?: string,
+    ): Promise<void> {
+        await this.pool.query(
+            `UPDATE event_contract_backfills
+             SET ledger=$3,cursor=$4,status=$5,error=$6,updated_at=now(),
+                 completed_at=CASE WHEN $5='completed' THEN now() ELSE NULL END
+             WHERE network=$1 AND contract_id=$2`,
+            [network, contractId, ledger, cursor, status, error || null],
+        );
     }
 
     async upsertStorageKey(input: {
@@ -128,7 +268,7 @@ export class Repository {
     }
 
     async coverage(network: string, latestLedger?: number, maxLag = 20): Promise<Record<string, unknown>> {
-        const [ingestion, gaps, keys] = await Promise.all([
+        const [ingestion, gaps, keys, eventStreams, eventBackfills] = await Promise.all([
             this.pool.query(`SELECT * FROM ledger_ingestion WHERE network=$1`, [network]),
             this.pool.query(`SELECT count(*)::int AS count FROM ledger_gaps WHERE network=$1 AND resolved=false`, [network]),
             this.pool.query(
@@ -141,6 +281,26 @@ export class Repository {
                           AND NOT (storage_kind='wasm' AND provenance='discovery')
                     )::int AS unverified
                  FROM storage_keys WHERE network=$1`, [network]),
+            this.pool.query(
+                `SELECT esa.stream_number,count(*)::int AS contract_count,
+                        ec.ledger,ec.updated_at
+                 FROM event_stream_assignments esa
+                 LEFT JOIN event_checkpoints ec
+                   ON ec.network=esa.network
+                  AND ec.stream='protocol-events-' || esa.stream_number::text
+                 JOIN contracts c ON c.network=esa.network AND c.contract_id=esa.contract_id
+                 WHERE esa.network=$1 AND c.active=true
+                 GROUP BY esa.stream_number,ec.ledger,ec.updated_at
+                 ORDER BY esa.stream_number`,
+                [network],
+            ),
+            this.pool.query(
+                `SELECT count(*) FILTER (WHERE status IN ('pending','running'))::int AS pending,
+                        count(*) FILTER (WHERE status='failed')::int AS failed,
+                        count(*) FILTER (WHERE status='completed')::int AS completed
+                 FROM event_contract_backfills WHERE network=$1`,
+                [network],
+            ),
         ]);
         const row = ingestion.rows[0] || {};
         const latest = latestLedger ?? Number(row.latest_network_ledger || 0);
@@ -149,13 +309,33 @@ export class Repository {
         const gapCount = Number(gaps.rows[0]?.count || 0);
         const unverified = Number(keys.rows[0]?.unverified || 0);
         const historicalReplayComplete = Boolean(row.historical_replay_complete);
+        const streams = eventStreams.rows.map(stream => {
+            const ledger = stream.ledger ? Number(stream.ledger) : null;
+            return {
+                streamNumber: Number(stream.stream_number),
+                contractCount: Number(stream.contract_count),
+                checkpointLedger: ledger,
+                lag: latest && ledger ? latest - ledger : null,
+                updatedAt: stream.updated_at || null,
+            };
+        });
+        const backfills = {
+            pending: Number(eventBackfills.rows[0]?.pending || 0),
+            failed: Number(eventBackfills.rows[0]?.failed || 0),
+            completed: Number(eventBackfills.rows[0]?.completed || 0),
+        };
+        const eventIndexingHealthy = streams.length > 0 && streams.every(stream =>
+            stream.contractCount <= 25 && stream.lag !== null && stream.lag <= maxLag
+        ) && backfills.pending === 0 && backfills.failed === 0;
         return {
             network, earliestRequiredLedger: row.earliest_required_ledger ? Number(row.earliest_required_ledger) : null,
             lastProcessedLedger: last || null, latestNetworkLedger: latest || null, ingestionLag: lag,
             historicalReplayComplete, ledgerGaps: gapCount, unresolvedErrors: Number(row.unresolved_errors || 0),
-            unverifiedKeys: unverified, keys: keys.rows[0],
+            unverifiedKeys: unverified, keys: keys.rows[0], eventStreams: streams,
+            eventBackfills: backfills, eventIndexingHealthy,
             maintenanceAllowed: historicalReplayComplete && gapCount === 0 && unverified === 0 &&
-                Number(row.unresolved_errors || 0) === 0 && lag !== null && lag <= maxLag,
+                Number(row.unresolved_errors || 0) === 0 && lag !== null && lag <= maxLag &&
+                eventIndexingHealthy,
         };
     }
 

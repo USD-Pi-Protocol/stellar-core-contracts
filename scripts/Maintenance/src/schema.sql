@@ -101,6 +101,35 @@ CREATE TABLE IF NOT EXISTS event_checkpoints (
     PRIMARY KEY (network, stream)
 );
 
+CREATE TABLE IF NOT EXISTS event_stream_assignments (
+    network TEXT NOT NULL,
+    contract_id TEXT NOT NULL,
+    stream_number INTEGER NOT NULL CHECK (stream_number >= 0),
+    assigned_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (network, contract_id),
+    FOREIGN KEY (network, contract_id) REFERENCES contracts(network, contract_id)
+);
+CREATE INDEX IF NOT EXISTS event_stream_assignments_stream_idx
+    ON event_stream_assignments (network, stream_number, contract_id);
+
+CREATE TABLE IF NOT EXISTS event_contract_backfills (
+    network TEXT NOT NULL,
+    contract_id TEXT NOT NULL,
+    start_ledger BIGINT NOT NULL,
+    target_ledger BIGINT NOT NULL,
+    ledger BIGINT NOT NULL,
+    cursor TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'running', 'completed', 'failed')),
+    error TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    completed_at TIMESTAMPTZ,
+    PRIMARY KEY (network, contract_id),
+    FOREIGN KEY (network, contract_id) REFERENCES contracts(network, contract_id)
+);
+CREATE INDEX IF NOT EXISTS event_contract_backfills_status_idx
+    ON event_contract_backfills (network, status, updated_at);
+
 CREATE TABLE IF NOT EXISTS processed_events (
     network TEXT NOT NULL,
     event_id TEXT NOT NULL,
@@ -113,6 +142,14 @@ CREATE TABLE IF NOT EXISTS processed_events (
     processed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (network, event_id)
 );
+CREATE INDEX IF NOT EXISTS processed_events_contract_ledger_idx
+    ON processed_events (network, contract_id, ledger DESC);
+CREATE INDEX IF NOT EXISTS processed_events_transaction_idx
+    ON processed_events (network, transaction_hash);
+CREATE INDEX IF NOT EXISTS processed_events_type_ledger_idx
+    ON processed_events (network, event_type, ledger DESC);
+CREATE INDEX IF NOT EXISTS processed_events_ledger_idx
+    ON processed_events (network, ledger DESC);
 
 CREATE TABLE IF NOT EXISTS maintenance_runs (
     id UUID PRIMARY KEY,

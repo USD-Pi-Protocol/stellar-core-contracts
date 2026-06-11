@@ -25,6 +25,8 @@ x-maintenance: &maintenance
 services:
   postgres:
     image: postgres:16.8-bookworm
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-stbl_maintenance}
       POSTGRES_USER: ${POSTGRES_USER:-stbl}

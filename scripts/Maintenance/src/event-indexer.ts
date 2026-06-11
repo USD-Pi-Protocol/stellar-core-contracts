@@ -1,63 +1,98 @@
 import { Address, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { Config } from "./config";
-import { Repository } from "./db";
+import { EventBackfill, EventStream, Repository } from "./db";
 import { keyXdr, vecKey } from "./ledger-keys";
 
-const STREAM = "protocol-events";
+const STREAM_PREFIX = "protocol-events-";
+const PAGE_LIMIT = 10000;
 
 export async function indexEvents(config: Config, repo: Repository, fromLedger?: number, continuous = false): Promise<void> {
     const server = new rpc.Server(config.rpcUrl);
-    let checkpoint = await repo.getCheckpoint(config.network, STREAM);
-    let nextLedger: number = fromLedger ?? checkpoint?.ledger ?? config.ledgerStart ?? 0;
-    if (!nextLedger) {
-        if (!continuous) throw new Error("No event start configured. Pass --from-ledger or set LEDGER_START.");
-        nextLedger = (await server.getLatestLedger()).sequence;
-    }
-    let cursor = fromLedger ? undefined : checkpoint?.cursor || undefined;
-
+    let startOverride = fromLedger;
     do {
-        const contracts = await repo.listContracts(config.network);
-        if (!contracts.length) throw new Error("No protocol contracts are indexed. Run `indexer discover` first.");
-        const filters = chunks(contracts.map(item => item.contractId), 5)
-            .map(contractIds => ({ type: "contract", contractIds }));
-        if (filters.length > 5) {
-            throw new Error(`Provider filter limit exceeded by ${contracts.length} contracts; configure multiple indexer streams`);
+        const streams = await repo.ensureEventStreamAssignments(config.network);
+        if (!streams.length) throw new Error("No protocol contracts are indexed. Run `indexer discover` first.");
+        let madeProgress = false;
+        for (const stream of streams) {
+            madeProgress = await processStreamPage(config, repo, server, stream, startOverride) || madeProgress;
         }
-        const request: any = cursor
-            ? { filters, cursor, limit: 10000 }
-            : { filters, startLedger: nextLedger, limit: 10000 };
-        if (!cursor && continuous) {
-            const latest = (await server.getLatestLedger()).sequence;
-            if (nextLedger > latest) {
-                await sleep(5000);
-                continue;
-            }
+        startOverride = undefined;
+        for (const backfill of await repo.listPendingEventBackfills(config.network)) {
+            madeProgress = await processBackfillPage(config, repo, server, backfill) || madeProgress;
         }
-        const response = await server.getEvents(request);
-        if (!cursor && response.oldestLedger > nextLedger) {
-            throw new Error(`Event history gap: requested ledger ${nextLedger}, provider oldest ledger is ${response.oldestLedger}`);
-        }
-
-        for (const event of response.events) {
-            await ingestEvent(config, repo, event);
-        }
-
-        const scannedLedger: number = response.events.reduce<number>(
-            (latest, event) => Math.max(latest, event.ledger),
-            Number(response.latestLedger || nextLedger),
-        );
-        cursor = response.cursor || cursor;
-        nextLedger = scannedLedger;
-        await repo.transaction(client =>
-            repo.checkpoint(config.network, STREAM, scannedLedger, cursor || null, client));
-
-        if (response.events.length === 0) {
-            if (!continuous) return;
-            await sleep(5000);
-            continue;
-        }
-        if (!continuous && response.events.length < 10000) return;
+        if (!continuous && !madeProgress) return;
+        if (continuous && !madeProgress) await sleep(5000);
     } while (true);
+}
+
+async function processStreamPage(
+    config: Config, repo: Repository, server: rpc.Server, stream: EventStream, fromLedger?: number,
+): Promise<boolean> {
+    const streamName = `${STREAM_PREFIX}${stream.streamNumber}`;
+    const checkpoint = fromLedger === undefined ? await repo.getCheckpoint(config.network, streamName) : null;
+    let nextLedger = fromLedger ?? checkpoint?.ledger ?? config.ledgerStart ?? 0;
+    if (!nextLedger) nextLedger = (await server.getLatestLedger()).sequence;
+    const cursor = checkpoint?.cursor || undefined;
+    const filters = chunks(stream.contracts.map(item => item.contractId), 5)
+        .map(contractIds => ({ type: "contract" as const, contractIds }));
+    try {
+        const response = await server.getEvents(cursor
+            ? { filters, cursor, limit: PAGE_LIMIT }
+            : { filters, startLedger: nextLedger, limit: PAGE_LIMIT });
+        if (!cursor && response.oldestLedger > nextLedger) {
+            await repo.recordGap(config.network, nextLedger, response.oldestLedger - 1,
+                `Event stream ${streamName} predates RPC retention`);
+            throw new Error(`Event history gap for ${streamName}: requested ${nextLedger}, oldest available is ${response.oldestLedger}`);
+        }
+        for (const event of response.events) await ingestEvent(config, repo, event);
+        const scannedLedger = checkpointLedger(response.events, response.latestLedger);
+        await repo.transaction(client =>
+            repo.checkpoint(config.network, streamName, scannedLedger, response.cursor || null, client));
+        return response.events.length > 0 || scannedLedger > nextLedger;
+    } catch (error) {
+        if (cursor && isCursorError(error)) {
+            await repo.transaction(client =>
+                repo.checkpoint(config.network, streamName, nextLedger, null, client));
+            return true;
+        }
+        throw error;
+    }
+}
+
+async function processBackfillPage(
+    config: Config, repo: Repository, server: rpc.Server, backfill: EventBackfill,
+): Promise<boolean> {
+    const filters = [{ type: "contract" as const, contractIds: [backfill.contractId] }];
+    try {
+        const response = await server.getEvents(backfill.cursor
+            ? { filters, cursor: backfill.cursor, limit: PAGE_LIMIT }
+            : { filters, startLedger: backfill.ledger, endLedger: backfill.targetLedger, limit: PAGE_LIMIT });
+        if (!backfill.cursor && response.oldestLedger > backfill.ledger) {
+            const message = `Contract event backfill predates RPC retention: requested ${backfill.ledger}, oldest available is ${response.oldestLedger}`;
+            await repo.recordGap(config.network, backfill.ledger, response.oldestLedger - 1,
+                `${message} (${backfill.contractId})`);
+            await repo.updateEventBackfill(config.network, backfill.contractId, backfill.ledger, null, "failed", message);
+            return false;
+        }
+        for (const event of response.events) await ingestEvent(config, repo, event);
+        if (response.events.length === 0) {
+            await repo.updateEventBackfill(config.network, backfill.contractId, backfill.targetLedger, null, "completed");
+            return true;
+        }
+        const ledger = Math.min(checkpointLedger(response.events, response.latestLedger), backfill.targetLedger);
+        await repo.updateEventBackfill(config.network, backfill.contractId, ledger, response.cursor || null, "running");
+        return true;
+    } catch (error) {
+        if (backfill.cursor && isCursorError(error)) {
+            await repo.updateEventBackfill(config.network, backfill.contractId, backfill.ledger, null, "pending");
+            return true;
+        }
+        const message = error instanceof Error ? error.message : String(error);
+        await repo.updateEventBackfill(
+            config.network, backfill.contractId, backfill.ledger, backfill.cursor, "failed", message,
+        );
+        return false;
+    }
 }
 
 async function ingestEvent(config: Config, repo: Repository, event: rpc.Api.EventResponse): Promise<void> {
@@ -85,12 +120,24 @@ async function ingestEvent(config: Config, repo: Repository, event: rpc.Api.Even
             [config.network,contractId,contractName,event.ledger],
         );
         for (const discovered of discoveredContracts(value)) {
+            const existing = await client.query(
+                `SELECT deployment_ledger FROM contracts WHERE network=$1 AND contract_id=$2`,
+                [config.network, discovered.contractId],
+            );
             await client.query(
-                `INSERT INTO contracts(network,contract_id,name,source,last_observed_ledger)
-                 VALUES($1,$2,$3,'registry-event',$4)
-                 ON CONFLICT(network,contract_id) DO UPDATE SET name=$3,last_observed_ledger=$4,updated_at=now()`,
+                `INSERT INTO contracts(network,contract_id,name,source,deployment_ledger,last_observed_ledger)
+                 VALUES($1,$2,$3,'registry-event',$4,$4)
+                 ON CONFLICT(network,contract_id) DO UPDATE SET
+                   name=$3,deployment_ledger=COALESCE(contracts.deployment_ledger,$4),
+                   last_observed_ledger=$4,updated_at=now()`,
                 [config.network,discovered.contractId,discovered.name,event.ledger],
             );
+            if (existing.rowCount === 0) {
+                const startLedger = config.ledgerStart || event.ledger;
+                await repo.enqueueEventBackfill(
+                    config.network, discovered.contractId, startLedger, event.ledger, client,
+                );
+            }
             await repo.upsertStorageKey({
                 network: config.network, contractId: discovered.contractId, contractName: discovered.name,
                 storageKind: "instance", keyType: "ContractInstance", ledgerKeyXdr: keyXdr(
@@ -214,6 +261,15 @@ function addressesIn(value: unknown): string[] {
 }
 
 function bigintReplacer(_key: string, value: unknown) { return typeof value === "bigint" ? value.toString() : value; }
+export function checkpointLedger(events: Array<{ledger: number}>, latestLedger: number): number {
+    if (events.length === 0) return Number(latestLedger);
+    return events.reduce((latest, event) => Math.max(latest, event.ledger), events[0].ledger);
+}
+export function isCursorError(error: unknown): boolean {
+    const message = error instanceof Error ? error.message : String(error);
+    return /(cursor|pagination)/i.test(message) &&
+        /(invalid|expired|stale|not found|out of range|oldest|retention)/i.test(message);
+}
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 function chunks<T>(items: T[], size: number): T[][] {
     const result: T[][] = [];

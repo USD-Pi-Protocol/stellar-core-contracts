@@ -45,7 +45,7 @@ function fundAccount(address: string): Promise<void> {
 
 function queryHolders(): Promise<any> {
     return new Promise((resolve, reject) => {
-        http.get("http://localhost:8080/v1/holders", (res) => {
+        http.get("http://localhost:8082/v1/holders", (res) => {
             let data = "";
             res.on("data", (chunk) => data += chunk);
             res.on("end", () => {

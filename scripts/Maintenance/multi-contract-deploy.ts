@@ -1,4 +1,4 @@
-import fetch from "node-fetch";
+
 import { 
     Address, 
     Asset, 
@@ -52,7 +52,7 @@ export class MultiContractDeployer {
                     method: "POST",
                     body: JSON.stringify(body),
                     headers: { "Content-Type": "application/json" }
-                }).then(r => r.json());
+                }).then((r: any) => r.json());
 
                 if (response.result && response.result.entries && response.result.entries[0]) {
                     return response.result.entries[0].liveUntilLedgerSeq || response.result.entries[0].liveUntilLedger;
@@ -180,7 +180,7 @@ export class MultiContractDeployer {
             method: "POST",
             body: JSON.stringify(body),
             headers: { "Content-Type": "application/json" }
-        }).then(r => r.json()) as any;
+        }).then((r: any) => r.json()) as any;
 
         if (response.result && response.result.results && response.result.results[0]) {
             const retval = xdr.ScVal.fromXDR(response.result.results[0].xdr, "base64");

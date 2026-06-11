@@ -324,9 +324,30 @@ docker compose exec -T postgres psql -U stbl -d stbl_maintenance \
   -c "SELECT count(*) FROM contracts WHERE network='testnet' AND active=true;"
 ```
 
-The current event-indexer request supports at most 25 active contract IDs per
-stream. A fresh nine-contract deployment should remain below this limit. A
-larger count usually means an older deployment is still present.
+The RPC request supports at most 25 active contract IDs per stream. The event
+indexer now assigns contracts to stable persisted streams automatically.
+Running streams are immutable: adding contracts does not reshuffle or change
+their filter sets and therefore does not invalidate their cursors.
+
+Inspect assignments and checkpoints:
+
+```bash
+docker compose exec -T postgres psql -U stbl -d stbl_maintenance \
+  -c "SELECT esa.stream_number,count(*) AS contracts,ec.ledger,ec.updated_at FROM event_stream_assignments esa LEFT JOIN event_checkpoints ec ON ec.network=esa.network AND ec.stream='protocol-events-' || esa.stream_number::text WHERE esa.network='testnet' GROUP BY esa.stream_number,ec.ledger,ec.updated_at ORDER BY esa.stream_number;"
+```
+
+Newly discovered contracts receive a durable historical backfill through their
+discovery ledger. Check pending or failed work with:
+
+```bash
+docker compose exec -T postgres psql -U stbl -d stbl_maintenance \
+  -c "SELECT contract_id,start_ledger,target_ledger,ledger,status,error FROM event_contract_backfills WHERE network='testnet' ORDER BY created_at;"
+```
+
+After deploying this durability change, old `protocol-events` checkpoints must
+not be trusted. The new `protocol-events-N` streams begin from `LEDGER_START`.
+Set that value to a verified ledger still covered by the RPC provider before
+starting `indexer sync`.
 
 ### Holders contain `account: null`
 
@@ -348,7 +369,8 @@ docker compose run --rm --entrypoint npm ledger-indexer \
 ### Health returns `503 degraded`
 
 Read `/v1/coverage`. Maintenance remains blocked when there are ledger gaps,
-ingestion errors, excessive lag, incomplete replay, or unverified keys.
+ingestion errors, excessive authoritative or event-stream lag, incomplete
+replay, unverified keys, or pending/failed contract event backfills.
 
 ### API container is unhealthy
 

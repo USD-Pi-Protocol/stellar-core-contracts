@@ -63,10 +63,15 @@ export async function ingestLedger(
                 if (contracts.has(discovered)) continue;
                 const name = `DiscoveredContract-${discovered.slice(0, 8)}`;
                 await client.query(
-                    `INSERT INTO contracts(network,contract_id,name,source,last_observed_ledger)
-                     VALUES($1,$2,$3,'ledger-state',$4)
-                     ON CONFLICT(network,contract_id) DO UPDATE SET last_observed_ledger=$4,updated_at=now()`,
+                    `INSERT INTO contracts(network,contract_id,name,source,deployment_ledger,last_observed_ledger)
+                     VALUES($1,$2,$3,'ledger-state',$4,$4)
+                     ON CONFLICT(network,contract_id) DO UPDATE SET
+                       deployment_ledger=COALESCE(contracts.deployment_ledger,$4),
+                       last_observed_ledger=$4,updated_at=now()`,
                     [config.network, discovered, name, ledger],
+                );
+                await repo.enqueueEventBackfill(
+                    config.network, discovered, config.ledgerStart || ledger, ledger, client,
                 );
                 contracts.set(discovered, name);
             }

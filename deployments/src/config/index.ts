@@ -42,7 +42,7 @@ const NETWORK_CONFIG: Record<string, NetworkConfig> = {
     },
     mainnet: {
         name: "Mainnet",
-        rpcUrl: "https://soroban-rpc.mainnet.stellar.org",
+        rpcUrl: "https://mainnet.sorobanrpc.com",
         networkPassphrase: Networks.PUBLIC,
         sourceSecret: process.env.SOURCE_SECRET!,
     },

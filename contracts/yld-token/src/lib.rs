@@ -286,6 +286,7 @@ impl NonFungibleToken for YldToken {
     // ✅ OVERRIDDEN
     fn transfer(env: &Env, from: Address, to: Address, token_id: u32) {
         // ---- custom rules ----
+        Pauser::when_not_paused(&env);
         let _: YLDMetadata = is_yld_transferable(&env, token_id);
 
         // ---- call base implementation ----
@@ -295,6 +296,7 @@ impl NonFungibleToken for YldToken {
     // ✅ OVERRIDDEN
     fn transfer_from(env: &Env, spender: Address, from: Address, to: Address, token_id: u32) {
         // ---- custom rules ----
+        Pauser::when_not_paused(&env);
         let _: YLDMetadata = is_yld_transferable(&env, token_id);
 
         // ---- call base implementation ----

@@ -18,7 +18,7 @@ function normalizeKey(path: string): string {
 // ──────────────────────────────────────────────────────────────────────────
 process.env.FIREBLOCKS_API_KEY = process.env.FIREBLOCKS_ADMIN_API_KEY!;
 process.env.FIREBLOCKS_SECRET_KEY = normalizeKey(process.env.FIREBLOCKS_ADMIN_SECRET_KEY_PATH!);
-process.env.FIREBLOCKS_BASE_PATH = BasePath.Sandbox;
+process.env.FIREBLOCKS_BASE_PATH = BasePath.US;
 
 export const fireblocksAdmin = new Fireblocks();
 
@@ -26,18 +26,18 @@ export const fireblocksAdmin = new Fireblocks();
 // Role: Embedded Wallet Signer
 // Used for: sign and submit transactions
 // ──────────────────────────────────────────────────────────────────────────
-process.env.FIREBLOCKS_API_KEY = process.env.FIREBLOCKS_SIGNER_API_KEY!;
-process.env.FIREBLOCKS_SECRET_KEY = normalizeKey(process.env.FIREBLOCKS_SIGNER_SECRET_KEY_PATH!);
-process.env.FIREBLOCKS_BASE_PATH = BasePath.Sandbox;
+// process.env.FIREBLOCKS_API_KEY = process.env.FIREBLOCKS_SIGNER_API_KEY!;
+// process.env.FIREBLOCKS_SECRET_KEY = normalizeKey(process.env.FIREBLOCKS_SIGNER_SECRET_KEY_PATH!);
+// process.env.FIREBLOCKS_BASE_PATH = BasePath.US;
 
-export const fireblocksSign = new Fireblocks();
+// export const fireblocksSign = new Fireblocks();
 
 // ── Read-only Client ───────────────────────────────────────────────────────
 // Role: Any role (uses admin key by default)
 // Used for: fetch balances, get addresses, list vaults
 // ──────────────────────────────────────────────────────────────────────────
-process.env.FIREBLOCKS_API_KEY = process.env.FIREBLOCKS_API_KEY!;
-process.env.FIREBLOCKS_SECRET_KEY = normalizeKey(process.env.FIREBLOCKS_SECRET_KEY_PATH!);
-process.env.FIREBLOCKS_BASE_PATH = BasePath.Sandbox;
+// process.env.FIREBLOCKS_API_KEY = process.env.FIREBLOCKS_API_KEY!;
+// process.env.FIREBLOCKS_SECRET_KEY = normalizeKey(process.env.FIREBLOCKS_SECRET_KEY_PATH!);
+// process.env.FIREBLOCKS_BASE_PATH = BasePath.US;
 
-export const fireblocks = new Fireblocks();
+// export const fireblocks = new Fireblocks();

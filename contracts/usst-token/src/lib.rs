@@ -209,6 +209,7 @@ impl FungibleToken for UsstToken {
     // ✅ OVERRIDDEN
     fn transfer(env: &Env, from: Address, to: MuxedAddress, amount: i128) {
         // ---- custom rules ----
+        Pauser::when_not_paused(&env);
         is_address_blacklisted(&env, Some(&from), Some(&to.address()));
 
         // ---- call base implementation ----
@@ -218,6 +219,7 @@ impl FungibleToken for UsstToken {
     // ✅ OVERRIDDEN
     fn transfer_from(env: &Env, spender: Address, from: Address, to: Address, amount: i128) {
         // ---- custom rules ----
+        Pauser::when_not_paused(&env);
         is_address_blacklisted(&env, Some(&spender), None);
         is_address_blacklisted(&env, Some(&from), Some(&to));
 

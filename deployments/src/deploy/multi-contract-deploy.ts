@@ -175,7 +175,8 @@ class MultiContractDeployer {
     async uploadWasm(wasmBuffer: Buffer): Promise<Buffer> {
         console.log("📤 Uploading WASM to network...");
 
-        let callerAddress = Address.fromString(await this.getPublicAddress());
+
+        let callerAddress = Address.fromString(this.getPublicAddress());
         const account = await this.server.getAccount(callerAddress.toString());
 
         const transaction = new TransactionBuilder(account, {

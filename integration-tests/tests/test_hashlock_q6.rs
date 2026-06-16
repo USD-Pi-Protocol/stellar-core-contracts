@@ -1,7 +1,7 @@
 use airdrop_asset_issuer::AssetIssuer;
 use integration_tests::TestIntegratedSystem;
 use soroban_sdk::testutils::{Ledger, LedgerInfo};
-use soroban_sdk::{vec, Address, Bytes, Env, String, Vec};
+use soroban_sdk::{vec, Bytes, String, Vec};
 use stbl_core_interfaces::access_control::AccessControlClient;
 use stbl_core_interfaces::vault::VaultClient;
 use stbl_core_interfaces::{

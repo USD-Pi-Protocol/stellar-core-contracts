@@ -17,6 +17,7 @@ members = [
     "libraries/stbl-core-interfaces",
     "libraries/stbl-core-types",
 
+    "contracts/usdy-rwa-oracle",
     "contracts/contracts-upgrader",
     "mock/rwa-oracle",
 ]
@@ -30,6 +31,7 @@ resolver = "2"
 soroban-sdk             = { version = "25.3.0", default-features = false }
 stellar-tokens          = { version = "0.7.1", default-features = false }
 stellar-macros          = { version = "0.7.1", default-features = false }
+sep-40-oracle           = { version = "1.4.0", default-features = false }
 
 # --- Internal Libraries ---
 access-control         = { path = "libraries/access-control" }

@@ -1,4 +1,6 @@
 #![no_std]
+
+use sep_40_oracle::{Asset, PriceFeedClient};
 use soroban_sdk::{
     contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String, Vec, U256,
 };
@@ -12,7 +14,7 @@ use crate::{
     },
 };
 use access_control::{impl_access_control_for, AccessControl};
-use stbl_core_interfaces::oracle::{ExternalOracleClient, OracleTrait};
+use stbl_core_interfaces::oracle::OracleTrait;
 
 pub(crate) mod errors;
 pub mod events;
@@ -35,6 +37,7 @@ pub enum DataKey {
     PriceDecimals,
     PriceThreshold,
     Enabled,
+    Asset,
 }
 
 fn get_cache(env: &Env) -> Option<OracleCache> {
@@ -82,6 +85,12 @@ fn is_enabled(env: &Env) -> bool {
 
 fn get_rwa_oracle(env: &Env) -> Address {
     let key = DataKey::RwaOracle;
+    touch_instance(&env);
+    env.storage().instance().get(&key).unwrap()
+}
+
+fn get_asset_address(env: &Env) -> Address {
+    let key = DataKey::Asset;
     touch_instance(&env);
     env.storage().instance().get(&key).unwrap()
 }
@@ -151,6 +160,10 @@ impl AssetOracle {
             panic_with_error!(&env, CustomContractError::OracleInvalidThreshold);
         }
 
+        let rwa = PriceFeedClient::new(&env, &rwa_oracle);
+        let rwa_oracle_decimals: u32 = rwa.decimals();
+        assert_eq!(price_decimals, rwa_oracle_decimals);
+
         update_flag(&env, true);
         set_rwa_oracle(&env, &rwa_oracle);
         set_price_decimals(&env, &price_decimals);
@@ -171,6 +184,21 @@ impl AssetOracle {
         env.events().publish_event(&ContractUpgradedEvent {
             new_impl: new_wasm_hash,
         });
+    }
+
+    pub fn setup_asset(env: Env, caller: Address, asset_addr: Address) {
+        caller.require_auth();
+        AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
+
+        let key = DataKey::Asset;
+        env.storage().instance().set(&key, &asset_addr);
+
+        let rwa_addr = get_rwa_oracle(&env);
+        let rwa = PriceFeedClient::new(&env, &rwa_addr);
+
+        let asset_addr: Address = get_asset_address(&env);
+        assert_eq!(rwa.lastprice(&Asset::Stellar(asset_addr)).is_some(), true);
+        env.events().publish_event(&OracleEnabledEvent {});
     }
 }
 
@@ -250,9 +278,13 @@ impl OracleTrait for AssetOracle {
         }
         // Load external oracle
         let rwa_addr = get_rwa_oracle(&env);
-        let rwa = ExternalOracleClient::new(&env, &rwa_addr);
+        let rwa = PriceFeedClient::new(&env, &rwa_addr);
 
-        let (price, timestamp) = rwa.get_price_data();
+        let asset_addr: Address = get_asset_address(&env);
+        let (price, timestamp): (u128, u64) = match rwa.lastprice(&Asset::Stellar(asset_addr)) {
+            None => panic_with_error!(&env, CustomContractError::PriceFeedUnavailable),
+            Some(value) => (value.price as u128, value.timestamp),
+        };
 
         if price == 0 {
             panic_with_error!(&env, CustomContractError::OracleInvalidPrice);

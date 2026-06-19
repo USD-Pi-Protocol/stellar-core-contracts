@@ -125,6 +125,31 @@ function getOracleContractConfig(
     };
 }
 
+// Oracle Contract
+function getUsdyOracleContractConfig(
+    basePath: string,
+    adminAddress: string,
+    assetAddress: string,
+    initialPrice: number,
+    maxDeviationBps: number,
+    maxAgeSeconds: number,
+    decimals: number
+): ContractConfig {
+    let name = `Usdy-Oracle-Contract`;
+    return {
+        name: name,
+        wasmPath: path.join(basePath, "usdy_rwa_oracle.wasm"),
+        initArgs: [
+            { value: adminAddress, type: "address" },
+            { value: assetAddress, type: "address" },
+            { value: initialPrice, type: "i128" },
+            { value: maxDeviationBps, type: "u32" },
+            { value: maxAgeSeconds, type: "u64" },
+            { value: decimals, type: "u32" },
+        ],
+    };
+}
+
 // Issuer Contract
 function getIssuerContractConfig(
     basePath: string,
@@ -209,6 +234,7 @@ export {
     getYldContractConfig,
     getRegisterContractConfig,
     getCoreContractConfig,
+    getUsdyOracleContractConfig,
     getOracleContractConfig,
     getIssuerContractConfig,
     getMockRWAContractConfig,

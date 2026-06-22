@@ -89,20 +89,6 @@ function getCoreContractConfig(
     };
 }
 
-// Mock RWA Oracle
-function getMockRWAContractConfig(
-    basePath: string,
-    adminAddress: string,
-    assetId: number
-): ContractConfig {
-    let name = `MockRWA-${assetId}-Contract`;
-    return {
-        name: name,
-        wasmPath: path.join(basePath, "rwa_oracle.wasm"),
-        initArgs: [{ value: adminAddress, type: "address" }],
-    };
-}
-
 // Oracle Contract
 function getOracleContractConfig(
     basePath: string,
@@ -125,17 +111,23 @@ function getOracleContractConfig(
     };
 }
 
-// Oracle Contract
+// USDY Oracle Contract (upstream SEP-40 price feed, e.g. for BENJI/USDY)
 function getUsdyOracleContractConfig(
     basePath: string,
     adminAddress: string,
+    assetId: number,
     assetAddress: string,
     initialPrice: number,
     maxDeviationBps: number,
     maxAgeSeconds: number,
     decimals: number
 ): ContractConfig {
-    let name = `Usdy-Oracle-Contract`;
+    // Named per-asset so re-running the deploy script for a different asset
+    // never collides with (or silently reuses) another asset's oracle
+    // deployment record in deployments.json. To deliberately reuse an
+    // already-deployed oracle across assets, set ORACLE_ADDRESS in the
+    // asset deployer's environment instead.
+    let name = `Usdy-Oracle-${assetId}-Contract`;
     return {
         name: name,
         wasmPath: path.join(basePath, "usdy_rwa_oracle.wasm"),
@@ -237,7 +229,6 @@ export {
     getUsdyOracleContractConfig,
     getOracleContractConfig,
     getIssuerContractConfig,
-    getMockRWAContractConfig,
     getYieldDistributorContractConfig,
     getStblTokenContractConfig,
     getUpgraderContractConfig,

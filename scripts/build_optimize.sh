@@ -48,21 +48,6 @@ for CONTRACT in "${CONTRACTS[@]}"; do
     fi
 done
 
-# ── Mocks (no optimize) ───────────────────────────────────────────────────────
-echo ""
-echo "🔨 Building mock contracts (no optimize)"
-echo "================================================"
-
-for CONTRACT in "${MOCK_CONTRACTS[@]}"; do
-    echo ""
-    echo "Building mock: $CONTRACT"
-    if eval "$TARGET_DIR stellar contract build --package $CONTRACT"; then
-        echo "✅ $CONTRACT (mock)"
-    else
-        echo "❌ $CONTRACT FAILED"
-        FAILED+=("$CONTRACT")
-    fi
-done
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""

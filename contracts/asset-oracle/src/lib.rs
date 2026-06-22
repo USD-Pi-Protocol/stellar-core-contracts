@@ -185,8 +185,15 @@ impl AssetOracle {
             new_impl: new_wasm_hash,
         });
     }
+}
 
-    pub fn setup_asset(env: Env, caller: Address, asset_addr: Address) {
+#[contractimpl]
+impl OracleTrait for AssetOracle {
+    fn version(_env: Env) -> u64 {
+        1
+    }
+
+    fn setup_asset(env: Env, caller: Address, asset_addr: Address) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
 
@@ -199,13 +206,6 @@ impl AssetOracle {
         let asset_addr: Address = get_asset_address(&env);
         assert_eq!(rwa.lastprice(&Asset::Stellar(asset_addr)).is_some(), true);
         env.events().publish_event(&OracleEnabledEvent {});
-    }
-}
-
-#[contractimpl]
-impl OracleTrait for AssetOracle {
-    fn version(_env: Env) -> u64 {
-        1
     }
 
     fn is_enabled(env: Env) -> bool {
@@ -241,6 +241,10 @@ impl OracleTrait for AssetOracle {
         if decimals > 18 {
             panic_with_error!(&env, CustomContractError::OracleInvalidDecimals);
         }
+        let rwa_addr = get_rwa_oracle(&env);
+        let rwa = PriceFeedClient::new(&env, &rwa_addr);
+        let rwa_oracle_decimals: u32 = rwa.decimals();
+        assert_eq!(decimals, rwa_oracle_decimals);
 
         set_price_decimals(&env, &decimals);
         env.events()
@@ -281,14 +285,15 @@ impl OracleTrait for AssetOracle {
         let rwa = PriceFeedClient::new(&env, &rwa_addr);
 
         let asset_addr: Address = get_asset_address(&env);
-        let (price, timestamp): (u128, u64) = match rwa.lastprice(&Asset::Stellar(asset_addr)) {
+        let (price, timestamp): (i128, u64) = match rwa.lastprice(&Asset::Stellar(asset_addr)) {
             None => panic_with_error!(&env, CustomContractError::PriceFeedUnavailable),
-            Some(value) => (value.price as u128, value.timestamp),
+            Some(value) => (value.price, value.timestamp),
         };
-
-        if price == 0 {
+        let price: u128 = if price > 0 {
+            price as u128
+        } else {
             panic_with_error!(&env, CustomContractError::OracleInvalidPrice);
-        }
+        };
 
         let threshold = get_price_threshold(&env);
         let now = env.ledger().timestamp();

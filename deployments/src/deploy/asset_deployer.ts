@@ -4,9 +4,9 @@ import { MultiContractDeployer } from "./multi-contract-deploy";
 import {
     DeploymentConfig,
     getIssuerContractConfig,
-    getMockRWAContractConfig,
     getOracleContractConfig,
     getStblTokenContractConfig,
+    getUsdyOracleContractConfig,
     getYieldDistributorContractConfig,
 } from "./contracts.configs";
 
@@ -106,38 +106,122 @@ async function main() {
         return;
     }
 
+    // ------------------------------------------------------------------
+    // Resolve the collateral / RWA asset token address
+    // ------------------------------------------------------------------
+    // The real collateral asset (e.g. BENJI, USDY) is an external token that
+    // already exists on-chain — we never deploy it ourselves. If
+    // TOKEN_ADDRESS is set, reuse it and skip deployment entirely. The
+    // deploy-a-token branch below only exists as a dev/testnet convenience
+    // for when no real collateral token is available yet.
+    let providedTokenAddress: string = process.env.TOKEN_ADDRESS || "";
+    let tokenAddress: string;
+    if (providedTokenAddress !== "") {
+        console.log("♻️  TOKEN_ADDRESS provided — reusing existing collateral token:", providedTokenAddress);
+        tokenAddress = providedTokenAddress;
+    } else {
+        let tokenName: string = process.env.TOKEN_NAME || "";
+        let tokenSymbol: string = process.env.TOKEN_SYMBOL || "";
+        let tokenDecimals: string = process.env.TOKEN_DECIMALS || "";
+        if (tokenName == "" || tokenSymbol == "" || tokenDecimals == "") {
+            console.log(
+                "❌ No TOKEN_ADDRESS provided and Token Details are incomplete, Asset Deployment cancelled.\n"
+            );
+            return;
+        }
+        console.log(
+            "🪙  No TOKEN_ADDRESS provided — deploying a new collateral token (dev/testnet only; real collateral assets should be provided via TOKEN_ADDRESS)."
+        );
+        const tokenDeploymentResult = await deployer.deployContract(
+            getStblTokenContractConfig(
+                basePath,
+                deployerAddress,
+                tokenName,
+                tokenSymbol,
+                Number(tokenDecimals)
+            ),
+            true
+        );
+        tokenAddress = tokenDeploymentResult.contractAddress;
+    }
+
     let ORACLE_PRICE_DECIMALS: string = process.env.ORACLE_PRICE_DECIMALS || "9";
     let ORACLE_PRICE_THRESHOLD: string = process.env.ORACLE_PRICE_THRESHOLD || "2592000";
     let ASSET_PRICE: string = process.env.ASSET_PRICE || "1000000000";
 
-    // Deploy Mock RWA Oracle Contract
-    const mockRwaOracleDeploymentResult = await deployer.deployContract(
-        getMockRWAContractConfig(basePath, deployerAddress, assetId),
-        true
-    );
-
-    {
-        let constructorArgs: xdr.ScVal[] = [];
-        constructorArgs.push(nativeToScVal(ASSET_PRICE, { type: "u128" }));
-        await deployer.invokeContract(
-            mockRwaOracleDeploymentResult.contractAddress,
-            "set_price_data",
-            constructorArgs
+    // ------------------------------------------------------------------
+    // Resolve the upstream RWA price feed (USDY Oracle) address
+    // ------------------------------------------------------------------
+    // If an oracle has already been deployed for this RWA — e.g. it backs
+    // another asset tracking the same underlying price feed — set
+    // ORACLE_ADDRESS to reuse it instead of deploying a brand-new
+    // UsdyOracle for every single asset.
+    let providedOracleAddress: string = process.env.ORACLE_ADDRESS || "";
+    let rwaOracleAddress: string;
+    if (providedOracleAddress !== "") {
+        console.log("♻️  ORACLE_ADDRESS provided — reusing existing oracle:", providedOracleAddress);
+        rwaOracleAddress = providedOracleAddress;
+    } else {
+        let USDY_MAX_DEVIATION_BPS: string = process.env.USDY_MAX_DEVIATION_BPS || "500";
+        let USDY_MAX_AGE_SECONDS: string = process.env.USDY_MAX_AGE_SECONDS || "604800";
+        console.log("🔮 No ORACLE_ADDRESS provided — deploying a new USDY Oracle.");
+        const usdyOracleDeploymentResult = await deployer.deployContract(
+            getUsdyOracleContractConfig(
+                basePath,
+                deployerAddress,
+                assetId,
+                tokenAddress,
+                Number(ASSET_PRICE),
+                Number(USDY_MAX_DEVIATION_BPS),
+                Number(USDY_MAX_AGE_SECONDS),
+                Number(ORACLE_PRICE_DECIMALS)
+            ),
+            true
         );
+        rwaOracleAddress = usdyOracleDeploymentResult.contractAddress;
     }
 
-    // Deploy Asset Oracle Contract
+    // Sanity check before paying for an Asset Oracle deployment: AssetOracle's
+    // constructor hard-fails if price_decimals doesn't match the upstream
+    // feed's own decimals() — surface that mismatch clearly up front,
+    // especially relevant when ORACLE_ADDRESS points at a previously
+    // deployed/reused oracle with different decimals than this run expects.
+    let upstreamDecimals = await deployer.readContract(rwaOracleAddress, "decimals", []);
+    if (Number(upstreamDecimals) !== Number(ORACLE_PRICE_DECIMALS)) {
+        console.log(
+            `❌ ORACLE_PRICE_DECIMALS (${ORACLE_PRICE_DECIMALS}) does not match the upstream oracle's decimals() (${upstreamDecimals}). Asset Deployment cancelled.\n`
+        );
+        return;
+    }
+
+    // Deploy Asset Oracle Contract (per-asset adapter that AssetIssuer reads from)
     const assetOracleDeploymentResult = await deployer.deployContract(
         getOracleContractConfig(
             basePath,
             deployerAddress,
             assetId,
-            mockRwaOracleDeploymentResult.contractAddress,
+            rwaOracleAddress,
             Number(ORACLE_PRICE_DECIMALS),
             Number(ORACLE_PRICE_THRESHOLD)
         ),
         true
     );
+
+    // Wire the Asset Oracle to the collateral asset it should quote a price
+    // for. This is required before AssetIssuer can call fetch_price() —
+    // skipping it bricks deposit/withdraw/yield-distribution for this asset
+    // (fails safe/atomic, but the asset is unusable until fixed). Safe to
+    // call even if the Asset Oracle was reused from a prior run.
+    {
+        let constructorArgs: xdr.ScVal[] = [];
+        constructorArgs.push(nativeToScVal(deployerAddress, { type: "address" }));
+        constructorArgs.push(nativeToScVal(tokenAddress, { type: "address" }));
+        await deployer.invokeContract(
+            assetOracleDeploymentResult.contractAddress,
+            "setup_asset",
+            constructorArgs
+        );
+    }
 
     // Deploy Asset Issuer Contract
     const assetIssuerDeploymentResult = await deployer.deployContract(
@@ -157,25 +241,6 @@ async function main() {
         true
     );
 
-    let tokenName: string = process.env.TOKEN_NAME || "";
-    let tokenSymbol: string = process.env.TOKEN_SYMBOL || "";
-    let decimals: string = process.env.TOKEN_DECIMALS || "";
-    if (tokenName == "" || tokenSymbol == "" || decimals == "") {
-        console.log("❌ Token Deployment is Cancelled, Invalid Token Details.\n");
-        return;
-    }
-    // Deploy Token Address
-    const tokenDeploymentResult = await deployer.deployContract(
-        getStblTokenContractConfig(
-            basePath,
-            deployerAddress,
-            tokenName,
-            tokenSymbol,
-            Number(decimals)
-        ),
-        true
-    );
-
     let DEPOSIT_FEE: string = process.env.DEPOSIT_FEE || "0";
     let WITHDRAW_FEE: string = process.env.WITHDRAW_FEE || "0";
     let INSURANCE_FEE: string = process.env.INSURANCE_FEE || "0";
@@ -191,7 +256,7 @@ async function main() {
         constructorArgs.push(nativeToScVal(deployerAddress, { type: "address" }));
         constructorArgs.push(nativeToScVal(assetId, { type: "u64" }));
         let addresses: xdr.ScVal[] = [
-            nativeToScVal(tokenDeploymentResult.contractAddress, { type: "address" }),
+            nativeToScVal(tokenAddress, { type: "address" }),
             nativeToScVal(assetIssuerDeploymentResult.contractAddress, { type: "address" }),
             nativeToScVal(yieldDistributorDeploymentResult.contractAddress, { type: "address" }),
             nativeToScVal(assetOracleDeploymentResult.contractAddress, { type: "address" }),

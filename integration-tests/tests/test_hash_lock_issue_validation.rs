@@ -3,9 +3,7 @@ use integration_tests::TestIntegratedSystem;
 use soroban_sdk::testutils::{Ledger, LedgerInfo};
 use soroban_sdk::{vec, Bytes, String, Vec};
 use stbl_core_interfaces::vault::VaultClient;
-use stbl_core_interfaces::{
-    oracle::ExternalOracleClient, stbl_token::StblTokenClient, yld_token::YldTokenClient,
-};
+use stbl_core_interfaces::{stbl_token::StblTokenClient, yld_token::YldTokenClient};
 use stbl_core_types::asset_definition::{AssetType, ContractType};
 
 #[test]
@@ -33,9 +31,9 @@ fn test_h2_and_l5_issues() {
         &contract_type,
         &true,
     );
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1_000_000_000);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, 1_000_000_000, 9, 2_592_000);
+    system.update_usdy_price(&rwa_oracle_client, 1_000_000_000 as i128);
     let oracle = env.register(
         asset_oracle::AssetOracle,
         (
@@ -45,6 +43,7 @@ fn test_h2_and_l5_issues() {
             &2_592_000u64,
         ),
     );
+    asset_oracle::AssetOracleClient::new(env, &oracle).setup_asset(&system.admin, &benji_token);
     let issuer = env.register(
         AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),

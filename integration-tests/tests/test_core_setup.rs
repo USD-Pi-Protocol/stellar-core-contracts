@@ -1,8 +1,8 @@
 use asset_issuer::{AssetIssuer, AssetIssuerClient};
+use asset_oracle::AssetOracleClient;
 use integration_tests::TestIntegratedSystem;
 use soroban_sdk::{vec, Address, Bytes, String, Vec};
 use stbl_core::StblCoreClient;
-use stbl_core_interfaces::oracle::{AssetOracleClient, ExternalOracleClient};
 use stbl_core_types::{
     asset_definition::{AssetStatus, ContractType},
     DEFAULT_ADMIN_ROLE, UPGRADER_ROLE,
@@ -211,9 +211,9 @@ fn test_add_and_setup_asset() {
     assert_eq!(asset.status, AssetStatus::Initialized);
 
     // --- Asset contracts ---
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, 1_000_000_000, 9, 2_592_000);
+    system.update_usdy_price(&rwa_oracle_client, 1000_000_000 as i128);
     let init_price_decimal: u32 = 9;
     let init_price_threshold: u64 = 60;
     let oracle = env.register(
@@ -227,6 +227,7 @@ fn test_add_and_setup_asset() {
     );
     let oracle_client = AssetOracleClient::new(&env, &oracle);
     assert_eq!(oracle_client.is_enabled(), true);
+    oracle_client.setup_asset(&system.admin, &benji_token);
 
     let issuer = env.register(
         AssetIssuer,

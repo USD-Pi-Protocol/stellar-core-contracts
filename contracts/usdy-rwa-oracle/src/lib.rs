@@ -6,7 +6,7 @@ use crate::{
 use pauser::{Pauser, impl_pauser_for};
 use sep_40_oracle::{Asset, PriceData, PriceFeedTrait};
 use soroban_sdk::{
-    Address, BytesN, Env, String, Symbol, Vec, contract, contractimpl, contracttype, log,
+    Address, BytesN, Env, String, Symbol, Vec, contract, contractimpl, contracttype,
     panic_with_error, vec,
 };
 use stbl_core_types::{

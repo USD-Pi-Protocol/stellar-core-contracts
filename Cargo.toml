@@ -19,7 +19,6 @@ members = [
 
     "contracts/usdy-rwa-oracle",
     "contracts/contracts-upgrader",
-    "mock/rwa-oracle",
 ]
 
 resolver = "2"
@@ -51,7 +50,7 @@ asset-issuer           = { path = "contracts/asset-issuer" }
 asset-oracle           = { path = "contracts/asset-oracle" }
 asset-yield-distributor = { path = "contracts/asset-yield-distributor" }
 contracts-upgrader     = { path = "contracts/contracts-upgrader" }
-rwa-oracle             = { path = "mock/rwa-oracle" }
+usdy-rwa-oracle        = { path = "contracts/usdy-rwa-oracle" }
 
 # ============================================================
 # RELEASE PROFILE

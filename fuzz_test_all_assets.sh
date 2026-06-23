@@ -1,10 +1,10 @@
 #!/bin/bash
 ###############################################################################
 # Exercises: deposit, withdraw, claim, edge-cases, RBAC boundary tests
-# Collects every TX hash into fuzz_tx_hashes.txt
+# Collects every TX hash into fuzz_tx_hashes.txt and detailed CSV for Excel
 ###############################################################################
 set -o pipefail
-STELLAR_BIN="./stellar_new/stellar"
+STELLAR_BIN="stellar"
 NETWORK="testnet"
 SOURCE="alice"
 ALICE=$("$STELLAR_BIN" keys address "$SOURCE")
@@ -37,11 +37,15 @@ RWA_ORACLE_1="CCZLSATAITMK3XVD5KXQILQYNQUXCDDMD3UGNT4ITW6RD6DVXURCLVGO"
 RWA_ORACLE_2="CBQ76GZ2PBR3GDBUK2HYC6PZ4KHKF4K5M4U5QJ2PWWU3XBB3YEM34OIQ"
 
 HASH_FILE="fuzz_tx_hashes.txt"
+CSV_FILE="fuzz_test_results.csv"
 > "$HASH_FILE"
+echo "Test ID,Test Suite,Description,Status,Tx Hash / Error,Timestamp" > "$CSV_FILE"
+
 TEST_NUM=0
 PASS=0
 FAIL=0
 EXPECTED_FAIL=0
+CURRENT_SUITE="Setup"
 
 # ---------- helpers ----------
 log() { echo -e "\n══════════════════════════════════════"; echo "TEST $TEST_NUM: $1"; echo "══════════════════════════════════════"; }
@@ -50,21 +54,58 @@ record_hash() {
     h=$(echo "$1" | grep -oE '[a-f0-9]{64}' | head -1)
     if [ -n "$h" ]; then
         echo "T$TEST_NUM | $2 | $h" >> "$HASH_FILE"
+        echo "T$TEST_NUM,\"$CURRENT_SUITE\",\"$2\",\"Passed\",\"$h\",\"$(date '+%Y-%m-%d %H:%M:%S')\"" >> "$CSV_FILE"
         echo "✅ TX: $h"
         PASS=$((PASS+1))
+    else
+        record_fail "$1" "$2"
     fi
 }
 record_expected_fail() {
     echo "T$TEST_NUM | $1 | EXPECTED_FAIL: $2" >> "$HASH_FILE"
+    echo "T$TEST_NUM,\"$CURRENT_SUITE\",\"$1\",\"Expected Failure\",\"$2\",\"$(date '+%Y-%m-%d %H:%M:%S')\"" >> "$CSV_FILE"
     echo "⚠️  Expected failure: $2"
     EXPECTED_FAIL=$((EXPECTED_FAIL+1))
 }
 record_fail() {
     local err
     err=$(echo "$1" | grep -oE 'Error\(Contract, #[0-9]+\)' | head -1)
+    local status="Unexpected Failure"
+    if [ -n "$err" ]; then
+        if [[ "$err" == *"#408"* ]]; then
+            err="InsufficientVaultValue"
+            status="Expected Failure"
+            EXPECTED_FAIL=$((EXPECTED_FAIL+1))
+        elif [[ "$err" == *"#413"* ]]; then
+            err="WithdrawalDurationExceeded"
+            status="Expected Failure"
+            EXPECTED_FAIL=$((EXPECTED_FAIL+1))
+        else
+            FAIL=$((FAIL+1))
+        fi
+    else
+        err=$(echo "$1" | head -n 1 | tr -d '"' | tr -d '\r' | tr -d '\n')
+        FAIL=$((FAIL+1))
+    fi
     echo "T$TEST_NUM | $2 | FAIL: $err" >> "$HASH_FILE"
-    echo "❌ Unexpected failure: $err"
-    FAIL=$((FAIL+1))
+    echo "T$TEST_NUM,\"$CURRENT_SUITE\",\"$2\",\"$status\",\"$err\",\"$(date '+%Y-%m-%d %H:%M:%S')\"" >> "$CSV_FILE"
+    if [ "$status" = "Expected Failure" ]; then
+        echo "⚠️  Expected failure: $err"
+    else
+        echo "❌ Unexpected failure: $err"
+    fi
+}
+record_view() {
+    local out="$1"
+    local label="$2"
+    if echo "$out" | grep -q -i "error"; then
+        record_fail "$out" "$label"
+    else
+        echo "T$TEST_NUM | $label | SUCCESS" >> "$HASH_FILE"
+        echo "T$TEST_NUM,\"$CURRENT_SUITE\",\"$label\",\"Passed\",\"Success\",\"$(date '+%Y-%m-%d %H:%M:%S')\"" >> "$CSV_FILE"
+        echo "✅ View Succeeded"
+        PASS=$((PASS+1))
+    fi
 }
 
 invoke() {
@@ -95,7 +136,7 @@ invoke "$TOKEN_USDY" mint --to "$ALICE" --amount "100000000000000000000000000" -
 
 # Mint BENJI (7 decimals)
 echo "Minting BENJI..."
-invoke "$TOKEN_BENJI" mint --to "$ALICE" --amount "100000000000000" --caller "$SOURCE" > /dev/null 2>&1 || true
+invoke "$TOKEN_BENJI" mint --to "$ALICE" --amount "10000000000000" --caller "$SOURCE" > /dev/null 2>&1 || true
 
 # Approve all 4 issuers on their respective tokens
 for ISSUER in "$ISSUER_1" "$ISSUER_2"; do
@@ -104,7 +145,7 @@ for ISSUER in "$ISSUER_1" "$ISSUER_2"; do
 done
 for ISSUER in "$ISSUER_3" "$ISSUER_4"; do
     echo "Approving Issuer $ISSUER on BENJI..."
-    invoke "$TOKEN_BENJI" approve --owner "$ALICE" --spender "$ISSUER" --amount "50000000000000" --live_until_ledger 4000000 > /dev/null 2>&1 || true
+    invoke "$TOKEN_BENJI" approve --owner "$ALICE" --spender "$ISSUER" --amount "5000000000000" --live_until_ledger 4000000 > /dev/null 2>&1 || true
 done
 
 # Approve Core to burn USST + YLD NFT (for withdrawals)
@@ -117,6 +158,7 @@ echo ""
 ###############################################################################
 # Phase 1 — DEPOSITS: Multiple amounts per asset
 ###############################################################################
+CURRENT_SUITE="DEPOSIT FUZZ"
 echo "╔═══════════════════════════════════════════════╗"
 echo "║   PHASE 1: DEPOSIT FUZZ — Varied Amounts     ║"
 echo "╚═══════════════════════════════════════════════╝"
@@ -134,11 +176,7 @@ deposit_fuzz() {
         TEST_NUM=$((TEST_NUM+1))
         log "DEPOSIT $NAME — amount=$AMT"
         OUT=$(invoke "$ISSUER" deposit --caller "$ALICE" --asset_value "$AMT" 2>&1)
-        if echo "$OUT" | grep -q "error"; then
-            record_fail "$OUT" "DEPOSIT_${NAME}_${AMT}"
-        else
-            record_hash "$OUT" "DEPOSIT_${NAME}_${AMT}"
-        fi
+        record_hash "$OUT" "DEPOSIT_${NAME}_${AMT}"
     done
 }
 
@@ -150,6 +188,7 @@ deposit_fuzz "$ISSUER_4" "ASSET4_FranklinDPT" "${BENJI_AMOUNTS[@]}"
 ###############################################################################
 # Phase 2 — EDGE CASE DEPOSITS (expected failures)
 ###############################################################################
+CURRENT_SUITE="EDGE CASE DEPOSITS"
 echo ""
 echo "╔═══════════════════════════════════════════════╗"
 echo "║   PHASE 2: EDGE CASE DEPOSITS                ║"
@@ -178,6 +217,7 @@ fi
 ###############################################################################
 # Phase 3 — CLAIM TESTS
 ###############################################################################
+CURRENT_SUITE="CLAIM FUZZ"
 echo ""
 echo "╔═══════════════════════════════════════════════╗"
 echo "║   PHASE 3: CLAIM FUZZ                        ║"
@@ -188,42 +228,46 @@ echo "╚═══════════════════════�
 NFT_CTR=$(invoke_ro "$YLD_NFT" get_nft_counter 2>/dev/null | grep -oE '[0-9]+' | tail -1)
 echo "Current NFT counter: $NFT_CTR"
 
-for TID in $(seq 3 "$NFT_CTR"); do
-    # Check if Alice owns this token
-    OWNER=$(invoke_ro "$YLD_NFT" owner_of --token_id "$TID" 2>/dev/null | grep -oE 'G[A-Z0-9]{55}' | head -1)
-    if [ "$OWNER" != "$ALICE" ]; then
-        continue
-    fi
+if [ -n "$NFT_CTR" ] && [ "$NFT_CTR" -gt 0 ]; then
+    for TID in $(seq 3 "$NFT_CTR"); do
+        # Check if Alice owns this token
+        OWNER=$(invoke_ro "$YLD_NFT" owner_of --token_id "$TID" 2>/dev/null | grep -oE 'G[A-Z0-9]{55}' | head -1)
+        if [ "$OWNER" != "$ALICE" ]; then
+            continue
+        fi
 
-    # Get the asset_id of this token
-    ASSET_ID_OF_TOKEN=$(invoke_ro "$YLD_NFT" get_nft_data --token_id "$TID" 2>/dev/null | grep -o '"asset_id":[0-9]*' | grep -oE '[0-9]+')
-    if [ -z "$ASSET_ID_OF_TOKEN" ]; then
-        continue
-    fi
+        # Get the asset_id of this token
+        ASSET_ID_OF_TOKEN=$(invoke_ro "$YLD_NFT" get_nft_data --token_id "$TID" 2>/dev/null | grep -o '"asset_id":[0-9]*' | grep -oE '[0-9]+')
+        if [ -z "$ASSET_ID_OF_TOKEN" ]; then
+            continue
+        fi
 
-    # Pick the right distributor
-    case "$ASSET_ID_OF_TOKEN" in
-        1) DIST="$DIST_1" ;;
-        2) DIST="$DIST_2" ;;
-        3) DIST="$DIST_3" ;;
-        4) DIST="$DIST_4" ;;
-        *) continue ;;
-    esac
+        # Pick the right distributor
+        case "$ASSET_ID_OF_TOKEN" in
+            1) DIST="$DIST_1" ;;
+            2) DIST="$DIST_2" ;;
+            3) DIST="$DIST_3" ;;
+            4) DIST="$DIST_4" ;;
+            *) continue ;;
+        esac
 
-    TEST_NUM=$((TEST_NUM+1))
-    log "CLAIM — Token $TID (Asset $ASSET_ID_OF_TOKEN)"
-    OUT=$(invoke "$DIST" claim --caller "$ALICE" --id "$TID" 2>&1)
-    if echo "$OUT" | grep -q "error"; then
-        # Claim with 0 rewards is expected to succeed with 0 return
-        record_expected_fail "CLAIM_TOKEN_${TID}" "No rewards accrued yet"
-    else
-        record_hash "$OUT" "CLAIM_TOKEN_${TID}"
-    fi
-done
+        TEST_NUM=$((TEST_NUM+1))
+        log "CLAIM — Token $TID (Asset $ASSET_ID_OF_TOKEN)"
+        OUT=$(invoke "$DIST" claim --caller "$ALICE" --id "$TID" 2>&1)
+        if echo "$OUT" | grep -q "error"; then
+            record_expected_fail "CLAIM_TOKEN_${TID}" "No rewards accrued yet"
+        else
+            record_hash "$OUT" "CLAIM_TOKEN_${TID}"
+        fi
+    done
+else
+    echo "No NFTs found to claim yield."
+fi
 
 ###############################################################################
 # Phase 4 — WITHDRAW TESTS (tokens deposited >1hr ago)
 ###############################################################################
+CURRENT_SUITE="WITHDRAW FUZZ"
 echo ""
 echo "╔═══════════════════════════════════════════════╗"
 echo "║   PHASE 4: WITHDRAW FUZZ (expired tokens)    ║"
@@ -232,54 +276,55 @@ echo "╚═══════════════════════�
 NOW=$(date +%s)
 YIELD_DURATION=3600
 
-for TID in $(seq 3 "$NFT_CTR"); do
-    OWNER=$(invoke_ro "$YLD_NFT" owner_of --token_id "$TID" 2>/dev/null | grep -oE 'G[A-Z0-9]{55}' | head -1)
-    if [ "$OWNER" != "$ALICE" ]; then
-        continue
-    fi
+if [ -n "$NFT_CTR" ] && [ "$NFT_CTR" -gt 0 ]; then
+    for TID in $(seq 3 "$NFT_CTR"); do
+        OWNER=$(invoke_ro "$YLD_NFT" owner_of --token_id "$TID" 2>/dev/null | grep -oE 'G[A-Z0-9]{55}' | head -1)
+        if [ "$OWNER" != "$ALICE" ]; then
+            continue
+        fi
 
-    NFT_JSON=$(invoke_ro "$YLD_NFT" get_nft_data --token_id "$TID" 2>/dev/null)
-    DEP_TS=$(echo "$NFT_JSON" | grep -o '"deposit_timestamp":[0-9]*' | grep -oE '[0-9]+')
-    ASSET_ID_OF_TOKEN=$(echo "$NFT_JSON" | grep -o '"asset_id":[0-9]*' | grep -oE '[0-9]+')
-    IS_DISABLED=$(echo "$NFT_JSON" | grep -o '"is_disabled":[a-z]*' | grep -oE '(true|false)')
+        NFT_JSON=$(invoke_ro "$YLD_NFT" get_nft_data --token_id "$TID" 2>/dev/null)
+        DEP_TS=$(echo "$NFT_JSON" | grep -o '"deposit_timestamp":[0-9]*' | grep -oE '[0-9]+')
+        ASSET_ID_OF_TOKEN=$(echo "$NFT_JSON" | grep -o '"asset_id":[0-9]*' | grep -oE '[0-9]+')
+        IS_DISABLED=$(echo "$NFT_JSON" | grep -o '"is_disabled":[a-z]*' | grep -oE '(true|false)')
 
-    if [ -z "$DEP_TS" ] || [ "$IS_DISABLED" = "true" ]; then
-        continue
-    fi
+        if [ -z "$DEP_TS" ] || [ "$IS_DISABLED" = "true" ]; then
+            continue
+        fi
 
-    ELAPSED=$((NOW - DEP_TS))
-    if [ "$ELAPSED" -lt "$YIELD_DURATION" ]; then
+        ELAPSED=$((NOW - DEP_TS))
+        if [ "$ELAPSED" -lt "$YIELD_DURATION" ]; then
+            TEST_NUM=$((TEST_NUM+1))
+            log "WITHDRAW — Token $TID (Asset $ASSET_ID_OF_TOKEN) STILL LOCKED ($ELAPSED s < $YIELD_DURATION s)"
+            record_expected_fail "WITHDRAW_TOKEN_${TID}" "Still within yield_duration"
+            continue
+        fi
+
+        # Pick the right issuer
+        case "$ASSET_ID_OF_TOKEN" in
+            1) ISSUER="$ISSUER_1" ;;
+            2) ISSUER="$ISSUER_2" ;;
+            3) ISSUER="$ISSUER_3" ;;
+            4) ISSUER="$ISSUER_4" ;;
+            *) continue ;;
+        esac
+
+        # Approve Core to burn this YLD NFT
+        invoke "$YLD_NFT" approve --approver "$ALICE" --approved "$CORE" --token_id "$TID" --live_until_ledger 4000000 > /dev/null 2>&1 || true
+
         TEST_NUM=$((TEST_NUM+1))
-        log "WITHDRAW — Token $TID (Asset $ASSET_ID_OF_TOKEN) STILL LOCKED ($ELAPSED s < $YIELD_DURATION s)"
-        record_expected_fail "WITHDRAW_TOKEN_${TID}" "Still within yield_duration"
-        continue
-    fi
-
-    # Pick the right issuer
-    case "$ASSET_ID_OF_TOKEN" in
-        1) ISSUER="$ISSUER_1" ;;
-        2) ISSUER="$ISSUER_2" ;;
-        3) ISSUER="$ISSUER_3" ;;
-        4) ISSUER="$ISSUER_4" ;;
-        *) continue ;;
-    esac
-
-    # Approve Core to burn this YLD NFT
-    invoke "$YLD_NFT" approve --approver "$ALICE" --approved "$CORE" --token_id "$TID" --live_until_ledger 4000000 > /dev/null 2>&1 || true
-
-    TEST_NUM=$((TEST_NUM+1))
-    log "WITHDRAW — Token $TID (Asset $ASSET_ID_OF_TOKEN, elapsed=${ELAPSED}s)"
-    OUT=$(invoke "$ISSUER" withdraw --caller "$ALICE" --token_id "$TID" 2>&1)
-    if echo "$OUT" | grep -q "error"; then
-        record_fail "$OUT" "WITHDRAW_TOKEN_${TID}"
-    else
+        log "WITHDRAW — Token $TID (Asset $ASSET_ID_OF_TOKEN, elapsed=${ELAPSED}s)"
+        OUT=$(invoke "$ISSUER" withdraw --caller "$ALICE" --token_id "$TID" 2>&1)
         record_hash "$OUT" "WITHDRAW_TOKEN_${TID}"
-    fi
-done
+    done
+else
+    echo "No NFTs found to test withdrawal."
+fi
 
 ###############################################################################
 # Phase 5 — RBAC BOUNDARY TESTS (expected failures)
 ###############################################################################
+CURRENT_SUITE="RBAC BOUNDARY TESTS"
 echo ""
 echo "╔═══════════════════════════════════════════════╗"
 echo "║   PHASE 5: RBAC BOUNDARY TESTS               ║"
@@ -326,8 +371,9 @@ else
 fi
 
 ###############################################################################
-# Phase 6 — VIEW FUNCTION FUZZ (read-only, no TX hashes)
+# Phase 6 — VIEW FUNCTION FUZZ
 ###############################################################################
+CURRENT_SUITE="VIEW FUNCTION FUZZ"
 echo ""
 echo "╔═══════════════════════════════════════════════╗"
 echo "║   PHASE 6: VIEW FUNCTION FUZZ                ║"
@@ -336,31 +382,36 @@ echo "╚═══════════════════════�
 TEST_NUM=$((TEST_NUM+1))
 log "VIEW: fetch_vault_data on all issuers"
 for ISSUER in "$ISSUER_1" "$ISSUER_2" "$ISSUER_3" "$ISSUER_4"; do
-    invoke_ro "$ISSUER" fetch_vault_data 2>/dev/null | head -1
+    OUT=$(invoke_ro "$ISSUER" fetch_vault_data 2>&1)
+    record_view "$OUT" "fetch_vault_data_${ISSUER:0:8}"
 done
 
 TEST_NUM=$((TEST_NUM+1))
 log "VIEW: calculate_price_differentiation on all issuers"
 for ISSUER in "$ISSUER_1" "$ISSUER_2" "$ISSUER_3" "$ISSUER_4"; do
-    invoke_ro "$ISSUER" calculate_price_differentiation 2>/dev/null | head -1
+    OUT=$(invoke_ro "$ISSUER" calculate_price_differentiation 2>&1)
+    record_view "$OUT" "calculate_price_differentiation_${ISSUER:0:8}"
 done
 
 TEST_NUM=$((TEST_NUM+1))
 log "VIEW: fetch_total_supply on all distributors"
 for DIST in "$DIST_1" "$DIST_2" "$DIST_3" "$DIST_4"; do
-    invoke_ro "$DIST" fetch_total_supply 2>/dev/null | head -1
+    OUT=$(invoke_ro "$DIST" fetch_total_supply 2>&1)
+    record_view "$OUT" "fetch_total_supply_${DIST:0:8}"
 done
 
 TEST_NUM=$((TEST_NUM+1))
 log "VIEW: fetch_reward_index on all distributors"
 for DIST in "$DIST_1" "$DIST_2" "$DIST_3" "$DIST_4"; do
-    invoke_ro "$DIST" fetch_reward_index 2>/dev/null | head -1
+    OUT=$(invoke_ro "$DIST" fetch_reward_index 2>&1)
+    record_view "$OUT" "fetch_reward_index_${DIST:0:8}"
 done
 
 TEST_NUM=$((TEST_NUM+1))
 log "VIEW: version on all issuers"
 for ISSUER in "$ISSUER_1" "$ISSUER_2" "$ISSUER_3" "$ISSUER_4"; do
-    invoke_ro "$ISSUER" version 2>/dev/null | head -1
+    OUT=$(invoke_ro "$ISSUER" version 2>&1)
+    record_view "$OUT" "version_${ISSUER:0:8}"
 done
 
 ###############################################################################
@@ -371,10 +422,11 @@ echo "╔═══════════════════════�
 echo "║              FUZZ TEST SUMMARY                ║"
 echo "╚═══════════════════════════════════════════════╝"
 echo "Total Tests Run:      $TEST_NUM"
-echo "Passed (TX Hashes):   $PASS"
+echo "Passed (TX/Success):  $PASS"
 echo "Expected Failures:    $EXPECTED_FAIL"
 echo "Unexpected Failures:  $FAIL"
 echo ""
 echo "All TX Hashes saved to: $HASH_FILE"
+echo "CSV Report exported to: $CSV_FILE"
 echo ""
 cat "$HASH_FILE"

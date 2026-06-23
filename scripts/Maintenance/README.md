@@ -95,36 +95,34 @@ Run these commands from the repository root.
 Build the images and start PostgreSQL:
 
 ```bash
-docker compose build
-docker compose up -d postgres
-docker compose run --rm migrate
+make build
+make up-db
+make migrate
 ```
 
 Discover the configured deployments:
 
 ```bash
-docker compose run --rm ledger-indexer resolve-deployments --network testnet
+make resolve-deployments
 ```
 
 Import the supplied snapshot only when it belongs to the same deployment set:
 
 ```bash
-docker compose run --rm ledger-indexer import-snapshot
+make import-snapshot
 ```
 
 Backfill authoritative ledger metadata:
 
 ```bash
-docker compose run --rm ledger-indexer backfill \
-  --from-ledger <EARLIEST_REQUIRED_LEDGER> \
-  --network testnet
+make backfill LEDGER=<EARLIEST_REQUIRED_LEDGER>
 ```
 
 Start all long-running services:
 
 ```bash
-docker compose up -d
-docker compose ps
+make up
+make ps
 ```
 
 Do not run maintenance until the backfill is complete and coverage reports
@@ -145,9 +143,9 @@ docker compose exec -T postgres psql -U stbl -d stbl_maintenance \
 If this is a disposable test environment and a complete reset is intended:
 
 ```bash
-docker compose down -v
-docker compose up -d postgres
-docker compose run --rm migrate
+make clean
+make up-db
+make migrate
 ```
 
 `docker compose down -v` permanently deletes the local indexed database. Never
@@ -158,10 +156,10 @@ use it on a production server without a verified backup.
 Check container state and logs:
 
 ```bash
-docker compose ps
-docker compose logs --tail=100 ledger-indexer
-docker compose logs --tail=100 event-indexer
-docker compose logs --tail=100 maintenance-api
+make ps
+make logs-indexer
+make logs-events
+make logs-api
 ```
 
 When `API_KEY` is configured:
@@ -205,29 +203,25 @@ reused or old contracts remain active in the database.
 Run a read-only plan:
 
 ```bash
-docker compose run --rm maintenance-runner plan --network testnet
+make maint-plan
 ```
 
 Create an audit:
 
 ```bash
-docker compose run --rm maintenance-runner audit --network testnet
+make maint-audit
 ```
 
 Use the returned audit run ID to apply maintenance:
 
 ```bash
-docker compose run --rm maintenance-runner apply \
-  --audit-run <AUDIT_RUN_ID> \
-  --network testnet
+make maint-apply AUDIT_ID=<AUDIT_RUN_ID>
 ```
 
 Verify the apply run:
 
 ```bash
-docker compose run --rm maintenance-runner verify \
-  --maintenance-run <APPLY_RUN_ID> \
-  --network testnet
+make maint-verify APPLY_ID=<APPLY_RUN_ID>
 ```
 
 Persistent keys are extended when fewer than `500,000` ledgers remain and are
@@ -305,10 +299,10 @@ Test production backups regularly on a separate database.
 
 ```bash
 git pull
-docker compose build
-docker compose run --rm migrate
+make build
+make migrate
 docker compose up -d --force-recreate
-docker compose ps
+make ps
 ```
 
 Then check `/health`, `/v1/coverage`, and service logs.
@@ -396,3 +390,40 @@ npm ci
 npm run typecheck
 npm test
 ```
+
+## Lightweight WASM TTL Service (Alternative)
+
+If you do not want to run the full PostgreSQL indexer ecosystem above and only need to extend the **WASM Code Hashes**, you can use the lightweight WASM TTL daemon.
+
+This service dynamically extends the WASM Time-To-Live (TTL) for all smart contracts deployed by the `stbl-maintenance` infrastructure. It reads the contract locations dynamically from `deployments.json` so you do not have to hardcode new addresses. It runs as a native Node.js background loop (`setInterval`), removing the need for external cron dependencies, heavy databases, or the `ledger-indexer`.
+
+*Note: This script ONLY extends WASM Hashes (`ContractCode`). It does NOT extend `ContractInstance` or `ContractData` (like user balances). You must use the full indexer ecosystem if you want to prevent user balances from expiring.*
+
+### Environment Variables
+The service reads the following configuration from your `scripts/Maintenance/.env` file:
+
+```ini
+# General
+NETWORK=testnet
+TAG=indexing
+RPC_URL=https://soroban-testnet.stellar.org
+
+# Authentication
+SOURCE_SECRET=S.... # The secret key that pays the transaction fees to extend TTL
+
+# TTL Service specific
+TTL_EXTEND_TO=500000        # How many ledgers to extend the WASM to (~2 years)
+TTL_WARNING_LEDGERS=50000   # The threshold at which the service will extend the TTL (~3 months)
+TTL_INTERVAL_HOURS=12       # How often the daemon checks the blockchain (default 12h)
+TX_FEE="100000"             # Fee for the extension transaction
+```
+
+### Running the WASM TTL Service
+
+You can start the background service manually for testing:
+```bash
+npm run start:ttl-service
+```
+
+#### Docker Integration
+Since this script acts as a continuous loop daemon (using `do { ... } while (true)`), it is perfectly suited to be run in a lightweight Docker container, alongside the existing `stbl-maintenance-maintenance-runner`.

@@ -13,7 +13,8 @@
     "migrate": "ts-node migrate.ts",
     "guardian": "ts-node guardian-engine.ts",
     "typecheck": "tsc --noEmit",
-    "test": "ts-node tests/ledger-keys.test.ts"
+    "test": "ts-node tests/ledger-keys.test.ts",
+    "start:ttl-service": "ts-node src/services/wasm-ttl-daemon.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "15.1.0",

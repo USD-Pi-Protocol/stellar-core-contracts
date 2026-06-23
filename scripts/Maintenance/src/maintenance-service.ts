@@ -151,6 +151,11 @@ export class MaintenanceService {
                 for (const item of items) await this.applyBatch(runId, [item], action, summary);
                 return;
             }
+            if (error.message?.toLowerCase().includes("missing entry to restore")) {
+                console.warn(`[Warning] Skipping key ${items[0].key.id} because it was deleted by the contract.`);
+                await this.repo.recordAction(runId, items[0].key.id, action, "skipped", undefined, "Key permanently deleted from network");
+                return;
+            }
             summary.failures++;
             await this.repo.recordAction(runId, items[0].key.id, action, "failed", undefined, error.message);
         }

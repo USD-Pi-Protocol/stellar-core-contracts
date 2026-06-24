@@ -32,6 +32,8 @@ interface DeploymentResult {
     timestamp: string;
 }
 
+// in Seconds
+const WAIT_TIME = 60 * 60;
 async function sleep(ms: number) {
     return new Promise((r) => setTimeout(r, ms));
 }
@@ -141,7 +143,7 @@ class MultiContractDeployer {
 
         // ── Step 2: Wait for completion ───────────────────────────────────────
         console.log("\nStep 2: Waiting for confirmation...");
-        await this.waitForCompletion(txId, 600000);
+        await this.waitForCompletion(txId, WAIT_TIME * 1000);
 
         const res = await fireblocksAdmin.transactions.getTransaction({ txId: txId });
         const fbTx = res.data as any;
@@ -210,7 +212,7 @@ class MultiContractDeployer {
         let getResponse = await this.server.getTransaction(txnHash);
 
         let timeNow = new Date().getTime();
-        let waitTill = timeNow + 2 * 60 * 1000;
+        let waitTill = timeNow + WAIT_TIME * 1000;
         while (
             getResponse.status === rpc.Api.GetTransactionStatus.NOT_FOUND &&
             new Date().getTime() < waitTill
@@ -286,7 +288,7 @@ class MultiContractDeployer {
         let getResponse = await this.server.getTransaction(txnHash);
 
         let timeNow = new Date().getTime();
-        let waitTill = timeNow + 2 * 60 * 1000;
+        let waitTill = timeNow + WAIT_TIME * 1000;
         while (
             getResponse.status === rpc.Api.GetTransactionStatus.NOT_FOUND &&
             new Date().getTime() < waitTill

@@ -8,13 +8,13 @@ x-maintenance-env: &maintenance-env
 
 x-maintenance: &maintenance
   build:
-    context: ./scripts/maintenance
+    context: ./maintenance
   env_file:
-    - ./scripts/maintenance/.env
+    - ./maintenance/.env
   volumes:
-    - ./scripts/maintenance/deployments.json:/app/deployments.json:ro
-    - ./scripts/maintenance/PROTOCOL_STATE_SNAPSHOT:/app/PROTOCOL_STATE_SNAPSHOT:ro
-    - ${NODE_EXTRA_CA_CERTS_HOST_PATH:-./scripts/maintenance/ca-placeholder.pem}:/app/custom-ca.pem:ro
+    - ./maintenance/deployments.json:/app/deployments.json:ro
+    - ./maintenance/PROTOCOL_STATE_SNAPSHOT:/app/PROTOCOL_STATE_SNAPSHOT:ro
+    - ${NODE_EXTRA_CA_CERTS_HOST_PATH:-./maintenance/ca-placeholder.pem}:/app/custom-ca.pem:ro
   environment:
     <<: *maintenance-env
   restart: unless-stopped

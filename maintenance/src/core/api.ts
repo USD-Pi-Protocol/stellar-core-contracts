@@ -22,7 +22,7 @@ async function main() {
             }
             const resource = url.pathname.replace(/^\/v1\//, "");
             if (resource === "coverage") return send(response, 200, await repo.coverage(config.network, undefined, config.maxIngestionLag));
-            if (!["holders","roles","blacklists","keys","key-families","runs"].includes(resource)) return send(response, 404, { error: "not_found" });
+            if (!["holders","roles","blacklists","keys","key-families","runs","status"].includes(resource)) return send(response, 404, { error: "not_found" });
             const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 100), 1), 1000);
             const offset = Math.max(Number(url.searchParams.get("offset") || 0), 0);
             const rows = await repo.apiQuery(config.network, resource, limit, offset, url.searchParams.get("contractId") || undefined);

@@ -520,6 +520,20 @@ export class Repository {
                 [network,limit,offset]);
             return result.rows;
         }
+        if (resource === "status") {
+            const result = await this.pool.query(
+                `SELECT sk.contract_id, sk.contract_name, sk.storage_kind, sk.key_type, sk.native_key,
+                        sk.last_live_until_ledger,
+                        (sk.last_live_until_ledger - li.latest_network_ledger) AS remaining_ledgers,
+                        sk.lifecycle_status
+                 FROM storage_keys sk
+                 JOIN ledger_ingestion li ON li.network = sk.network
+                 WHERE sk.network=$1${contractFilter}
+                   AND sk.last_live_until_ledger IS NOT NULL
+                 ORDER BY remaining_ledgers ASC NULLS LAST
+                 LIMIT $2 OFFSET $3`, parameters);
+            return result.rows;
+        }
         throw new Error(`Unsupported resource: ${resource}`);
     }
 }

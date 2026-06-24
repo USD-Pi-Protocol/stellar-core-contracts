@@ -3,7 +3,7 @@ import { Config } from "../config/config";
 import { Repository } from "../db/db";
 import { keyXdr, vecKey, wasmKey } from "../utils/ledger-keys";
 import { LifecycleStatus, StorageKind } from "../utils/types";
-import { errorMessage } from "../utils/log";
+import { errorMessage, log } from "../utils/log";
 
 export async function ingestLedgers(config: Config, repo: Repository, fromLedger?: number, continuous = false): Promise<void> {
     const server = new rpc.Server(config.rpcUrl);
@@ -53,6 +53,7 @@ export async function ingestLedger(
 ): Promise<void> {
     const contracts = new Map((await repo.listContracts(config.network)).map(item => [item.contractId, item.name]));
     const changes = collectFinalChanges(meta);
+    log("ledger_indexer_progress", { processingLedger: ledger, latestNetworkLedger: latest, ttlChangesFound: changes.size });
     await repo.transaction(async client => {
         for (const change of changes.values()) {
             const decoded = describeKey(change.key);

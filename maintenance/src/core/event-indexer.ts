@@ -2,6 +2,7 @@ import { Address, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stella
 import { Config } from "../config/config";
 import { EventBackfill, EventStream, Repository } from "../db/db";
 import { keyXdr, vecKey } from "../utils/ledger-keys";
+import { log } from "../utils/log";
 
 const STREAM_PREFIX = "protocol-events-";
 const PAGE_LIMIT = 10000;
@@ -36,9 +37,11 @@ async function processStreamPage(
     const filters = chunks(stream.contracts.map(item => item.contractId), 5)
         .map(contractIds => ({ type: "contract" as const, contractIds }));
     try {
+        log("event_indexer_fetching", { stream: streamName, nextLedger });
         const response = await server.getEvents(cursor
             ? { filters, cursor, limit: PAGE_LIMIT }
             : { filters, startLedger: nextLedger, limit: PAGE_LIMIT });
+        log("event_indexer_progress", { stream: streamName, eventsFound: response.events.length, latestNetworkLedger: response.latestLedger });
         if (!cursor && response.oldestLedger > nextLedger) {
             await repo.recordGap(config.network, nextLedger, response.oldestLedger - 1,
                 `Event stream ${streamName} predates RPC retention`);
@@ -101,6 +104,7 @@ async function ingestEvent(config: Config, repo: Repository, event: rpc.Api.Even
     const topic = event.topic.map(value => scValToNative(value));
     const rawValue = scValToNative(event.value) as any;
     const eventType = String(topic[0] || "unknown");
+    log("event_ingested", { contractId, eventType, ledger: event.ledger });
     const value = normalizeEvent(eventType, topic, rawValue);
     const contractResult = await repo.pool.query(`SELECT name FROM contracts WHERE network=$1 AND contract_id=$2`, [config.network, contractId]);
     const contractName = contractResult.rows[0]?.name || contractId;

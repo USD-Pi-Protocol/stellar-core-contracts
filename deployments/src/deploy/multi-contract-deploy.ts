@@ -21,6 +21,7 @@ import { loadConfig } from "../config";
 import { fireblocksAdmin } from "../fireblocks/fireblocksClient";
 import { getSignerAddress } from "../fireblocks/getStellarAddress";
 import { TransactionOperation, TransferPeerPathType } from "@fireblocks/ts-sdk";
+import {checkWasmTtl, fetchWasmHash} from "../validation/fetchWasmInfo";
 
 interface DeploymentResult {
     contractName: string;
@@ -471,6 +472,29 @@ class MultiContractDeployer {
             console.log();
 
             return nativeResult;
+        } catch (error) {
+            console.error(`❌ Read failed:`, error);
+            throw error;
+        }
+    }
+
+    /**
+     * Fetch Wasm Code (main reusable function)
+     */
+    async readWasmCode(
+        contractAddress: string,
+    ): Promise<any> {
+        try {
+            console.log(`📖 Contract Wasm Information: ${contractAddress}`);
+
+            let washHash = await fetchWasmHash(this.server, contractAddress)
+
+            let wasmHashTtl = await checkWasmTtl(this.server, washHash);
+
+            console.log(`  WASM HASH: ${washHash}`);
+            console.log(`  ExpiresAt: ${wasmHashTtl.expiresAt}`);
+            console.log(`  daysLeft: ${wasmHashTtl.daysLeft}`);
+            console.log(`  Found: ${wasmHashTtl.found}\n`);
         } catch (error) {
             console.error(`❌ Read failed:`, error);
             throw error;

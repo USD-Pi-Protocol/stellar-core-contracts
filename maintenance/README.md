@@ -3,6 +3,12 @@
 This package runs the STBL protocol indexer, API, PostgreSQL database, and
 Soroban storage TTL maintenance service.
 
+## Domain-Oriented Architecture
+
+The maintenance directory strictly separates core daemon logic from operational developer scripts:
+- **`maintenance/src/`**: Contains ONLY the core production services (`config`, `core`, `db`, `services`).
+- **`maintenance/archive/`**: Contains all operational/CLI tools intended for manual developer execution (e.g., `test-transfer.ts`, `test-alice-deposit.ts`, or validation queries). These scripts can be run via `npx ts-node` when debugging the network locally.
+
 ## Services
 
 - `postgres`: stores contracts, ledger keys, events, checkpoints, and maintenance runs.
@@ -30,50 +36,46 @@ Node.js, PostgreSQL, Go, Rust, and Stellar CLI are not required on the host.
 
 ## Configuration
 
-The application reads runtime values from `scripts/maintenance/.env`.
+The application reads runtime values from `maintenance/.env`.
 Docker Compose also substitutes `${...}` values from the shell or the root
 `.env` file.
 
-Create or edit `scripts/maintenance/.env`:
+Create or edit `maintenance/.env`:
 
 ```ini
+# General Setup
 NETWORK=testnet
 TAG=indexing
 RPC_URL=https://soroban-testnet.stellar.org
-LEDGER_START=2996000
-REGISTER_CONTRACT_ADDRESS=YOUR_REGISTER_CONTRACT_ADDRESS
+LEDGER_START=3237687
 
+# Database and API
+DATABASE_URL="postgresql://stbl:change-me@postgres:5432/stbl_maintenance"
+API_PORT=8080
 API_KEY=replace-with-a-long-random-value
 
+# Daemon Maintenance Configuration
 SOURCE_SECRET=S...
 MAX_INGESTION_LAG=20
 LEDGER_PAGE_SIZE=100
 MAINTENANCE_BATCH_SIZE=50
 MAINTENANCE_INTERVAL_SECONDS=86400
+
+# Legacy Dev Flags
+NODE_TLS_REJECT_UNAUTHORIZED=0
 ```
 
 Important:
 
-- `TAG` must exist under the selected network in
-  `scripts/maintenance/deployments.json`.
-- `LEDGER_START` must be at or before the earliest required deployment ledger.
+- **`TAG` is not a logging tag!** It acts as the JSON root key used to parse `maintenance/deployments.json`. The indexer will specifically look for your contracts under `deployments[TAG][NETWORK]`.
+- **`LEDGER_START`** must be at or before the earliest required deployment ledger (e.g., the exact ledger sequence where your Mainnet contracts were deployed). If set incorrectly, the indexer will either fail or waste hours syncing useless history.
+- **Hot-Swapping Config**: Because `.env` is parsed at runtime and `deployments.json` is mounted as a live Docker volume (`:ro`), you **do not** need to run `make build` when you change network configurations. Simply run `make clean` (to wipe the old DB) and `make up` to reboot!
 - The RPC provider must retain history back to `LEDGER_START`.
 - `API_PORT` in the root `.env` selects the host port. The container always
   listens on port `8080`.
 - Never commit `SOURCE_SECRET`, database passwords, or `API_KEY`.
 - Do not set `NODE_TLS_REJECT_UNAUTHORIZED=0`.
 
-For non-default database credentials, set these in the root `.env` file:
-
-```ini
-POSTGRES_DB=stbl_maintenance
-POSTGRES_USER=stbl
-POSTGRES_PASSWORD=replace-with-a-strong-password
-COMPOSE_DATABASE_URL=postgresql://stbl:replace-with-a-strong-password@postgres:5432/stbl_maintenance
-API_PORT=8080
-```
-
-The password in `COMPOSE_DATABASE_URL` must match `POSTGRES_PASSWORD`.
 
 ## Confirm The Deployment Set
 
@@ -81,7 +83,7 @@ Before starting the indexers, confirm that the selected tag contains only the
 contracts intended for this database:
 
 ```bash
-grep -A 80 '"indexing"' scripts/maintenance/deployments.json
+grep -A 80 '"indexing"' maintenance/deployments.json
 ```
 
 Each database should normally represent one network and one active deployment
@@ -104,12 +106,6 @@ Discover the configured deployments:
 
 ```bash
 make resolve-deployments
-```
-
-Import the supplied snapshot only when it belongs to the same deployment set:
-
-```bash
-make import-snapshot
 ```
 
 Backfill authoritative ledger metadata:
@@ -162,6 +158,12 @@ make logs-events
 make logs-api
 ```
 
+You can also drop directly into the PostgreSQL database shell at any time to verify indexed data:
+```bash
+make dbshell
+# stbl_maintenance=# SELECT * FROM ledger_ingestion;
+```
+
 When `API_KEY` is configured:
 
 ```bash
@@ -199,6 +201,8 @@ If unfiltered endpoints show old contract addresses, the PostgreSQL volume was
 reused or old contracts remain active in the database.
 
 ## Manual Maintenance
+> [!NOTE]
+> The `maintenance-runner` automatically audits and extends expiring contracts in the background based on `MAINTENANCE_INTERVAL_SECONDS`. The commands below are only needed if you want to instantly force a manual TTL refresh.
 
 Run a read-only plan:
 
@@ -248,7 +252,7 @@ Clone and configure:
 ```bash
 git clone <REPOSITORY_URL>
 cd stellar-core-contracts-dev
-nano scripts/maintenance/.env
+nano maintenance/.env
 nano .env
 ```
 
@@ -356,8 +360,8 @@ Run the native-key restoration utility only after confirming the XDR keys and
 database backup:
 
 ```bash
-docker compose run --rm --entrypoint npm ledger-indexer \
-  exec -- ts-node restore-native-keys.ts
+docker compose run --rm ledger-indexer \
+  exec -- npx ts-node src/db/restore-native-keys.ts
 ```
 
 ### Health returns `503 degraded`
@@ -385,7 +389,7 @@ complete when required ledgers are unavailable.
 ## Local TypeScript Checks
 
 ```bash
-cd scripts/maintenance
+cd maintenance
 npm ci
 npm run typecheck
 npm test
@@ -400,7 +404,7 @@ This service dynamically extends the WASM Time-To-Live (TTL) for all smart contr
 *Note: This script ONLY extends WASM Hashes (`ContractCode`). It does NOT extend `ContractInstance` or `ContractData` (like user balances). You must use the full indexer ecosystem if you want to prevent user balances from expiring.*
 
 ### Environment Variables
-The service reads the following configuration from your `scripts/Maintenance/.env` file:
+The service reads the following configuration from your `maintenance/.env` file:
 
 ```ini
 # General

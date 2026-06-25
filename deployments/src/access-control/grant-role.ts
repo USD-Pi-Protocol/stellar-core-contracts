@@ -37,16 +37,13 @@ async function main() {
 
     // Plesse Add contract addresses here
     let tokens: string[] = [
-        "YieldDistributor-1-Contract",
-        "YieldDistributor-2-Contract",
-        "YieldDistributor-3-Contract",
-        "YieldDistributor-4-Contract",
+        "RegisterContract"
     ];
 
     // User Account Address which will receive Access
-    let account: string = "GCSF3Y3ONG3KAJOEVX5V2QNGIDHIZJFGQOCVAYB6RK52ZODN72J2SKM6";
+    let account: string = deployerAddress;
     // Role Name
-    let role: string = "YIELD_DISTRIBUTOR_ROLE";
+    let role: string = "REGISTER_ROLE";
 
     console.log(
         `⚠️  We are about to call Grant Role function on the contract with following details`

@@ -566,16 +566,35 @@ export class Repository {
             const result = await this.pool.query(
                 `SELECT payload 
                  FROM processed_events 
-                 WHERE contract_id = $1 AND payload->>'token_id' = $2 AND payload ? 'yld_metadata'
+                 WHERE contract_id = $1 AND payload->'value'->>'token_id' = $2 AND payload->'value' ? 'yld_metadata'
                  ORDER BY ledger DESC LIMIT 1`,
                 [contractId, tokenId]
             );
             if (result.rows.length === 0) throw new Error("NFT data not found");
-            const payload = result.rows[0].payload;
+            const payloadValue = result.rows[0].payload.value;
             return {
-                assetID: payload.token_id?.toString() || tokenId,
-                ...payload.yld_metadata
+                assetID: payloadValue.token_id?.toString() || tokenId,
+                ...payloadValue.yld_metadata
             };
+        }
+        if (functionName === "getUserNFTs" && params.length >= 1) {
+            const userAddress = params[0];
+            const result = await this.pool.query(
+                `SELECT payload 
+                 FROM processed_events 
+                 WHERE contract_id = $1 
+                 AND event_type = 'DepositAsset' 
+                 AND payload->'value'->>'yld_receiver' = $2
+                 ORDER BY ledger ASC`,
+                [contractId, userAddress]
+            );
+            return result.rows.map(row => {
+                const payloadValue = row.payload.value;
+                return {
+                    assetID: payloadValue.token_id?.toString(),
+                    ...payloadValue.yld_metadata
+                };
+            });
         }
         throw new Error(`Function ${functionName} not supported or parameter mismatch`);
     }

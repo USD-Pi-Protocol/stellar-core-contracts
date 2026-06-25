@@ -536,6 +536,49 @@ export class Repository {
         }
         throw new Error(`Unsupported resource: ${resource}`);
     }
+
+    async contractReaderQuery(network: string, contractId: string, functionName: string, params: string[]): Promise<any> {
+        if (functionName === "balanceOf" && params.length >= 1) {
+            const user = params[0];
+            const result = await this.pool.query(
+                `SELECT 
+                   COALESCE(SUM(CASE WHEN payload->>'to' = $1 THEN (payload->>'amount')::NUMERIC ELSE 0 END), 0) -
+                   COALESCE(SUM(CASE WHEN payload->>'from' = $1 THEN (payload->>'amount')::NUMERIC ELSE 0 END), 0) as balance
+                 FROM processed_events 
+                 WHERE contract_id = $2 AND event_type IN ('mint', 'burn', 'transfer')`,
+                [user, contractId]
+            );
+            return { balance: result.rows[0].balance.toString() };
+        }
+        if (functionName === "totalSupply") {
+            const result = await this.pool.query(
+                `SELECT 
+                   COALESCE(SUM(CASE WHEN event_type = 'mint' THEN (payload->>'amount')::NUMERIC ELSE 0 END), 0) -
+                   COALESCE(SUM(CASE WHEN event_type = 'burn' THEN (payload->>'amount')::NUMERIC ELSE 0 END), 0) as total_supply
+                 FROM processed_events 
+                 WHERE contract_id = $1 AND event_type IN ('mint', 'burn')`,
+                [contractId]
+            );
+            return { totalSupply: result.rows[0].total_supply.toString() };
+        }
+        if (functionName === "getNFTData" && params.length >= 1) {
+            const tokenId = params[0];
+            const result = await this.pool.query(
+                `SELECT payload 
+                 FROM processed_events 
+                 WHERE contract_id = $1 AND payload->>'token_id' = $2 AND payload ? 'yld_metadata'
+                 ORDER BY ledger DESC LIMIT 1`,
+                [contractId, tokenId]
+            );
+            if (result.rows.length === 0) throw new Error("NFT data not found");
+            const payload = result.rows[0].payload;
+            return {
+                assetID: payload.token_id?.toString() || tokenId,
+                ...payload.yld_metadata
+            };
+        }
+        throw new Error(`Function ${functionName} not supported or parameter mismatch`);
+    }
 }
 
 function bigintReplacer(_key: string, value: unknown) { return typeof value === "bigint" ? value.toString() : value; }

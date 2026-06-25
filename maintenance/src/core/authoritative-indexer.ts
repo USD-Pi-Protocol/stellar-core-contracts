@@ -146,8 +146,17 @@ export function collectFinalChanges(meta: xdr.LedgerCloseMeta): Map<string, Fina
             if (parsed) result.set(keyXdr(parsed.key), parsed);
             return;
         }
-        if (Array.isArray(value)) value.forEach(visit);
-        else Object.values(value).forEach(visit);
+        if (Array.isArray(value)) {
+            for (let i = 0; i < value.length; i++) visit(value[i]);
+        } else if (value._attributes) {
+            visit(value._attributes);
+        } else if (value._value !== undefined) {
+            visit(value._value);
+        } else {
+            for (const k in value) {
+                if (Object.hasOwn(value, k)) visit(value[k]);
+            }
+        }
     };
     visit(meta);
     const version: any = meta.value();

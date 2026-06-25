@@ -20,6 +20,46 @@ async function main() {
                 const coverage = await repo.coverage(config.network, undefined, config.maxIngestionLag);
                 return send(response, coverage.maintenanceAllowed ? 200 : 503, { status: coverage.maintenanceAllowed ? "ok" : "degraded", network: config.network, coverage });
             }
+            if (url.pathname.startsWith("/read/")) {
+                const parts = url.pathname.split("/").filter(Boolean);
+                if (parts.length < 3) return send(response, 400, { error: "Invalid path. Expected /read/:contractName/:functionName" });
+                const contractName = parts[1];
+                const functionName = parts[2];
+
+                let params: string[] = [];
+                try {
+                    const paramStr = url.searchParams.get("param") || url.searchParams.get("params");
+                    if (paramStr) params = JSON.parse(paramStr);
+                } catch (err) {
+                    return send(response, 400, { error: "Invalid JSON in params" });
+                }
+
+                // 1. Look up contract address by name
+                const contractRow = await repo.pool.query("SELECT contract_id FROM contracts WHERE network=$1 AND name=$2 LIMIT 1", [config.network, contractName]);
+                if (contractRow.rows.length === 0) {
+                    // Try exact match or match ignoring case
+                    const contractRowLoose = await repo.pool.query("SELECT contract_id FROM contracts WHERE network=$1 AND name ILIKE $2 LIMIT 1", [config.network, `%${contractName}%`]);
+                    if (contractRowLoose.rows.length === 0) return send(response, 404, { error: "Contract not found", contractName });
+                    var contractId = contractRowLoose.rows[0].contract_id;
+                } else {
+                    var contractId = contractRow.rows[0].contract_id;
+                }
+
+                // 2. Execute SQL Reader logic
+                try {
+                    const result = await repo.contractReaderQuery(config.network, contractId, functionName, params);
+                    return send(response, 200, {
+                        contractName,
+                        contractAddress: contractId,
+                        functionName,
+                        result
+                    });
+                } catch (err: any) {
+                    if (err.message.includes("not supported")) return send(response, 404, { error: "Function not found or unsupported", contractName, functionName });
+                    return send(response, 400, { error: err.message });
+                }
+            }
+
             const resource = url.pathname.replace(/^\/v1\//, "");
             if (resource === "coverage") return send(response, 200, await repo.coverage(config.network, undefined, config.maxIngestionLag));
             if (!["holders","roles","blacklists","keys","key-families","runs","status"].includes(resource)) return send(response, 404, { error: "not_found" });

@@ -596,6 +596,33 @@ export class Repository {
                 };
             });
         }
+        if (functionName === "getYieldClaimHistory" && params.length >= 1) {
+            const userAddress = params[0];
+            const result = await this.pool.query(
+                `SELECT payload, ledger, processed_at
+                 FROM processed_events 
+                 WHERE contract_id = $1 
+                 AND event_type = 'RewardClaimedEvent'
+                 AND payload->'value'->>'token_id' IN (
+                     SELECT payload->'value'->>'token_id' 
+                     FROM processed_events 
+                     WHERE event_type = 'DepositAsset' 
+                     AND payload->'value'->>'yld_receiver' = $2
+                 )
+                 ORDER BY ledger DESC`,
+                [contractId, userAddress]
+            );
+            return result.rows.map(row => {
+                const payloadValue = row.payload.value;
+                return {
+                    userId: userAddress,
+                    token_id: payloadValue.token_id?.toString(),
+                    amount: payloadValue.amount?.toString(),
+                    ledger: row.ledger,
+                    timestamp: row.processed_at
+                };
+            });
+        }
         throw new Error(`Function ${functionName} not supported or parameter mismatch`);
     }
 }

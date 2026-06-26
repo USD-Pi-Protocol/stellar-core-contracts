@@ -6,12 +6,12 @@ TypeScript scripts for deploying and managing STBL protocol contracts on Stellar
 
 ## Prerequisites
 
-| Requirement | Version | Notes |
-|---|---|---|
-| Node.js | ≥ 18 | |
-| Yarn or npm | any | used for installing dependencies |
-| Rust + Cargo | stable | required to build contract WASM files |
-| Stellar CLI | latest | optional, useful for manual checks |
+| Requirement  | Version | Notes                                 |
+| ------------ | ------- | ------------------------------------- |
+| Node.js      | ≥ 18    |                                       |
+| Yarn or npm  | any     | used for installing dependencies      |
+| Rust + Cargo | stable  | required to build contract WASM files |
+| Stellar CLI  | latest  | optional, useful for manual checks    |
 
 ---
 
@@ -52,14 +52,14 @@ All commands in this guide are run from the `deployments/` directory and read `.
 
 ### Core variables (required for every command)
 
-| Variable | Description | Example |
-|---|---|---|
-| `SOURCE_SECRET` | Deployer secret key (Stellar keypair) | `SXXX...` |
-| `NETWORK` | Target network | `testnet` or `mainnet` |
-| `TAG` | Deployment label — used to group contracts in `deployments.json` | `v0.1.1` |
-| `BASE_PATH` | Path to compiled WASM files | `../wasm32v1-none/release/` |
-| `DEPLOYMENT_FILE_PATH` | Where to save deployment addresses | `./deployments.json` |
-| `YLD_BASE_URI` | Base URI for YLD NFT metadata | `https://stbl-yld-uri.com/` |
+| Variable               | Description                                                      | Example                     |
+| ---------------------- | ---------------------------------------------------------------- | --------------------------- |
+| `SOURCE_SECRET`        | Deployer secret key (Stellar keypair)                            | `SXXX...`                   |
+| `NETWORK`              | Target network                                                   | `testnet` or `mainnet`      |
+| `TAG`                  | Deployment label — used to group contracts in `deployments.json` | `v0.1.1`                    |
+| `BASE_PATH`            | Path to compiled WASM files                                      | `../wasm32v1-none/release/` |
+| `DEPLOYMENT_FILE_PATH` | Where to save deployment addresses                               | `./deployments.json`        |
+| `YLD_BASE_URI`         | Base URI for YLD NFT metadata                                    | `https://stbl-yld-uri.com/` |
 
 > **TAG + NETWORK** together form the key for every saved deployment. Use a consistent tag across core and all asset deployments that belong to the same release. Changing the tag starts a fresh deployment group without overwriting anything.
 
@@ -75,6 +75,7 @@ Deploys the four core contracts in order and wires them together:
 4. Core Contract (links to Register)
 
 Then runs initial configuration:
+
 - Sets Core address in Register (`set_core`)
 - Sets treasury to deployer address (`set_treasury`) — **transfer to Fireblocks after validation**
 - Grants `MINTER_ROLE` to Core on both USST and YLD tokens
@@ -109,31 +110,31 @@ What it deploys and configures:
 
 Fill these in `.env` before running:
 
-| Variable | Description | Example |
-|---|---|---|
-| `ASSET_ID` | Leave empty to create new asset; set to existing ID to resume | `` or `1` |
-| `ASSET_NAME` | Human-readable name | `BenJi` |
-| `ASSET_DESCRIPTION` | Short description | `Franklin OnChain U.S. Government Money Fund` |
-| `ASSET_TYPE` | Asset type integer (see contract enum) | `1` |
-| `CONTRACT_TYPE` | Contract type integer (LT=1, PT=2, DLT=3, DPT=4) | `1` |
-| `TOKEN_ADDRESS` | Address of the real, already-deployed collateral token — set this in production; leave empty only for dev/testnet runs where a throwaway token should be deployed | `` or `CXXX...` |
-| `TOKEN_NAME` | Collateral token name (only used if `TOKEN_ADDRESS` is empty) | `Benji` |
-| `TOKEN_SYMBOL` | Collateral token symbol (only used if `TOKEN_ADDRESS` is empty) | `BENJI` |
-| `TOKEN_DECIMALS` | Token decimal places (only used if `TOKEN_ADDRESS` is empty) | `6` |
-| `ORACLE_ADDRESS` | Address of an already-deployed oracle to reuse (e.g. another asset tracking the same price feed) — leave empty to deploy a new USDY Oracle | `` or `CXXX...` |
-| `USDY_MAX_DEVIATION_BPS` | Max allowed price move per update, basis points (only used for a fresh USDY Oracle deploy; contract hard-caps at `500`) | `500` |
-| `USDY_MAX_AGE_SECONDS` | Max price age before the USDY Oracle itself reports stale (only used for a fresh deploy; contract hard-caps at `1209600`, i.e. 14 days) | `604800` |
-| `ORACLE_PRICE_DECIMALS` | Decimal places in oracle price feed — must match the resolved oracle's own `decimals()` | `9` |
-| `ORACLE_PRICE_THRESHOLD` | Max age of price in seconds before the Asset Oracle adapter reports stale | `2592000` |
-| `ASSET_PRICE` | Initial price (only used for a fresh USDY Oracle deploy) | `1000000000` |
-| `DEPOSIT_FEE` | Deposit fee in basis points (×10⁴) | `50` |
-| `WITHDRAW_FEE` | Withdrawal fee in basis points | `25` |
-| `INSURANCE_FEE` | Insurance fee in basis points | `10` |
-| `YIELD_FEE` | Yield fee in basis points | `100` |
-| `HAIR_CUT` | Haircut amount | `0` |
-| `LIMIT` | Maximum total deposit cap (u128) | `1000000000000` |
-| `DURATION` | Asset lock duration in seconds | `2592000` |
-| `YIELD_DURATION` | Minimum hold before yield claim in seconds | `86400` |
+| Variable                 | Description                                                                                                                                                       | Example                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `ASSET_ID`               | Leave empty to create new asset; set to existing ID to resume                                                                                                     | ``or`1`                                       |
+| `ASSET_NAME`             | Human-readable name                                                                                                                                               | `BenJi`                                       |
+| `ASSET_DESCRIPTION`      | Short description                                                                                                                                                 | `Franklin OnChain U.S. Government Money Fund` |
+| `ASSET_TYPE`             | Asset type integer (see contract enum)                                                                                                                            | `1`                                           |
+| `CONTRACT_TYPE`          | Contract type integer (LT=1, PT=2, DLT=3, DPT=4)                                                                                                                  | `1`                                           |
+| `TOKEN_ADDRESS`          | Address of the real, already-deployed collateral token — set this in production; leave empty only for dev/testnet runs where a throwaway token should be deployed | ``or`CXXX...`                                 |
+| `TOKEN_NAME`             | Collateral token name (only used if `TOKEN_ADDRESS` is empty)                                                                                                     | `Benji`                                       |
+| `TOKEN_SYMBOL`           | Collateral token symbol (only used if `TOKEN_ADDRESS` is empty)                                                                                                   | `BENJI`                                       |
+| `TOKEN_DECIMALS`         | Token decimal places (only used if `TOKEN_ADDRESS` is empty)                                                                                                      | `6`                                           |
+| `ORACLE_ADDRESS`         | Address of an already-deployed oracle to reuse (e.g. another asset tracking the same price feed) — leave empty to deploy a new USDY Oracle                        | ``or`CXXX...`                                 |
+| `USDY_MAX_DEVIATION_BPS` | Max allowed price move per update, basis points (only used for a fresh USDY Oracle deploy; contract hard-caps at `500`)                                           | `500`                                         |
+| `USDY_MAX_AGE_SECONDS`   | Max price age before the USDY Oracle itself reports stale (only used for a fresh deploy; contract hard-caps at `1209600`, i.e. 14 days)                           | `604800`                                      |
+| `ORACLE_PRICE_DECIMALS`  | Decimal places in oracle price feed — must match the resolved oracle's own `decimals()`                                                                           | `9`                                           |
+| `ORACLE_PRICE_THRESHOLD` | Max age of price in seconds before the Asset Oracle adapter reports stale                                                                                         | `2592000`                                     |
+| `ASSET_PRICE`            | Initial price (only used for a fresh USDY Oracle deploy)                                                                                                          | `1000000000`                                  |
+| `DEPOSIT_FEE`            | Deposit fee in basis points (×10⁴)                                                                                                                                | `50`                                          |
+| `WITHDRAW_FEE`           | Withdrawal fee in basis points                                                                                                                                    | `25`                                          |
+| `INSURANCE_FEE`          | Insurance fee in basis points                                                                                                                                     | `10`                                          |
+| `YIELD_FEE`              | Yield fee in basis points                                                                                                                                         | `100`                                         |
+| `HAIR_CUT`               | Haircut amount                                                                                                                                                    | `0`                                           |
+| `LIMIT`                  | Maximum total deposit cap (u128)                                                                                                                                  | `1000000000000`                               |
+| `DURATION`               | Asset lock duration in seconds                                                                                                                                    | `2592000`                                     |
+| `YIELD_DURATION`         | Minimum hold before yield claim in seconds                                                                                                                        | `86400`                                       |
 
 ```bash
 # From deployments/
@@ -181,6 +182,7 @@ npx ts-node src/validation/core-setup.ts
 ```
 
 Checks:
+
 - Register has correct YLD, USST, Core, and Treasury addresses
 - Core has correct YLD, USST, and Register addresses
 - `MINTER_ROLE` is granted to Core on both token contracts

@@ -21,7 +21,7 @@ import { loadConfig } from "../config";
 import { fireblocksAdmin } from "../fireblocks/fireblocksClient";
 import { getSignerAddress } from "../fireblocks/getStellarAddress";
 import { TransactionOperation, TransferPeerPathType } from "@fireblocks/ts-sdk";
-import {checkWasmTtl, fetchWasmHash} from "../validation/fetchWasmInfo";
+import { checkWasmTtl, fetchWasmHash } from "../validation/fetchWasmInfo";
 
 interface DeploymentResult {
     contractName: string;
@@ -177,7 +177,6 @@ class MultiContractDeployer {
      */
     async uploadWasm(wasmBuffer: Buffer): Promise<Buffer> {
         console.log("📤 Uploading WASM to network...");
-
 
         let callerAddress = Address.fromString(this.getPublicAddress());
         const account = await this.server.getAccount(callerAddress.toString());
@@ -481,13 +480,11 @@ class MultiContractDeployer {
     /**
      * Fetch Wasm Code (main reusable function)
      */
-    async readWasmCode(
-        contractAddress: string,
-    ): Promise<any> {
+    async readWasmCode(contractAddress: string): Promise<any> {
         try {
             console.log(`📖 Contract Wasm Information: ${contractAddress}`);
 
-            let washHash = await fetchWasmHash(this.server, contractAddress)
+            let washHash = await fetchWasmHash(this.server, contractAddress);
 
             let wasmHashTtl = await checkWasmTtl(this.server, washHash);
 

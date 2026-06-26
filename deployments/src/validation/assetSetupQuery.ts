@@ -88,32 +88,16 @@ async function main() {
 
     await multiContractDeployer.readWasmCode(issuerAddress);
     {
-        await multiContractDeployer.readContract(
-            issuerAddress,
-            "version",
-            []
-        );
+        await multiContractDeployer.readContract(issuerAddress, "version", []);
     }
     {
-        await multiContractDeployer.readContract(
-            issuerAddress,
-            "fetch_asset_id",
-            []
-        );
+        await multiContractDeployer.readContract(issuerAddress, "fetch_asset_id", []);
     }
     {
-        await multiContractDeployer.readContract(
-            issuerAddress,
-            "fetch_registry",
-            []
-        );
+        await multiContractDeployer.readContract(issuerAddress, "fetch_registry", []);
     }
     {
-        await multiContractDeployer.readContract(
-            issuerAddress,
-            "fetch_vault_data",
-            []
-        );
+        await multiContractDeployer.readContract(issuerAddress, "fetch_vault_data", []);
     }
 
     // ========================================
@@ -125,46 +109,22 @@ async function main() {
 
     await multiContractDeployer.readWasmCode(oracleAddress);
     {
-        await multiContractDeployer.readContract(
-            oracleAddress,
-            "version",
-            []
-        );
+        await multiContractDeployer.readContract(oracleAddress, "version", []);
     }
     {
-        await multiContractDeployer.readContract(
-            oracleAddress,
-            "fetch_price_threshold",
-            []
-        );
+        await multiContractDeployer.readContract(oracleAddress, "fetch_price_threshold", []);
     }
     {
-        await multiContractDeployer.readContract(
-            oracleAddress,
-            "fetch_price",
-            []
-        );
+        await multiContractDeployer.readContract(oracleAddress, "fetch_price", []);
     }
     {
-        await multiContractDeployer.readContract(
-            oracleAddress,
-            "is_enabled",
-            []
-        );
+        await multiContractDeployer.readContract(oracleAddress, "is_enabled", []);
     }
     {
-        await multiContractDeployer.readContract(
-            oracleAddress,
-            "get_cached_price",
-            []
-        );
+        await multiContractDeployer.readContract(oracleAddress, "get_cached_price", []);
     }
     {
-        rwaOracle = await multiContractDeployer.readContract(
-            oracleAddress,
-            "get_rwa_oracle",
-            []
-        );
+        rwaOracle = await multiContractDeployer.readContract(oracleAddress, "get_rwa_oracle", []);
     }
     if (rwaOracle == tokenAddress) {
         throw new Error("Some Error in Fetching Correct RWA Oracle Address.");
@@ -179,40 +139,21 @@ async function main() {
 
     await multiContractDeployer.readWasmCode(rwaOracle);
     {
-        await multiContractDeployer.readContract(
-            rwaOracle,
-            "assets",
-            []
-        );
+        await multiContractDeployer.readContract(rwaOracle, "assets", []);
     }
     {
-        await multiContractDeployer.readContract(
-            rwaOracle,
-            "base",
-            []
-        );
+        await multiContractDeployer.readContract(rwaOracle, "base", []);
     }
     {
-        await multiContractDeployer.readContract(
-            rwaOracle,
-            "decimals",
-            []
-        );
+        await multiContractDeployer.readContract(rwaOracle, "decimals", []);
     }
     {
-        await multiContractDeployer.readContract(
-            rwaOracle,
-            "is_paused",
-            []
-        );
+        await multiContractDeployer.readContract(rwaOracle, "is_paused", []);
     }
     {
-
-        await multiContractDeployer.readContract(
-            rwaOracle,
-            "lastprice",
-            [makeAssetStellar(tokenAddress)]
-        );
+        await multiContractDeployer.readContract(rwaOracle, "lastprice", [
+            makeAssetStellar(tokenAddress),
+        ]);
     }
 
     // ========================================
@@ -224,18 +165,10 @@ async function main() {
 
     await multiContractDeployer.readWasmCode(yieldDisttributorAddress);
     {
-        await multiContractDeployer.readContract(
-            yieldDisttributorAddress,
-            "version",
-            []
-        );
+        await multiContractDeployer.readContract(yieldDisttributorAddress, "version", []);
     }
     {
-        await multiContractDeployer.readContract(
-            yieldDisttributorAddress,
-            "fetch_asset_id",
-            []
-        );
+        await multiContractDeployer.readContract(yieldDisttributorAddress, "fetch_asset_id", []);
     }
     {
         await multiContractDeployer.readContract(
@@ -261,25 +194,13 @@ async function main() {
 
     await multiContractDeployer.readWasmCode(tokenAddress);
     {
-        await multiContractDeployer.readContract(
-            tokenAddress,
-            "name",
-            []
-        );
+        await multiContractDeployer.readContract(tokenAddress, "name", []);
     }
     {
-        await multiContractDeployer.readContract(
-            tokenAddress,
-            "symbol",
-            []
-        );
+        await multiContractDeployer.readContract(tokenAddress, "symbol", []);
     }
     {
-        await multiContractDeployer.readContract(
-            tokenAddress,
-            "decimals",
-            []
-        );
+        await multiContractDeployer.readContract(tokenAddress, "decimals", []);
     }
 }
 

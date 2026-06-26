@@ -3,25 +3,21 @@
  */
 
 import * as StellarSdk from "@stellar/stellar-sdk";
-import {rpc} from "@stellar/stellar-sdk";
+import { rpc } from "@stellar/stellar-sdk";
 
-const WARNING_LEDGERS = 50_000;    // ~3 months — warn below this
+const WARNING_LEDGERS = 50_000; // ~3 months — warn below this
 
 interface WasmTtlStatus {
-    wasmHash:     string;
-    found:        boolean;
+    wasmHash: string;
+    found: boolean;
     currentLedger: number;
-    expiresAt:    number;
-    daysLeft:     number;
-    needsExtend:  boolean;
+    expiresAt: number;
+    daysLeft: number;
+    needsExtend: boolean;
 }
 
 // ── Step 1: Fetch WASM hash from contract instance ───────────────────────────
-export async function fetchWasmHash(
-    rpc: rpc.Server,
-    contractAddress: string
-): Promise<string> {
-
+export async function fetchWasmHash(rpc: rpc.Server, contractAddress: string): Promise<string> {
     if (!contractAddress) {
         return "";
     }
@@ -30,27 +26,21 @@ export async function fetchWasmHash(
         // Fetch the contract instance ledger entry
         const instanceKey = StellarSdk.xdr.LedgerKey.contractData(
             new StellarSdk.xdr.LedgerKeyContractData({
-                contract:   new StellarSdk.Address(contractAddress).toScAddress(),
-                key:        StellarSdk.xdr.ScVal.scvLedgerKeyContractInstance(),
+                contract: new StellarSdk.Address(contractAddress).toScAddress(),
+                key: StellarSdk.xdr.ScVal.scvLedgerKeyContractInstance(),
                 durability: StellarSdk.xdr.ContractDataDurability.persistent(),
             })
         );
 
         const result = await rpc.getLedgerEntries(instanceKey);
-        const entry  = result.entries[0];
+        const entry = result.entries[0];
 
         if (!entry) {
             return "";
         }
 
         const contractData = entry.val.contractData();
-        return contractData
-            .val()
-            .instance()
-            .executable()
-            .wasmHash()
-            .toString("hex");
-
+        return contractData.val().instance().executable().wasmHash().toString("hex");
     } catch (e: any) {
         return "";
     }
@@ -65,42 +55,41 @@ export async function checkWasmTtl(rpc: rpc.Server, wasmHash: string): Promise<W
     );
 
     try {
-        const result        = await rpc.getLedgerEntries(ledgerKey);
-        const entry         = result.entries[0];
+        const result = await rpc.getLedgerEntries(ledgerKey);
+        const entry = result.entries[0];
         const currentLedger = result.latestLedger;
 
         if (!entry) {
             return {
                 wasmHash,
-                found:         false,
+                found: false,
                 currentLedger,
-                expiresAt:     0,
-                daysLeft:      0,
-                needsExtend:   true,
+                expiresAt: 0,
+                daysLeft: 0,
+                needsExtend: true,
             };
         }
 
-        const expiresAt  = entry.liveUntilLedgerSeq!;
-        const remaining  = expiresAt - currentLedger;
-        const daysLeft   = (remaining * 5) / 86400;
+        const expiresAt = entry.liveUntilLedgerSeq!;
+        const remaining = expiresAt - currentLedger;
+        const daysLeft = (remaining * 5) / 86400;
 
         return {
             wasmHash,
-            found:         true,
+            found: true,
             currentLedger,
             expiresAt,
             daysLeft,
-            needsExtend:   remaining < WARNING_LEDGERS,
+            needsExtend: remaining < WARNING_LEDGERS,
         };
-
     } catch (e: any) {
         return {
             wasmHash,
-            found:        false,
+            found: false,
             currentLedger: 0,
-            expiresAt:    0,
-            daysLeft:     0,
-            needsExtend:  true,
+            expiresAt: 0,
+            daysLeft: 0,
+            needsExtend: true,
         };
     }
 }

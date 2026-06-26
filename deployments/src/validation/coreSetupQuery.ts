@@ -73,39 +73,19 @@ async function main() {
 
     await multiContractDeployer.readWasmCode(usstDeployment.address);
     {
-        await multiContractDeployer.readContract(
-            usstDeployment.address,
-            "version",
-            []
-        );
+        await multiContractDeployer.readContract(usstDeployment.address, "version", []);
     }
     {
-        await multiContractDeployer.readContract(
-            usstDeployment.address,
-            "name",
-            []
-        );
+        await multiContractDeployer.readContract(usstDeployment.address, "name", []);
     }
     {
-        await multiContractDeployer.readContract(
-            usstDeployment.address,
-            "decimals",
-            []
-        );
+        await multiContractDeployer.readContract(usstDeployment.address, "decimals", []);
     }
     {
-        await multiContractDeployer.readContract(
-            usstDeployment.address,
-            "symbol",
-            []
-        );
+        await multiContractDeployer.readContract(usstDeployment.address, "symbol", []);
     }
     {
-        await multiContractDeployer.readContract(
-            usstDeployment.address,
-            "is_paused",
-            []
-        );
+        await multiContractDeployer.readContract(usstDeployment.address, "is_paused", []);
     }
 
     // ========================================
@@ -117,46 +97,24 @@ async function main() {
 
     await multiContractDeployer.readWasmCode(yldDeployment.address);
     {
-        await multiContractDeployer.readContract(
-            yldDeployment.address,
-            "version",
-            []
-        );
+        await multiContractDeployer.readContract(yldDeployment.address, "version", []);
     }
     {
-        await multiContractDeployer.readContract(
-            yldDeployment.address,
-            "name",
-            []
-        );
+        await multiContractDeployer.readContract(yldDeployment.address, "name", []);
     }
     {
-        await multiContractDeployer.readContract(
-            yldDeployment.address,
-            "symbol",
-            []
-        );
+        await multiContractDeployer.readContract(yldDeployment.address, "symbol", []);
     }
     {
-        await multiContractDeployer.readContract(
-            yldDeployment.address,
-            "get_nft_counter",
-            []
-        );
+        await multiContractDeployer.readContract(yldDeployment.address, "get_nft_counter", []);
     }
     {
-        await multiContractDeployer.readContract(
-            yldDeployment.address,
-            "is_paused",
-            []
-        );
+        await multiContractDeployer.readContract(yldDeployment.address, "is_paused", []);
     }
     {
-        await multiContractDeployer.readContract(
-            yldDeployment.address,
-            "get_token_url",
-            [nativeToScVal("1", { type: "string"})]
-        );
+        await multiContractDeployer.readContract(yldDeployment.address, "get_token_url", [
+            nativeToScVal("1", { type: "string" }),
+        ]);
     }
 
     // ========================================
@@ -175,25 +133,13 @@ async function main() {
         );
     }
     {
-        await multiContractDeployer.readContract(
-            registerDeployment.address,
-            "fetch_core",
-            []
-        );
+        await multiContractDeployer.readContract(registerDeployment.address, "fetch_core", []);
     }
     {
-        await multiContractDeployer.readContract(
-            registerDeployment.address,
-            "fetch_counter",
-            []
-        );
+        await multiContractDeployer.readContract(registerDeployment.address, "fetch_counter", []);
     }
     {
-        await multiContractDeployer.readContract(
-            registerDeployment.address,
-            "fetch_treasury",
-            []
-        );
+        await multiContractDeployer.readContract(registerDeployment.address, "fetch_treasury", []);
     }
     {
         await multiContractDeployer.readContract(
@@ -203,11 +149,7 @@ async function main() {
         );
     }
     {
-        await multiContractDeployer.readContract(
-            registerDeployment.address,
-            "fetch_yld_token",
-            []
-        );
+        await multiContractDeployer.readContract(registerDeployment.address, "fetch_yld_token", []);
     }
 
     // ========================================
@@ -219,32 +161,16 @@ async function main() {
 
     await multiContractDeployer.readWasmCode(coreDeployment.address);
     {
-        await multiContractDeployer.readContract(
-            coreDeployment.address,
-            "version",
-            []
-        );
+        await multiContractDeployer.readContract(coreDeployment.address, "version", []);
     }
     {
-        await multiContractDeployer.readContract(
-            coreDeployment.address,
-            "fetch_registry",
-            []
-        );
+        await multiContractDeployer.readContract(coreDeployment.address, "fetch_registry", []);
     }
     {
-        await multiContractDeployer.readContract(
-            coreDeployment.address,
-            "fetch_usst_token",
-            []
-        );
+        await multiContractDeployer.readContract(coreDeployment.address, "fetch_usst_token", []);
     }
     {
-        await multiContractDeployer.readContract(
-            coreDeployment.address,
-            "fetch_yld_token",
-            []
-        );
+        await multiContractDeployer.readContract(coreDeployment.address, "fetch_yld_token", []);
     }
 }
 

@@ -100,11 +100,7 @@ async function main() {
     const yldAddress = yldInfo.address;
 
     // Fetch Core address from Register (approvals go to Core)
-    const coreAddress: string = await deployer.readContract(
-        registerInfo.address,
-        "fetch_core",
-        []
-    );
+    const coreAddress: string = await deployer.readContract(registerInfo.address, "fetch_core", []);
 
     // Show current USST balance so the operator can verify
     const usstBalance: string = await deployer.readContract(usstAddress, "balance", [

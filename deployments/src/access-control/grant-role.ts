@@ -2,7 +2,56 @@ import { Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import dotenv from "dotenv";
 import { MultiContractDeployer } from "../deploy/multi-contract-deploy";
 import { DeploymentConfig } from "../deploy/contracts.configs";
+import { Command, Option } from "commander";
 
+// ============================================================================
+// CLI DEFINITION
+// ============================================================================
+
+const program = new Command();
+
+program
+    .name("grant-role")
+    .description("Grant a role on one or more Soroban contracts")
+    .version("1.0.0")
+
+    .addOption(
+        new Option("-c, --contracts <names...>", "One or more contract names to call grant_role on")
+            .argParser((val, prev: string[]) => (prev ?? []).concat(val))
+            .makeOptionMandatory()
+    )
+
+    .addOption(
+        new Option(
+            "-r, --role <role>",
+            "Role to grant  e.g. REGISTER_ROLE, MINTER_ROLE, PAUSER_ROLE"
+        ).makeOptionMandatory()
+    )
+
+    .addOption(
+        new Option(
+            "-a, --receiver <address>",
+            "Stellar address that will receive the role  (defaults to deployer address)"
+        )
+    )
+
+    .addHelpText(
+        "after",
+        `
+Examples:
+  # Grant REGISTER_ROLE on one contract to deployer (default receiver)
+  npx ts-node grant-role.ts -c RegisterContract -r REGISTER_ROLE
+ 
+  # Grant MINTER_ROLE on multiple contracts to a specific address
+  npx ts-node grant-role.ts \\
+    -c USDTContract USDYContract \\
+    -r MINTER_ROLE \\
+    -a GABCD...XYZ
+ 
+  # Override network via env
+  NETWORK=mainnet npx ts-node grant-role.ts -c RegisterContract -r PAUSER_ROLE
+`
+    );
 // ============================================================================
 // MAIN Access Control -- SCRIPT
 // ============================================================================
@@ -10,11 +59,21 @@ import { DeploymentConfig } from "../deploy/contracts.configs";
 async function main() {
     dotenv.config();
 
-    let network: string = process.env.NETWORK || "";
+    program.parse(process.argv);
+
+    const opts = program.opts<{
+        contracts: string[];
+        role:      string;
+        receiver?: string;
+    }>();
+
+    const network: string = process.env.NETWORK || "";
     if (network != "testnet" && network != "mainnet") {
-        throw new Error("Please provide correct NETWORK environment variable");
+        console.error("❌  NETWORK env must be 'testnet' or 'mainnet'");
+        process.exit(1);
     }
-    let tag: string = process.env.TAG || "testing";
+
+    const tag: string = process.env.TAG || "testing";
     // Configuration
     const config: DeploymentConfig = {
         network: network,
@@ -24,7 +83,8 @@ async function main() {
     };
 
     if (config.deployerSecretKey === "YOUR_SECRET_KEY") {
-        throw new Error("Please set DEPLOYER_SECRET_KEY environment variable");
+        console.error("❌  SOURCE_SECRET env variable is not set");
+        process.exit(1);
     }
 
     // Initialize deployer
@@ -32,57 +92,46 @@ async function main() {
     await deployer.init();
     const deployerAddress = deployer.getPublicAddress();
 
-    // let usdyName: string = "Ondo U.S. Dollar Yield-Contract";
-    // let benjiName: string = "Franklin OnChain U.S. Government Money Fund-Contract";
+    // Receiver defaults to deployer if not provided
+    const receiver = opts.receiver ?? deployerAddress;
 
-    // Plesse Add contract addresses here
-    let tokens: string[] = [
-        "RegisterContract"
-    ];
+    // ── Confirmation prompt ────────────────────────────────────────────────
+    console.log("\n⚠️   Grant Role — Summary");
+    console.log("─".repeat(52));
+    console.log(`  Caller    : ${deployerAddress}`);
+    console.log(`  Contracts : ${opts.contracts.join(", ")}`);
+    console.log(`  Role      : ${opts.role}`);
+    console.log(`  Receiver  : ${receiver}`);
+    console.log(`  Tag       : ${tag}`);
+    console.log(`  Network   : ${network}`);
+    console.log("─".repeat(52));
 
-    // User Account Address which will receive Access
-    let account: string = deployerAddress;
-    // Role Name
-    let role: string = "REGISTER_ROLE";
-
-    console.log(
-        `⚠️  We are about to call Grant Role function on the contract with following details`
-    );
-    console.log(`⚠️  Caller => ${deployerAddress}`);
-    for (let index = 0; index < tokens.length; index++) {
-        let contractName = tokens[index];
-        console.log(`⚠️  Contract Name => ${contractName}`);
-    }
-    console.log(`⚠️  Access Receiving Address => ${account}`);
-    console.log(`⚠️  Role => ${role}`);
-    console.log(`⚠️  Deployment Tag => ${tag}`);
-    console.log(`⚠️  Network => ${network}`);
     const confirmed = await deployer.deploymentManager.promptConfirmation(
-        "Do you want to continue with this?"
+        "Do you want to continue?"
     );
     if (!confirmed) {
-        console.log("❌ GrantRole process cancelled.\n");
+        console.log("❌  GrantRole cancelled.\n");
         return;
     }
-    for (let index = 0; index < tokens.length; index++) {
-        let contractName = tokens[index];
+
+    for (const contractName of opts.contracts) {
         let isPresent = deployer.deploymentManager.getDeployment(
             deployer.tag,
             deployer.network,
             contractName
         );
         if (isPresent === null) {
-            console.log(
-                `❌ ${contractName} Token Deployment is not present, Please check Details.\n`
+            console.error(
+                `❌  Deployment not found for "${contractName}". Check your deployments file.`
             );
-            return;
+            process.exit(1);
         }
-        let tokenAddress: string = isPresent?.address;
+        let contractAddress: string = isPresent?.address;
 
-        await deployer.invokeContract(tokenAddress, "grant_role", [
+        await deployer.invokeContract(contractAddress, "grant_role", [
             nativeToScVal(deployerAddress, { type: "address" }),
-            nativeToScVal(account, { type: "address" }),
-            nativeToScVal(role, { type: "string" }),
+            nativeToScVal(receiver, { type: "address" }),
+            nativeToScVal(opts.role, { type: "string" }),
         ]);
     }
 }

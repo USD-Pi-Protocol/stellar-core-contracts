@@ -117,7 +117,10 @@ async function main() {
     let providedTokenAddress: string = process.env.TOKEN_ADDRESS || "";
     let tokenAddress: string;
     if (providedTokenAddress !== "") {
-        console.log("♻️  TOKEN_ADDRESS provided — reusing existing collateral token:", providedTokenAddress);
+        console.log(
+            "♻️  TOKEN_ADDRESS provided — reusing existing collateral token:",
+            providedTokenAddress
+        );
         tokenAddress = providedTokenAddress;
     } else {
         let tokenName: string = process.env.TOKEN_NAME || "";
@@ -159,7 +162,10 @@ async function main() {
     let providedOracleAddress: string = process.env.ORACLE_ADDRESS || "";
     let rwaOracleAddress: string;
     if (providedOracleAddress !== "") {
-        console.log("♻️  ORACLE_ADDRESS provided — reusing existing oracle:", providedOracleAddress);
+        console.log(
+            "♻️  ORACLE_ADDRESS provided — reusing existing oracle:",
+            providedOracleAddress
+        );
         rwaOracleAddress = providedOracleAddress;
     } else {
         let USDY_MAX_DEVIATION_BPS: string = process.env.USDY_MAX_DEVIATION_BPS || "500";

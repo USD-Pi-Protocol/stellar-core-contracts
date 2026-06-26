@@ -169,7 +169,7 @@ async function ingestEvent(config: Config, repo: Repository, event: rpc.Api.Even
 function discoveredContracts(value: any): Array<{contractId: string; name: string}> {
     const asset = value?.asset || value;
     const fields: Record<string, string> = {
-        token: "AssetToken", issuer: "AssetIssuer", oracle: "AssetOracle", reward_distributor: "YieldDistributor",
+        issuer: "AssetIssuer", oracle: "AssetOracle", reward_distributor: "YieldDistributor",
         core: "CoreContract",
     };
     const result: Array<{contractId: string; name: string}> = [];
@@ -280,3 +280,4 @@ function chunks<T>(items: T[], size: number): T[][] {
     for (let i = 0; i < items.length; i += size) result.push(items.slice(i, i + size));
     return result;
 }
+

@@ -3,7 +3,7 @@ import { Config } from "../config/config";
 import { Repository } from "../db/db";
 import { keyXdr, vecKey, wasmKey } from "../utils/ledger-keys";
 import { LifecycleStatus, StorageKind } from "../utils/types";
-import { errorMessage, log } from "../utils/log";
+import { errorMessage, log, logError } from "../utils/log";
 
 export async function ingestLedgers(config: Config, repo: Repository, fromLedger?: number, continuous = false): Promise<void> {
     const server = new rpc.Server(config.rpcUrl);
@@ -17,9 +17,11 @@ export async function ingestLedgers(config: Config, repo: Repository, fromLedger
             if (continuous) {
                 const latest = (await server.getLatestLedger()).sequence;
                 if (next > latest) {
+                    log("ledger_indexer_sleeping", { seconds: 5, reason: "Caught up to live network" });
                     await sleep(5000);
                     continue;
                 }
+                log("ledger_indexer_fast_forwarding", { requestedStart: next, latestNetworkLedger: latest, pageLimit: config.ledgerPageSize });
             }
             const response = await server.getLedgers({ startLedger: next, pagination: { limit: config.ledgerPageSize } });
             if (response.oldestLedger > next) {
@@ -28,6 +30,7 @@ export async function ingestLedgers(config: Config, repo: Repository, fromLedger
             }
             if (!response.ledgers.length) {
                 if (!continuous) return;
+                log("ledger_indexer_sleeping", { seconds: 5, reason: "No ledgers returned by RPC" });
                 await sleep(5000);
                 continue;
             }
@@ -43,6 +46,7 @@ export async function ingestLedgers(config: Config, repo: Repository, fromLedger
             if (!continuous && next > response.latestLedger) return;
         } while (true);
     } catch (error: any) {
+        logError("ledger_indexer_error", error);
         await repo.recordIngestionFailure(config.network, errorMessage(error));
         throw error;
     }

@@ -2,7 +2,7 @@ import { Address, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stella
 import { Config } from "../config/config";
 import { EventBackfill, EventStream, Repository } from "../db/db";
 import { keyXdr, vecKey } from "../utils/ledger-keys";
-import { log } from "../utils/log";
+import { log, logError } from "../utils/log";
 
 const STREAM_PREFIX = "protocol-events-";
 const PAGE_LIMIT = 10000;
@@ -22,7 +22,13 @@ export async function indexEvents(config: Config, repo: Repository, fromLedger?:
             madeProgress = await processBackfillPage(config, repo, server, backfill) || madeProgress;
         }
         if (!continuous && !madeProgress) return;
-        if (continuous && !madeProgress) await sleep(5000);
+        if (continuous && madeProgress) {
+            log("event_indexer_fast_forwarding", { reason: "Indexer is behind, skipping sleep delay to catch up" });
+        }
+        if (continuous && !madeProgress) {
+            log("event_indexer_sleeping", { seconds: 5, reason: "Caught up to live network. Waiting for new events." });
+            await sleep(5000);
+        }
     } while (true);
 }
 
@@ -58,6 +64,7 @@ async function processStreamPage(
                 repo.checkpoint(config.network, streamName, nextLedger, null, client));
             return true;
         }
+        logError("event_indexer_stream_error", { stream: streamName, error: error instanceof Error ? error.message : String(error) });
         throw error;
     }
 }
@@ -67,9 +74,11 @@ async function processBackfillPage(
 ): Promise<boolean> {
     const filters = [{ type: "contract" as const, contractIds: [backfill.contractId] }];
     try {
+        log("event_backfill_fetching", { contractId: backfill.contractId, ledger: backfill.ledger, targetLedger: backfill.targetLedger });
         const response = await server.getEvents(backfill.cursor
             ? { filters, cursor: backfill.cursor, limit: PAGE_LIMIT }
             : { filters, startLedger: backfill.ledger, endLedger: backfill.targetLedger, limit: PAGE_LIMIT });
+        log("event_backfill_progress", { contractId: backfill.contractId, eventsFound: response.events.length });
         if (!backfill.cursor && response.oldestLedger > backfill.ledger) {
             const message = `Contract event backfill predates RPC retention: requested ${backfill.ledger}, oldest available is ${response.oldestLedger}`;
             await repo.recordGap(config.network, backfill.ledger, response.oldestLedger - 1,
@@ -91,6 +100,7 @@ async function processBackfillPage(
             return true;
         }
         const message = error instanceof Error ? error.message : String(error);
+        logError("event_indexer_backfill_error", { contractId: backfill.contractId, error: message });
         await repo.updateEventBackfill(
             config.network, backfill.contractId, backfill.ledger, backfill.cursor, "failed", message,
         );

@@ -1,0 +1,148 @@
+{
+  "deployments": {
+    "indexing1": {
+      "testnet": {
+        "UsstToken": {
+          "address": "CDSZH3EIT3FBPDLAK7K5WJ3CTOH3XYRBIHU6Q4BND5TEVMZMZLK3NMEH",
+          "wasmCodeHash": "11ad013b926597b24b0ce93275cd0385613c00a718281b858d9564fa45d03600",
+          "caller": "GBVZ73ET5ONOV3DXKAGVJMC6RYHOWAMS5UGY5T3TFXADJEHJEPWKXSBP",
+          "lastUpdatedAt": "2026-06-10T19:00:45.184Z"
+        },
+        "YldToken": {
+          "address": "CADD5BM5UVO553M4TVGXG7I3UOSKZ6I5JACKSYR7W37KLI4XAY4OY3UW",
+          "wasmCodeHash": "0029b64ea533d83f44decb7795a177aadab87d52e14e560c2b298f3b8d17ac52",
+          "caller": "GBVZ73ET5ONOV3DXKAGVJMC6RYHOWAMS5UGY5T3TFXADJEHJEPWKXSBP",
+          "lastUpdatedAt": "2026-06-10T19:01:04.315Z"
+        },
+        "RegisterContract": {
+          "address": "CAGJAPL3WI53FMPLYHD7ATIKQCSMBSBPKX7NWOSBTSCUWNZOHJIJP2TU",
+          "wasmCodeHash": "db7892b5a3f79e281da277e939bdf5a7da65deef8241d2b6a7303d1db261d974",
+          "caller": "GBVZ73ET5ONOV3DXKAGVJMC6RYHOWAMS5UGY5T3TFXADJEHJEPWKXSBP",
+          "lastUpdatedAt": "2026-06-10T19:01:24.741Z"
+        },
+        "CoreContract": {
+          "address": "CAHUBH7Z2OVZKSQTX4Z2WFP25DKPSKL4UYUNTZN7QYXNCXG673KVHG7B",
+          "wasmCodeHash": "1db330691ecd870035f979ff6e13d2ff169134e92067e78f193f267bc5609a60",
+          "caller": "GBVZ73ET5ONOV3DXKAGVJMC6RYHOWAMS5UGY5T3TFXADJEHJEPWKXSBP",
+          "lastUpdatedAt": "2026-06-10T19:01:45.682Z"
+        }
+      }
+    },
+    "temp1": {
+      "testnet": {
+        "Usdy-Oracle-Contract": {
+          "address": "CASYZA6CIXLTYYOEQLCG5NM6ZLDPXMLADUDW3JPAMGRLWEPZIU7A4KJN",
+          "wasmCodeHash": "4045e01865653cb2eb2e5cc39dc533a655efa8e365f11054faaef8c228524364",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-19T06:28:05.973Z"
+        },
+        "Oracle-1-Contract": {
+          "address": "CCK236OJ3ZHP37OQPRUR742SKVS6CSAV7IZEIJ6VW5EJTWC6HFUPKVHQ",
+          "wasmCodeHash": "60bcf579a8d6523f2e13c3db95ce6ec0f29aa082fc586612b07e47768f7fcd9c",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-19T06:28:14.983Z"
+        }
+      },
+      "mainnet": {
+        "Usdy-Oracle-Contract": {
+          "address": "CBMHANENESJX3NA3HRBVDGT7JRADDAR3SJ5ODBTX4TK52IZ7GHH6S4YQ",
+          "wasmCodeHash": "4045e01865653cb2eb2e5cc39dc533a655efa8e365f11054faaef8c228524364",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-19T08:51:49.797Z"
+        },
+        "Oracle-1-Contract": {
+          "address": "CA7QEQPEUQQGGI3ZIY6DBSXZLNWLB2MGP6GMZ4BJ3JKIQLM5C2B3AQSH",
+          "wasmCodeHash": "1de520344c09e25ffb0ec0a38c5cb1c98a153548ea51a721e4aac4a166af148a",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-19T08:56:20.504Z"
+        },
+        "Oracle-2-Contract": {
+          "address": "CDHKFUKYLW3BTCKVYT6RX6JGSY4ELGXKZT7C6UW7BWXEOAPUSVR4QPEG",
+          "wasmCodeHash": "1de520344c09e25ffb0ec0a38c5cb1c98a153548ea51a721e4aac4a166af148a",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-19T09:10:46.638Z"
+        }
+      }
+    },
+    "mainnet": {
+      "mainnet": {
+        "UsstToken": {
+          "address": "CBZ4DCE7PYMUTOAKKUTRSUPT3FJFVOWCSKWUM5A72D6SAVMUJE5JN2PJ",
+          "wasmCodeHash": "a79347024cd23e83497d24125658b96620762ffde4cdcffd4c994fb180844fec",
+          "caller": "GDYR5F3NCGBDAKN2HRLJFWE5IQ7H56HKSMP2ZKGNMWRPDNKZ5TTN2HXW",
+          "lastUpdatedAt": "2026-06-24T06:07:50.022Z"
+        },
+        "YldToken": {
+          "address": "CA7AG25C72ZNHBKYJEGZ4GDZJO3A5OH4CT7ICBN6SE3HS43W4E4S4AGO",
+          "wasmCodeHash": "0915e04080abb775e973b1f5e1d3d76030234fb196758d88524a640ca6a604a1",
+          "caller": "GDYR5F3NCGBDAKN2HRLJFWE5IQ7H56HKSMP2ZKGNMWRPDNKZ5TTN2HXW",
+          "lastUpdatedAt": "2026-06-24T06:10:29.478Z"
+        },
+        "RegisterContract": {
+          "address": "CBFFLSKTIQIHFJTVEFZ2NF2ZNF2IPXUDOPUGLC4PUPMRUAFPABTSBRAJ",
+          "wasmCodeHash": "78a81a6ec4e6ae29f4aac97ba31769b6f697a25d0fe25fb6e9682ce5c830640a",
+          "caller": "GDYR5F3NCGBDAKN2HRLJFWE5IQ7H56HKSMP2ZKGNMWRPDNKZ5TTN2HXW",
+          "lastUpdatedAt": "2026-06-24T06:12:50.560Z"
+        },
+        "CoreContract": {
+          "address": "CBPPOZ56UGLPIF6TGJZUA6LM7OEWQUVMX2SGAV3ZT5EOXRGSXR3CKQM7",
+          "wasmCodeHash": "60c64fb9c0a26e5a2c81282b57a54dd325fb91609123fe6e1a524ebb43377e11",
+          "caller": "GDYR5F3NCGBDAKN2HRLJFWE5IQ7H56HKSMP2ZKGNMWRPDNKZ5TTN2HXW",
+          "lastUpdatedAt": "2026-06-24T06:14:33.670Z"
+        }
+      }
+    },
+    "SetupTesting": {
+      "testnet": {
+        "UsstToken": {
+          "address": "CDO7CKS3EZIPPM3FWZ35OBRIZ5TXSE6OUO3ICCXT2GGXLE5WEQLMJBLU",
+          "wasmCodeHash": "4952b385f6543f2215ba6bfd023081df982152828d7a2d77d3389e2d47910342",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-25T04:27:12.414Z"
+        },
+        "YldToken": {
+          "address": "CC4SHYPSJZEVAR5GQVF2EWG5P727Y5ZRAE73MI2CKQLW6UZVOOLGQC3Z",
+          "wasmCodeHash": "7e87fe8c39d800ed2b6fcb70b20ce258deaee7cb262b59ea50c8cf3da093b47c",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-25T04:27:22.346Z"
+        },
+        "RegisterContract": {
+          "address": "CDXH6LAHYJ2FCVN2S7KKMASPGXXESMZGLOHJQBFZBRJGDVJH6A3GU4JS",
+          "wasmCodeHash": "6a451d80ee8e8e192f547b1a581b8af2480fe46e352d74b00592adf8b0a6d8f1",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-25T04:27:32.621Z"
+        },
+        "CoreContract": {
+          "address": "CDD7LOZWMPBOZP6IEPMPM4DGDMF6KV6XO5ZQN6WIPDPI65SNQN753AY5",
+          "wasmCodeHash": "377a2afd0b3baa6ef1792575fb44ff16e45f19e80edfe4db226b360ec11bdb78",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-25T04:27:43.421Z"
+        },
+        "Usdy-Oracle-1-Contract": {
+          "address": "CC3LP4VY7P2TQGWTTQFSH3COS53FYVUBPXHK77TPPDIUQBVG7GMUWT7U",
+          "wasmCodeHash": "4806d87d06c2e8730db4ab257641d3dff7c9f9d72d8e15bfbe2ceceac4e2eb87",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-25T04:36:53.959Z"
+        },
+        "Oracle-1-Contract": {
+          "address": "CBG5QHX4D63R4BJPJZMTV7KBUBXTNVQGNMAQHVJ2BHY7GRGGC5Y76FIF",
+          "wasmCodeHash": "bc6bc95590f77d4bd3861636ea2c92906741acfacd60e60d9190064c20b855c3",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-25T04:54:49.658Z"
+        },
+        "Issuer-1-Contract": {
+          "address": "CCQLUKGPIEBT5RMOFUNQ5OSLNLKFNAWHQZAIPTV23O4JVULPQDM5DXFL",
+          "wasmCodeHash": "7ea6925397ddbbf537dd003a6c22a0a0a7af485ce668fa15aa1d37f8de9e77e0",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-25T04:55:04.754Z"
+        },
+        "YieldDistributor-1-Contract": {
+          "address": "CAKJZ4GUEHJ26L7ZDPU3KZEKOM3ULYXQIL26A5SMNBXZ5ECJ5V7LED5D",
+          "wasmCodeHash": "77eede9e17ccec74251e359d97c7b8cf253daaddce9badd56c2641a73accfec1",
+          "caller": "GAQ44YTNFVMG2N3LFIUJA2AKQTXGSJBC3XNCMARQGHDFHD2TYZW6FIN3",
+          "lastUpdatedAt": "2026-06-25T04:55:15.170Z"
+        }
+      }
+    }
+  }
+}

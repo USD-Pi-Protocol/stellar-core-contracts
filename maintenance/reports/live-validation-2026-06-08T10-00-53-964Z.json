@@ -1,0 +1,191 @@
+{
+  "generatedAt": "2026-06-08T10:00:53.964Z",
+  "network": "testnet",
+  "registerContractAddress": "CBBQOVF7ET3BGMH44HY6ASC6HJ2OUM253CFPND4ZSUFL73VGIQ2OFGZL",
+  "latestLedger": 2980181,
+  "summary": {
+    "contracts": 22,
+    "live": 18,
+    "permanent": 4,
+    "notLive": 0,
+    "belowThreshold": 0
+  },
+  "rows": [
+    {
+      "name": "UsstToken",
+      "address": "CBBEVVUUT3FXRN434AE23KLDLBPZFD75US5GHH6GFD6X6WAOEFOU5PCD",
+      "status": "LIVE",
+      "liveUntil": 3118632,
+      "remaining": 138451,
+      "belowThreshold": false
+    },
+    {
+      "name": "YldToken",
+      "address": "CDCGTOO4PVKSDAHISS5SRIE2F4UEQFK656YHPDJL7Z7PUX3AOIFYOE4B",
+      "status": "LIVE",
+      "liveUntil": 3116803,
+      "remaining": 136622,
+      "belowThreshold": false
+    },
+    {
+      "name": "RegisterContract",
+      "address": "CBBQOVF7ET3BGMH44HY6ASC6HJ2OUM253CFPND4ZSUFL73VGIQ2OFGZL",
+      "status": "LIVE",
+      "liveUntil": 3116786,
+      "remaining": 136605,
+      "belowThreshold": false
+    },
+    {
+      "name": "CoreContract",
+      "address": "CCLBELZN3UWUOQHKPDH7FAJA4NBE5LSM6VASL76PPZEG2WI2PWNFBUQU",
+      "status": "LIVE",
+      "liveUntil": 3116793,
+      "remaining": 136612,
+      "belowThreshold": false
+    },
+    {
+      "name": "MockRWA-1-Contract",
+      "address": "CCZLSATAITMK3XVD5KXQILQYNQUXCDDMD3UGNT4ITW6RD6DVXURCLVGO",
+      "status": "PERMANENT",
+      "liveUntil": null,
+      "remaining": null,
+      "belowThreshold": false
+    },
+    {
+      "name": "Oracle-1-Contract",
+      "address": "CCUGUBJAWWODTZ7L4I43JRKEKWYSLYWUJCDL5AXP7AE3ILSZ6PBUNYZQ",
+      "status": "LIVE",
+      "liveUntil": 3238672,
+      "remaining": 258491,
+      "belowThreshold": false
+    },
+    {
+      "name": "Issuer-1-Contract",
+      "address": "CDL5YIKNICWRW4K7W3GNMQPB7VWNUVF2DZWI4G6NBGEA5RAVNDPAQ55G",
+      "status": "LIVE",
+      "liveUntil": 3156265,
+      "remaining": 176084,
+      "belowThreshold": false
+    },
+    {
+      "name": "YieldDistributor-1-Contract",
+      "address": "CBK46N57MW4WMWZF7CBXC3PQRRPPFJHI3XT6O6ACMDBF6Q5SD7H3KSDG",
+      "status": "LIVE",
+      "liveUntil": 3156179,
+      "remaining": 175998,
+      "belowThreshold": false
+    },
+    {
+      "name": "Ondo U.S. Dollar Yield-Contract",
+      "address": "CBAX3ONV37WHSEUM4TOM3CZOPHNYDZXYSOQNCMK2DJB4YG2WQFFBEFIV",
+      "status": "LIVE",
+      "liveUntil": 3156267,
+      "remaining": 176086,
+      "belowThreshold": false
+    },
+    {
+      "name": "MockRWA-2-Contract",
+      "address": "CBY2T2A6KQDPRQNJEDC5ULRVLJMS5VNGREZTTGEFIKZFXCCBD57DNKQY",
+      "status": "PERMANENT",
+      "liveUntil": null,
+      "remaining": null,
+      "belowThreshold": false
+    },
+    {
+      "name": "Oracle-2-Contract",
+      "address": "CDBIDL6K5ECUJJJUBFV3CWLYBSLFKTSXJ72VM6S6UZOGSK3SWPWZO6PE",
+      "status": "LIVE",
+      "liveUntil": 3238685,
+      "remaining": 258504,
+      "belowThreshold": false
+    },
+    {
+      "name": "Issuer-2-Contract",
+      "address": "CAZZZLEEDC7VQFCMQOVG4OJV62WYKK2ACR2RNBE2T4KFYGHTCPT3RAY4",
+      "status": "LIVE",
+      "liveUntil": 3156271,
+      "remaining": 176090,
+      "belowThreshold": false
+    },
+    {
+      "name": "YieldDistributor-2-Contract",
+      "address": "CCAQK3ACXEFODEWJWN2K3UATCCOZYFGMHTSRCCT52SEVRALEOKWK3ULO",
+      "status": "LIVE",
+      "liveUntil": 3156227,
+      "remaining": 176046,
+      "belowThreshold": false
+    },
+    {
+      "name": "MockRWA-3-Contract",
+      "address": "CAGXQWTCX7IILCYOWEZBBNCBIS5ANH23JLMQSR7PK2Q5WJSO6YAKVSMW",
+      "status": "PERMANENT",
+      "liveUntil": null,
+      "remaining": null,
+      "belowThreshold": false
+    },
+    {
+      "name": "Oracle-3-Contract",
+      "address": "CASKDSIML3ZEIDYWBSVJL4EAS7DP64TJHRN6G6UFV2TQ5ZKXBP2V3TCW",
+      "status": "LIVE",
+      "liveUntil": 3238696,
+      "remaining": 258515,
+      "belowThreshold": false
+    },
+    {
+      "name": "Issuer-3-Contract",
+      "address": "CBM4SAH5XIRURCMYCKRIOANIYV2547OT323XGMOFTRHLBEQENFM27VHC",
+      "status": "LIVE",
+      "liveUntil": 3156275,
+      "remaining": 176094,
+      "belowThreshold": false
+    },
+    {
+      "name": "YieldDistributor-3-Contract",
+      "address": "CA6KWBXQ6XJL2SBRCIR4LFYOLFPA7M3733PLNWEI62BBR6MLPXZOUTEX",
+      "status": "LIVE",
+      "liveUntil": 3156239,
+      "remaining": 176058,
+      "belowThreshold": false
+    },
+    {
+      "name": "Franklin OnChain U.S. Government Money Fund-Contract",
+      "address": "CCWNM3F6256F6QMBGD5DQVKCI2DSA2PSNKGUWJPJ73GJX2FRMWGYIRHU",
+      "status": "LIVE",
+      "liveUntil": 3156277,
+      "remaining": 176096,
+      "belowThreshold": false
+    },
+    {
+      "name": "MockRWA-4-Contract",
+      "address": "CAQLUKBLC5SFJFMF76HIEVYL7CDHW2YWSAYR4COVB6J7Z5EVYDZMSRPA",
+      "status": "PERMANENT",
+      "liveUntil": null,
+      "remaining": null,
+      "belowThreshold": false
+    },
+    {
+      "name": "Oracle-4-Contract",
+      "address": "CAREKSHZHKSHW4AHBYRL2ZRAPXIY77LNMVJILCW2UZYQXSK6SOQG6B6Z",
+      "status": "LIVE",
+      "liveUntil": 3238710,
+      "remaining": 258529,
+      "belowThreshold": false
+    },
+    {
+      "name": "Issuer-4-Contract",
+      "address": "CCLE5DBAXDB7T4VXACUWMM4HCM2ZWVBL55D7VM5STQCRA4B3CZEXCRXM",
+      "status": "LIVE",
+      "liveUntil": 3156281,
+      "remaining": 176100,
+      "belowThreshold": false
+    },
+    {
+      "name": "YieldDistributor-4-Contract",
+      "address": "CDRLBH3TCJO7I2BW7ZVJIITZJKPFZA4RE5L4PUAVOC6XPYGKUGCR2LU6",
+      "status": "LIVE",
+      "liveUntil": 3156251,
+      "remaining": 176070,
+      "belowThreshold": false
+    }
+  ]
+}

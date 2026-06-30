@@ -1,0 +1,92 @@
+name: stbl-maintenance
+
+x-maintenance-env: &maintenance-env
+  DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgresql://stbl:change-me@postgres:5432/stbl_maintenance}
+  DEPLOYMENT_FILE_PATH: /app/deployments.json
+  NODE_EXTRA_CA_CERTS: ${NODE_EXTRA_CA_CERTS_CONTAINER_PATH:-}
+  NODE_TLS_REJECT_UNAUTHORIZED: ${NODE_TLS_REJECT_UNAUTHORIZED:-1}
+
+x-maintenance: &maintenance
+  build:
+    context: ./maintenance
+  env_file:
+    - ./maintenance/.env
+  volumes:
+    - ./maintenance/deployments.json:/app/deployments.json:ro
+    - ./maintenance/PROTOCOL_STATE_SNAPSHOT:/app/PROTOCOL_STATE_SNAPSHOT:ro
+    - ${NODE_EXTRA_CA_CERTS_HOST_PATH:-./maintenance/ca-placeholder.pem}:/app/custom-ca.pem:ro
+  environment:
+    <<: *maintenance-env
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16.8-bookworm
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-stbl_maintenance}
+      POSTGRES_USER: ${POSTGRES_USER:-stbl}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-stbl} -d ${POSTGRES_DB:-stbl_maintenance}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    <<: *maintenance
+    environment:
+      <<: *maintenance-env
+      SERVICE_ROLE: migrate
+      SOURCE_SECRET: ""
+    restart: "no"
+
+  ledger-indexer:
+    <<: *maintenance
+    environment:
+      <<: *maintenance-env
+      SERVICE_ROLE: ledger-indexer
+      SOURCE_SECRET: ""
+    healthcheck:
+      test: ["CMD-SHELL", "npm run ledger-indexer -- coverage | grep -q lastProcessedLedger"]
+      interval: 30s
+      timeout: 20s
+      retries: 5
+
+  event-indexer:
+    <<: *maintenance
+    environment:
+      <<: *maintenance-env
+      SERVICE_ROLE: event-indexer
+      SOURCE_SECRET: ""
+
+  maintenance-api:
+    <<: *maintenance
+    environment:
+      <<: *maintenance-env
+      SERVICE_ROLE: api
+      SOURCE_SECRET: ""
+      API_PORT: 8080
+    ports:
+      - "${API_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:8080/health').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  maintenance-runner:
+    <<: *maintenance
+    environment:
+      <<: *maintenance-env
+      SERVICE_ROLE: maintenance-runner
+
+volumes:
+  postgres-data:

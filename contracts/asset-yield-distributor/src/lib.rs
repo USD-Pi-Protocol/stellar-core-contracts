@@ -3,6 +3,7 @@ use soroban_sdk::{
     contract, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, String, U256,
 };
 
+use crate::events::ExcessRewardsWithdrawnEvent;
 use crate::{
     errors::CustomContractError,
     events::{
@@ -411,6 +412,37 @@ impl YieldDistributorTrait for AssetYieldDistributor {
         set_staking_data(&env, id, &staking_struct);
 
         reward
+    }
+
+    fn withdraw_excess_rewards(env: Env, caller: Address) {
+        caller.require_auth();
+        let asset: AssetDefinition = Self::fetch_asset_data(&env);
+
+        let registry: Address = get_registry(&env);
+        let stbl_register_client = StblRegisterClient::new(&env, &registry);
+        let treasury: Address = stbl_register_client.fetch_treasury();
+
+        if caller != treasury {
+            panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
+        }
+
+        let total_supply: u128 = get_total_supply(&env);
+        if !asset.is_in_emergency_stop() && total_supply != 0 {
+            panic_with_error!(&env, CustomContractError::UnclaimedRewardsExist);
+        }
+
+        let token_client = UsstTokenClient::new(&env, &asset.token);
+        let excess_rewards: i128 = token_client.balance(&env.current_contract_address());
+
+        if excess_rewards == 0 {
+            panic_with_error!(&env, CustomContractError::NoExcessRewards);
+        }
+        let _: () =
+            token_client.transfer(&env.current_contract_address(), &caller, &excess_rewards);
+
+        env.events().publish_event(&ExcessRewardsWithdrawnEvent {
+            amount: excess_rewards,
+        });
     }
 
     fn fetch_asset_id(env: Env) -> u64 {

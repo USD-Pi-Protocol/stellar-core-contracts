@@ -1,0 +1,3 @@
+[submodule "lib/stbl-contracts-evm-core.git"]
+	path = lib/stbl-contracts-evm-core.git
+	url = https://github.com/USD-Pi-Protocol/stbl-contracts-evm-core.git

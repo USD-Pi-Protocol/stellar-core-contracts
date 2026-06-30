@@ -16,4 +16,5 @@ pub enum CustomContractError {
     YldMetadataNotFound = 605,
     YldDisabled = 606,
     YldYieldDurationNotReached = 607,
+    NoExcessRewards = 608,
 }

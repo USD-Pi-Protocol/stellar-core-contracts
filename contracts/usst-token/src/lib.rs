@@ -5,14 +5,15 @@ use crate::{
 };
 use pauser::{impl_pauser_for, Pauser};
 use soroban_sdk::{
-    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env, String,
+    contract, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env,
+    MuxedAddress, String,
 };
 use stbl_core_types::{
     decimal_converter::DecimalConverter,
     utils::{touch_instance, touch_persistent},
     BRIDGE_ROLE, LIST_MANAGER_ROLE, MINTER_ROLE, PAUSE_ROLE, UPGRADER_ROLE,
 };
-use stellar_macros::default_impl;
+
 use stellar_tokens::fungible::{burnable::FungibleBurnable, Base, FungibleToken};
 
 use access_control::{impl_access_control_for, AccessControl};
@@ -206,9 +207,10 @@ impl FungibleToken for UsstToken {
     type ContractType = Base;
 
     // ✅ OVERRIDDEN
-    fn transfer(env: &Env, from: Address, to: Address, amount: i128) {
+    fn transfer(env: &Env, from: Address, to: MuxedAddress, amount: i128) {
         // ---- custom rules ----
-        is_address_blacklisted(&env, Some(&from), Some(&to));
+        Pauser::when_not_paused(&env);
+        is_address_blacklisted(&env, Some(&from), Some(&to.address()));
 
         // ---- call base implementation ----
         Base::transfer(env, &from, &to, amount);
@@ -217,6 +219,8 @@ impl FungibleToken for UsstToken {
     // ✅ OVERRIDDEN
     fn transfer_from(env: &Env, spender: Address, from: Address, to: Address, amount: i128) {
         // ---- custom rules ----
+        Pauser::when_not_paused(&env);
+        is_address_blacklisted(&env, Some(&spender), None);
         is_address_blacklisted(&env, Some(&from), Some(&to));
 
         // ---- call base implementation ----
@@ -236,6 +240,8 @@ impl FungibleToken for UsstToken {
     }
 
     fn approve(env: &Env, owner: Address, spender: Address, amount: i128, live_until_ledger: u32) {
+        // new allowances — prevents indirect USST movement after blacklisting.
+        is_address_blacklisted(&env, Some(&owner), Some(&spender));
         Base::approve(env, &owner, &spender, amount, live_until_ledger)
     }
 
@@ -255,8 +261,22 @@ impl FungibleToken for UsstToken {
 impl_access_control_for!(UsstToken);
 impl_pauser_for!(UsstToken, PAUSE_ROLE);
 
-#[default_impl]
-#[contractimpl]
-impl FungibleBurnable for UsstToken {}
+// ✅ OVERRIDDEN — explicit impl so burn paths enforce blacklist + pause
+#[contractimpl(contracttrait)]
+impl FungibleBurnable for UsstToken {
+    // ✅ OVERRIDDEN
+    fn burn(env: &Env, from: Address, amount: i128) {
+        Pauser::when_not_paused(env);
+        is_address_blacklisted(env, Some(&from), None);
+        Base::burn(env, &from, amount);
+    }
+
+    // ✅ OVERRIDDEN
+    fn burn_from(env: &Env, spender: Address, from: Address, amount: i128) {
+        Pauser::when_not_paused(env);
+        is_address_blacklisted(env, Some(&spender), Some(&from));
+        Base::burn_from(env, &spender, &from, amount);
+    }
+}
 
 mod test;

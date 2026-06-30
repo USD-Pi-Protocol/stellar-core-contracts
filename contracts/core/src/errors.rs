@@ -11,4 +11,5 @@ pub enum CustomContractError {
     // 210–230 => Conditional Errors
     AssetNotFound = 210,
     AssetDepositLimitReached = 211,
+    AssetNotActive = 212,
 }

@@ -11,4 +11,5 @@ pub enum CustomContractError {
     YldTransferDisabled = 343,
     YldNotOwner = 344,
     YldAlreadyEnabled = 345,
+    UnauthorizedCaller = 346,
 }

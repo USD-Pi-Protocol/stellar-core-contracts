@@ -3,7 +3,7 @@ use soroban_sdk::contracterror;
 #[contracterror]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
-pub enum CustomContractError {
+pub enum UtilsError {
     // 11–20 => Math Errors
     ValueUnderFlow = 11,
     ValueOverflow = 12,

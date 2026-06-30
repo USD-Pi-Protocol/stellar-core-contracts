@@ -12,4 +12,5 @@ test_snapshots
 release
 Cargo.lock
 wasm32v1-none
-node_modules
+.idea
+.noai

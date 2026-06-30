@@ -15,6 +15,8 @@ pub trait YieldDistributorTrait {
 
     fn claim(env: Env, caller: Address, asset_id: u64) -> u128;
 
+    fn withdraw_excess_rewards(env: Env, caller: Address);
+
     fn fetch_asset_id(env: Env) -> u64;
 
     fn fetch_registry(env: Env) -> Address;

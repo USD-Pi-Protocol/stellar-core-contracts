@@ -11,7 +11,40 @@ use stbl_core::StblCore;
 use stbl_core_interfaces::{
     access_control::AccessControlClient, oracle::ExternalOracleClient, stbl_token::StblTokenClient,
 };
-use stbl_core_types::MINTER_ROLE;
+use stbl_core_types::{ISSUER_ROLE, MINTER_ROLE};
+
+// ── Soroban Mainnet limits (Protocol 22) ─────────────────────────────────────
+const MAINNET_CPU: u64 = 100_000_000;
+const MAINNET_MEM: u64 = 41_943_040; // ~40 MB
+
+pub fn cost_report(env: &Env, label: &str) {
+    let cpu: u64 = env.cost_estimate().budget().cpu_instruction_cost();
+    let mem: u64 = env.cost_estimate().budget().memory_bytes_cost();
+    let cpu_pct = cpu as f64 / MAINNET_CPU as f64 * 100.0;
+    let mem_pct = mem as f64 / MAINNET_MEM as f64 * 100.0;
+    println!();
+    println!("⛽ Cost: {}", label);
+    println!(
+        "   CPU  {:>12} / {:>11}  = {:.3}%  (budget left: {:.2}%)",
+        cpu,
+        MAINNET_CPU,
+        cpu_pct,
+        100.0 - cpu_pct
+    );
+    println!(
+        "   MEM  {:>12} / {:>11}  = {:.3}%  (budget left: {:.2}%)",
+        mem,
+        MAINNET_MEM,
+        mem_pct,
+        100.0 - mem_pct
+    );
+    if cpu_pct > 50.0 {
+        println!("   ⚠️  CPU > 50% of mainnet limit");
+    }
+    if mem_pct > 50.0 {
+        println!("   ⚠️  MEM > 50% of mainnet limit");
+    }
+}
 
 #[derive(Clone)]
 pub struct TestIntegratedSystem {
@@ -98,7 +131,7 @@ impl TestIntegratedSystem {
         // log!(env, "Deployed Token {:?}", token);
         // 1️⃣ Add asset
         let asset_id: u64 =
-            register_client.add_asset(&system.admin, &asset_name, &description, &1, &1, &true);
+            register_client.add_asset(&system.admin, &asset_name, &description, &1, &2, &true);
         assert_eq!(asset_id, 1);
 
         // --- Asset contracts ---
@@ -196,5 +229,14 @@ impl TestIntegratedSystem {
         let token_client = AccessControlClient::new(env, token_address);
 
         token_client.grant_role(&admin, minter, &String::from_str(env, MINTER_ROLE));
+    }
+
+    pub fn grant_issuer_role(&self, yld_address: &Address, issuer: &Address) {
+        let env = &self.env;
+
+        let admin = Address::from_str(&env, ADMIN);
+        let token_client = AccessControlClient::new(env, yld_address);
+
+        token_client.grant_role(&admin, issuer, &String::from_str(env, ISSUER_ROLE));
     }
 }

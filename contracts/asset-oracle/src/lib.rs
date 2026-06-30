@@ -144,6 +144,13 @@ impl AssetOracle {
         AccessControl::init_access_control(&env, &caller);
         AccessControl::_grant_role(&env, &caller, &String::from_str(&env, UPGRADER_ROLE));
 
+        if price_decimals > 18 {
+            panic_with_error!(&env, CustomContractError::OracleInvalidDecimals);
+        }
+        if price_threshold == 0 {
+            panic_with_error!(&env, CustomContractError::OracleInvalidThreshold);
+        }
+
         update_flag(&env, true);
         set_rwa_oracle(&env, &rwa_oracle);
         set_price_decimals(&env, &price_decimals);
@@ -203,6 +210,10 @@ impl OracleTrait for AssetOracle {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
 
+        if decimals > 18 {
+            panic_with_error!(&env, CustomContractError::OracleInvalidDecimals);
+        }
+
         set_price_decimals(&env, &decimals);
         env.events()
             .publish_event(&OracleSetDecimalsEvent { decimals });
@@ -211,6 +222,10 @@ impl OracleTrait for AssetOracle {
     fn set_price_threshold(env: Env, caller: Address, threshold: u64) {
         caller.require_auth();
         AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
+
+        if threshold == 0 {
+            panic_with_error!(&env, CustomContractError::OracleInvalidThreshold);
+        }
 
         set_price_threshold(&env, &threshold);
         env.events()
@@ -246,6 +261,11 @@ impl OracleTrait for AssetOracle {
         let threshold = get_price_threshold(&env);
         let now = env.ledger().timestamp();
 
+        // Reject future timestamps — a clock/config mistake or faulty
+        // adapter should not silently extend a price's validity window.
+        if timestamp > now {
+            panic_with_error!(&env, CustomContractError::OracleFutureTimestamp);
+        }
         // Stale price check
         if timestamp + threshold <= now {
             panic_with_error!(&env, CustomContractError::OracleStalePrice);

@@ -193,6 +193,7 @@ pub struct AssetDefinition {
     pub description: String,
     pub asset_type: AssetType,
     pub contract_type: ContractType,
+    pub decimals: u32,
     pub is_aggregated: bool,
     pub status: AssetStatus,
 
@@ -252,6 +253,10 @@ impl AssetDefinition {
     /// Check if an asset is active (ENABLED)
     pub fn is_active(&self) -> bool {
         self.status == AssetStatus::Enabled
+    }
+
+    pub fn is_in_emergency_stop(&self) -> bool {
+        self.status == AssetStatus::EmergencyStop
     }
 
     /// Calculate yield fees: returns (net_amount, yield_fee)

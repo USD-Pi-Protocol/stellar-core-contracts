@@ -15,6 +15,7 @@ use crate::{
     },
 };
 use access_control::{impl_access_control_for, AccessControl};
+use stbl_core_interfaces::usst_token::UsstTokenClient;
 use stbl_core_types::{
     asset_definition::{AssetDefinition, AssetStatus, AssetType, ContractType, FEES_CONSTANT},
     decimal_converter::DecimalConverter,
@@ -231,6 +232,7 @@ impl StblRegisterTrait for StblRegister {
             contract_type: ContractType::from_code(contract_type),
             is_aggregated: agg_type,
             status: AssetStatus::Initialized,
+            decimals: 0,
             // the rest remains default/empty for now
             cut: 0,
             limit: 0,
@@ -258,7 +260,7 @@ impl StblRegisterTrait for StblRegister {
         env: Env,
         caller: Address,
         id: u64,
-        // contract_addr, issuance_addr, dist_addr, oracle,
+        // token_addr, issuance_addr, dist_addr, oracle,
         addresses: Vec<Address>,
         cut: u128,
         limit: u128,
@@ -317,27 +319,37 @@ impl StblRegisterTrait for StblRegister {
         if addresses.len() != 4 {
             panic_with_error!(&env, CustomContractError::InvalidAddressesArrayLength);
         }
-        let contract_addr: Address = addresses.get(0).clone().unwrap();
+        let token_addr: Address = addresses.get(0).clone().unwrap();
         let issuance_addr: Address = addresses.get(1).clone().unwrap();
         let dist_addr: Address = addresses.get(2).clone().unwrap();
         let oracle: Address = addresses.get(3).clone().unwrap();
 
         let self_addr: Address = env.current_contract_address();
-        if contract_addr == self_addr
+        if token_addr == self_addr
             || issuance_addr == self_addr
             || dist_addr == self_addr
             || oracle == self_addr
         {
             panic_with_error!(&env, CustomContractError::InvalidAddress);
         }
+        let min_deposit_amount = 1;
+        if min_deposit_amount >= limit {
+            panic_with_error!(&env, CustomContractError::InvalidLimitConfig);
+        }
 
-        asset.token = contract_addr;
+        if asset.asset_type == AssetType::ERC20 {
+            let token_client = UsstTokenClient::new(&env, &token_addr);
+            let decimals = token_client.decimals();
+            asset.decimals = decimals;
+        }
+        asset.token = token_addr;
         asset.issuer = issuance_addr;
         asset.reward_distributor = dist_addr;
         asset.oracle = oracle;
         asset.status = AssetStatus::Enabled;
         asset.cut = cut;
         asset.limit = limit;
+        asset.min_deposit_amount = min_deposit_amount;
         asset.deposit_fees = deposit_fee;
         asset.withdraw_fees = withdraw_fee;
         asset.yield_fees = yield_fee;
@@ -347,8 +359,7 @@ impl StblRegisterTrait for StblRegister {
         asset.additional_buffer = additional_bytes;
 
         set_asset(&env, &asset);
-        env.events()
-            .publish_event(&SetupAssetEvent { id: id, asset });
+        env.events().publish_event(&SetupAssetEvent { id, asset });
     }
 
     fn set_cut(env: Env, caller: Address, id: u64, cut: u128) {
@@ -386,6 +397,10 @@ impl StblRegisterTrait for StblRegister {
 
         if asset.status != AssetStatus::Enabled {
             panic_with_error!(&env, CustomContractError::AssetNotEnabled);
+        }
+
+        if limit == 0 || min_deposit_amount >= limit {
+            panic_with_error!(&env, CustomContractError::InvalidLimitConfig);
         }
 
         asset.limit = limit;

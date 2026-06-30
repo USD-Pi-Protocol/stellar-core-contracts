@@ -4,7 +4,7 @@ use soroban_sdk::{contracttype, panic_with_error, Address, Env};
 use stbl_core_types::utils::touch_instance;
 
 use crate::{
-    errors::CustomContractError,
+    errors::PauserError,
     events::{Paused, Unpaused},
 };
 pub(crate) mod errors;
@@ -35,7 +35,7 @@ impl Pauser {
             .get::<DataKey, bool>(&key)
             .is_some()
         {
-            panic_with_error!(env, CustomContractError::AlreadyInitialized);
+            panic_with_error!(env, PauserError::AlreadyInitialized);
         }
         env.storage().instance().set(&key, &false);
         touch_instance(&env);
@@ -86,7 +86,7 @@ impl Pauser {
     pub fn when_not_paused(env: &Env) {
         let is_paused: bool = Pauser::is_paused(env);
         if is_paused == true {
-            panic_with_error!(env, CustomContractError::Paused);
+            panic_with_error!(env, PauserError::Paused);
         }
     }
 
@@ -96,7 +96,7 @@ impl Pauser {
     pub fn when_paused(env: &Env) {
         let is_paused: bool = Pauser::is_paused(env);
         if is_paused == false {
-            panic_with_error!(env, CustomContractError::UnPaused);
+            panic_with_error!(env, PauserError::UnPaused);
         }
     }
 }

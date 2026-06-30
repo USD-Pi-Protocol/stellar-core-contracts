@@ -8,8 +8,7 @@ use crate::{
     errors::CustomContractError,
     events::{
         ContractUpgradedEvent, DepositAssetEvent, DepositEvent, EmergencyFundsWithdrawEvent,
-        FeesWithdrawnEvent, WithdrawAssetEvent, WithdrawAssetTreasuryEvent, WithdrawEvent,
-        YieldDistributedEvent,
+        FeesWithdrawnEvent, WithdrawAssetEvent, WithdrawEvent, YieldDistributedEvent,
     },
 };
 use stbl_core_interfaces::{
@@ -18,7 +17,9 @@ use stbl_core_interfaces::{
     yield_distributor::YieldDistributorClient, yld_token::YldTokenClient,
 };
 use stbl_core_types::{
-    asset_definition::{AssetDefinition, ContractType, VaultStruct, YLDMetadata, FEES_CONSTANT},
+    asset_definition::{
+        AssetDefinition, AssetType, ContractType, VaultStruct, YLDMetadata, FEES_CONSTANT,
+    },
     decimal_converter::DecimalConverter,
     utils::touch_instance,
     EMERGENCY_ROLE, SPLITTER_ROLE, UPGRADER_ROLE, YD_ROLE,
@@ -118,8 +119,11 @@ impl AssetIssuer {
         set_asset_id(&env, asset_id);
 
         let asset: AssetDefinition = Self::fetch_asset_data(&env);
-        if asset.contract_type != ContractType::LT && asset.contract_type != ContractType::PT {
+        if asset.contract_type != ContractType::PT {
             panic_with_error!(&env, CustomContractError::InvalidContractType);
+        }
+        if asset.asset_type != AssetType::ERC20 {
+            panic_with_error!(&env, CustomContractError::InvalidAsset);
         }
     }
 
@@ -185,16 +189,26 @@ impl AssetIssuer {
         let token = asset.token.clone();
         let token_client = UsstTokenClient::new(&env, &token);
 
-        let token_decimals = token_client.decimals();
+        let token_decimals = asset.decimals;
 
         let token_amount =
             DecimalConverter::convert_from_18_decimals(metadata.asset_value, token_decimals);
+
+        let balance_before = token_client.balance(&env.current_contract_address()) as u128;
+
         token_client.transfer_from(
             &env.current_contract_address(),
             &from,
             &env.current_contract_address(),
             &(DecimalConverter::convert_to_i128(&env, token_amount)),
         );
+
+        let balance_after = token_client.balance(&env.current_contract_address()) as u128;
+        let received = balance_after.saturating_sub(balance_before);
+        if received != token_amount {
+            panic_with_error!(&env, CustomContractError::IncorrectDepositAmount);
+        }
+
         // Calculate fee asset values
         let oracle_client = AssetOracleClient::new(&env, &asset.oracle);
 
@@ -262,7 +276,7 @@ impl AssetIssuer {
         // Transfer out
         let token = asset.token.clone();
         let token_client = UsstTokenClient::new(&env, &token);
-        let token_decimals = token_client.decimals();
+        let token_decimals = asset.decimals;
 
         let withdraw_amount =
             DecimalConverter::convert_from_18_decimals(withdraw_asset_value, token_decimals);
@@ -380,11 +394,6 @@ impl AssetIssuer {
         if yld_metadata.deposit_timestamp + yld_metadata.fees.yield_duration > now {
             panic_with_error!(&env, CustomContractError::YieldDurationNotReached);
         }
-        if asset.contract_type == ContractType::LT
-            && yld_metadata.deposit_timestamp + yld_metadata.fees.duration < now
-        {
-            panic_with_error!(&env, CustomContractError::WithdrawalDurationExceeded);
-        }
 
         // Claim rewards
         let dist = YieldDistributorClient::new(env, &asset.reward_distributor);
@@ -429,8 +438,7 @@ impl AssetIssuer {
         meta.is_disabled = false;
         meta.deposit_timestamp = env.ledger().timestamp();
 
-        let token_client = UsstTokenClient::new(env, &asset.token);
-        let token_decimals = token_client.decimals();
+        let token_decimals = asset.decimals;
         meta.asset_value = DecimalConverter::normalize_to_decimals_18(asset_value, token_decimals);
 
         // Snapshot fee struct from asset
@@ -449,10 +457,8 @@ impl AssetIssuer {
 
         // Fee calculations (like STBL_MetadataLib.calculateDepositFees)
         // All fee percentages are in FEES_CONSTANT (e.g., 1e9).
-        meta.deposit_fee_amount =
-            (meta.stable_value_gross * meta.fees.deposit_fee) / FEES_CONSTANT;
-        meta.haircut_amount =
-            (meta.stable_value_gross * meta.fees.hair_cut) / FEES_CONSTANT;
+        meta.deposit_fee_amount = (meta.stable_value_gross * meta.fees.deposit_fee) / FEES_CONSTANT;
+        meta.haircut_amount = (meta.stable_value_gross * meta.fees.hair_cut) / FEES_CONSTANT;
         meta.insurance_fee_amount =
             (meta.stable_value_gross * meta.fees.insurance_fee) / FEES_CONSTANT;
         meta.withdraw_fee_amount =
@@ -505,7 +511,7 @@ impl AssetIssuerTrait for AssetIssuer {
         let distributor_client = YieldDistributorClient::new(&env, &distributor);
 
         let token_client = UsstTokenClient::new(&env, &asset.token);
-        let token_decimals = token_client.decimals();
+        let token_decimals = asset.decimals;
 
         let decimal_adjusted_yield_asset_value =
             DecimalConverter::convert_from_18_decimals(yield_asset, token_decimals);
@@ -559,18 +565,13 @@ impl AssetIssuerTrait for AssetIssuer {
         }
 
         let token_client = UsstTokenClient::new(&env, &asset.token);
-        let token_decimals = token_client.decimals();
+        let token_decimals = asset.decimals;
 
         let decimal_adjusted_total_fees =
             DecimalConverter::convert_from_18_decimals(total_fees, token_decimals);
-        token_client.transfer(
-            &env.current_contract_address(),
-            &treasury,
-            &(DecimalConverter::convert_to_i128(&env, decimal_adjusted_total_fees)),
-        );
 
         env.events().publish_event(&FeesWithdrawnEvent {
-            treasury,
+            treasury: treasury.clone(),
             deposit_fees: vault.deposit_fees,
             withdraw_fees: vault.withdraw_fees,
             yield_fees: vault.yield_fees,
@@ -583,8 +584,12 @@ impl AssetIssuerTrait for AssetIssuer {
         vault.withdraw_fees = 0;
         vault.yield_fees = 0;
         vault.insurance_fees = 0;
-
         set_vault_data(&env, &vault);
+        token_client.transfer(
+            &env.current_contract_address(),
+            &treasury,
+            &(DecimalConverter::convert_to_i128(&env, decimal_adjusted_total_fees)),
+        );
     }
 
     fn modify_staking(
@@ -602,6 +607,24 @@ impl AssetIssuerTrait for AssetIssuer {
 
         assert_eq!(token_ids.len() == stakes.len(), true);
         assert_eq!(token_ids.len() == flags.len(), true);
+
+        // Value conservation: total stake being disabled (burned positions)
+        // must equal total stake being enabled (new positions). Prevents the splitter
+        // role from forging or destroying staking value during a split/merge.
+        let mut disabled_total: u128 = 0;
+        let mut enabled_total: u128 = 0;
+        for index in 0..token_ids.len() {
+            let flag: bool = flags.get(index).unwrap();
+            let stake: u128 = stakes.get(index).unwrap();
+            if flag {
+                enabled_total += stake;
+            } else {
+                disabled_total += stake;
+            }
+        }
+        if disabled_total != enabled_total {
+            panic_with_error!(&env, CustomContractError::StakingValueMismatch);
+        }
 
         for index in 0..token_ids.len() {
             let token_id: u32 = token_ids.get(index).unwrap();
@@ -639,8 +662,8 @@ impl AssetIssuerTrait for AssetIssuer {
         let asset_id = get_asset_id(&env);
         let asset: AssetDefinition = reg_client.fetch_asset_data(&asset_id).unwrap();
 
-        if asset.is_active() {
-            panic_with_error!(&env, CustomContractError::AssetIsActive);
+        if !asset.is_in_emergency_stop() {
+            panic_with_error!(&env, CustomContractError::AssetIsNotInEmergencyStop);
         }
         let vault: VaultStruct = get_vault_data(&env);
 
@@ -714,74 +737,6 @@ impl AssetIssuerTrait for AssetIssuer {
                 panic_with_error!(&env, CustomContractError::SlippageExceeded);
             }
         }
-    }
-
-    /// withdraw(tokenId, owner) – caller triggers withdraw for `_owner`
-    // pub fn withdraw_for(env: Env, caller: Address, token_id: u32, owner: Address) {
-    //     // Caller can be some authorized actor; ownership is still checked within.
-    //     let _ = caller;
-    //     Self::internal_withdraw(&env, token_id, owner);
-    // }
-
-    /// withdrawExpired(tokenId) – treasury-only
-    fn withdraw_expired(env: Env, caller: Address, token_id: u32) {
-        caller.require_auth();
-        let asset = Self::assert_setup_done(&env);
-        let registry = get_registry(&env);
-        let reg = StblRegisterClient::new(&env, &registry);
-
-        let treasury = reg.fetch_treasury();
-        if caller != treasury {
-            panic_with_error!(&env, CustomContractError::InvalidTreasury);
-        }
-        if asset.contract_type != ContractType::LT {
-            panic_with_error!(&env, CustomContractError::WithdrawExpiredNotAllowed);
-        }
-
-        let yld_addr = reg.fetch_yld_token();
-        let yld = YldTokenClient::new(&env, &yld_addr);
-
-        let is_nft_exists = yld.get_nft_data(&token_id);
-        if is_nft_exists.is_none() {
-            panic_with_error!(&env, CustomContractError::AssetNotFound);
-        }
-        let yld_metadata: YLDMetadata = is_nft_exists.unwrap();
-        if yld_metadata.asset_id != get_asset_id(&env) {
-            // STBL_Asset_InvalidAsset
-            panic_with_error!(&env, CustomContractError::InvalidAsset);
-        }
-
-        let now = env.ledger().timestamp();
-
-        // ensures protocol can only withdraw AFTER duration has passed
-        // Solidity: if (depositTimestamp + duration) >= now) revert
-        if yld_metadata.deposit_timestamp + yld_metadata.fees.duration >= now {
-            panic_with_error!(&env, CustomContractError::WithdrawalDurationNotReached);
-        }
-
-        let dist = YieldDistributorClient::new(&env, &asset.reward_distributor);
-
-        // If NFT is disabled, claim yield first
-        if yld_metadata.is_disabled {
-            dist.claim(&env.current_contract_address(), &(token_id as u64));
-        }
-
-        // Vault withdraw to treasury
-        Self::withdraw_erc20(&env, &asset, &treasury, &yld_metadata);
-
-        // Disable staking
-        let total_stake = yld_metadata.stable_value_net + yld_metadata.haircut_amount;
-        dist.disable_staking(
-            &env.current_contract_address(),
-            &(token_id as u64),
-            &total_stake,
-        );
-
-        env.events().publish_event(&WithdrawAssetTreasuryEvent {
-            treasury,
-            token_id,
-            yld_metadata,
-        });
     }
 }
 impl_access_control_for!(AssetIssuer);

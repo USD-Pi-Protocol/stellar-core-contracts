@@ -34,6 +34,12 @@ pub struct RewardClaimedEvent {
 
 #[derive(Clone)]
 #[contractevent]
+pub struct ExcessRewardsWithdrawnEvent {
+    pub amount: i128,
+}
+
+#[derive(Clone)]
+#[contractevent]
 pub struct ContractUpgradedEvent {
     pub new_impl: BytesN<32>,
 }

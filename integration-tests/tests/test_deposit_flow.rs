@@ -1,4 +1,5 @@
 use asset_issuer::{AssetIssuer, AssetIssuerClient};
+use asset_oracle::AssetOracleClient;
 use integration_tests::TestIntegratedSystem;
 use soroban_sdk::{
     testutils::{Ledger, LedgerInfo},
@@ -6,11 +7,8 @@ use soroban_sdk::{
 };
 
 use stbl_core_interfaces::{
-    oracle::{AssetOracleClient, ExternalOracleClient},
-    stbl_token::StblTokenClient,
-    usst_token::UsstTokenClient,
-    yield_distributor::YieldDistributorClient,
-    yld_token::YldTokenClient,
+    stbl_token::StblTokenClient, usst_token::UsstTokenClient,
+    yield_distributor::YieldDistributorClient, yld_token::YldTokenClient,
 };
 use stbl_core_types::asset_definition::{AssetStatus, FEES_CONSTANT};
 
@@ -46,9 +44,9 @@ fn test_deposit_asset() {
     assert_eq!(asset_id, 1);
 
     // --- Asset contracts ---
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, 1_000_000_000, 9, 2_592_000);
+    system.update_usdy_price(&rwa_oracle_client, 1000_000_000 as i128);
     let init_price_decimal: u32 = 9;
     let init_price_threshold: u64 = 60;
     let oracle = env.register(
@@ -62,6 +60,7 @@ fn test_deposit_asset() {
     );
     let oracle_client = AssetOracleClient::new(&env, &oracle);
     assert_eq!(oracle_client.is_enabled(), true);
+    oracle_client.setup_asset(&system.admin, &benji_token);
 
     let issuer = env.register(
         AssetIssuer,
@@ -321,9 +320,9 @@ fn test_asset_decimal_normalization() {
     assert_eq!(asset_id, 1);
 
     // --- Asset contracts ---
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, 1_000_000_000, 9, 2_592_000);
+    system.update_usdy_price(&rwa_oracle_client, 1000_000_000 as i128);
     let init_price_decimal: u32 = 9;
     let init_price_threshold: u64 = 60;
     let oracle = env.register(
@@ -337,6 +336,7 @@ fn test_asset_decimal_normalization() {
     );
     let oracle_client = AssetOracleClient::new(&env, &oracle);
     assert_eq!(oracle_client.is_enabled(), true);
+    oracle_client.setup_asset(&system.admin, &benji_token);
 
     let issuer = env.register(
         AssetIssuer,
@@ -376,7 +376,7 @@ fn test_asset_decimal_normalization() {
         ..system.env.ledger().get()
     });
     let price: u128 = 1000_000_000;
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
     let asset_issuer = AssetIssuerClient::new(env, &issuer);
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
@@ -456,7 +456,7 @@ fn test_asset_decimal_normalization() {
         ..system.env.ledger().get()
     });
 
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
     yld_nft_client.approve(
         &system.alice,
         &system.core,
@@ -496,9 +496,9 @@ fn test_fuzz_deposit_calls() {
     assert_eq!(asset_id, 1);
 
     // --- Asset contracts ---
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, 1_000_000_000, 9, 2_592_000);
+    system.update_usdy_price(&rwa_oracle_client, 1000_000_000 as i128);
     let init_price_decimal: u32 = 9;
     let init_price_threshold: u64 = 11000;
     let oracle = env.register(
@@ -512,6 +512,7 @@ fn test_fuzz_deposit_calls() {
     );
     let oracle_client = AssetOracleClient::new(&env, &oracle);
     assert_eq!(oracle_client.is_enabled(), true);
+    oracle_client.setup_asset(&system.admin, &benji_token);
 
     let issuer = env.register(
         AssetIssuer,
@@ -549,7 +550,7 @@ fn test_fuzz_deposit_calls() {
         ..system.env.ledger().get()
     });
     let price: u128 = 1000_000_000;
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
     let asset_issuer = AssetIssuerClient::new(env, &issuer);
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();
@@ -648,9 +649,9 @@ fn test_fuzz_deposit_calls_on_new_issuer() {
     assert_eq!(asset_id, 1);
 
     // --- Asset contracts ---
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1000_000_000);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, 1_000_000_000, 9, 2_592_000);
+    system.update_usdy_price(&rwa_oracle_client, 1000_000_000 as i128);
     let init_price_decimal: u32 = 9;
     let init_price_threshold: u64 = 11000;
     let oracle = env.register(
@@ -664,6 +665,7 @@ fn test_fuzz_deposit_calls_on_new_issuer() {
     );
     let oracle_client = AssetOracleClient::new(&env, &oracle);
     assert_eq!(oracle_client.is_enabled(), true);
+    oracle_client.setup_asset(&system.admin, &benji_token);
 
     let issuer = env.register(
         AssetIssuer,
@@ -701,7 +703,7 @@ fn test_fuzz_deposit_calls_on_new_issuer() {
         ..system.env.ledger().get()
     });
     let price: u128 = 1000_000_000;
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
     let asset_issuer = AssetIssuerClient::new(env, &issuer);
 
     let asset = register_client.fetch_asset_data(&asset_id).unwrap();

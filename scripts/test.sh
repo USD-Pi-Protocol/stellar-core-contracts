@@ -13,5 +13,6 @@ cargo test -p yld-splitter
 cargo test -p asset-issuer
 cargo test -p airdrop-asset-issuer
 cargo test -p asset-oracle
+cargo test -p usdy-rwa-oracle
 cargo test -p asset-yield-distributor
 cargo test -p integration-tests

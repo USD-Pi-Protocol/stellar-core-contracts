@@ -8,6 +8,7 @@ crate-type = ["rlib", "cdylib"]
 
 [dependencies]
 soroban-sdk             = { workspace = true }
+sep-40-oracle           = { workspace = true }
 access-control          = { workspace = true }
 stbl-core-interfaces    = { workspace = true }
 stbl-core-types         = { workspace = true }

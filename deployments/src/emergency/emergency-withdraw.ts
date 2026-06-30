@@ -148,7 +148,9 @@ async function main() {
     if (action === "emergency_withdraw") {
         const tokenId = Number(process.env.TOKEN_ID || "0");
         if (!tokenId || tokenId <= 0) {
-            throw new Error("Please set a valid TOKEN_ID environment variable for emergency_withdraw");
+            throw new Error(
+                "Please set a valid TOKEN_ID environment variable for emergency_withdraw"
+            );
         }
         console.log(`   Token ID       : ${tokenId}`);
 

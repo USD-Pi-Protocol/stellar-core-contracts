@@ -1,13 +1,17 @@
 [package]
-name = "rwa-oracle"
+name = "usdy-rwa-oracle"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [lib]
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
 soroban-sdk             = { workspace = true }
+sep-40-oracle           = { workspace = true }
+access-control          = { workspace = true }
+pauser                  = { workspace = true }
+stbl-core-types         = { workspace = true }
 
 [dev-dependencies]
 soroban-sdk             = { workspace = true, features = ["testutils"] }

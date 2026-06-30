@@ -10,6 +10,8 @@ pub trait ExternalRwaOracle {
 pub trait OracleTrait {
     fn version(env: Env) -> u64;
 
+    fn setup_asset(env: Env, caller: Address, asset_addr: Address);
+
     fn is_enabled(env: Env) -> bool;
 
     fn enable_oracle(env: Env, caller: Address);

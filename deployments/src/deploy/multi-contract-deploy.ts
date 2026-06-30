@@ -21,6 +21,7 @@ import { loadConfig } from "../config";
 import { fireblocksAdmin } from "../fireblocks/fireblocksClient";
 import { getSignerAddress } from "../fireblocks/getStellarAddress";
 import { TransactionOperation, TransferPeerPathType } from "@fireblocks/ts-sdk";
+import { checkWasmTtl, fetchWasmHash } from "../validation/fetchWasmInfo";
 
 interface DeploymentResult {
     contractName: string;
@@ -32,6 +33,8 @@ interface DeploymentResult {
     timestamp: string;
 }
 
+// in Seconds
+const WAIT_TIME = 60 * 60;
 async function sleep(ms: number) {
     return new Promise((r) => setTimeout(r, ms));
 }
@@ -141,7 +144,7 @@ class MultiContractDeployer {
 
         // ── Step 2: Wait for completion ───────────────────────────────────────
         console.log("\nStep 2: Waiting for confirmation...");
-        await this.waitForCompletion(txId, 600000);
+        await this.waitForCompletion(txId, WAIT_TIME * 1000);
 
         const res = await fireblocksAdmin.transactions.getTransaction({ txId: txId });
         const fbTx = res.data as any;
@@ -175,7 +178,7 @@ class MultiContractDeployer {
     async uploadWasm(wasmBuffer: Buffer): Promise<Buffer> {
         console.log("📤 Uploading WASM to network...");
 
-        let callerAddress = Address.fromString(await this.getPublicAddress());
+        let callerAddress = Address.fromString(this.getPublicAddress());
         const account = await this.server.getAccount(callerAddress.toString());
 
         const transaction = new TransactionBuilder(account, {
@@ -209,7 +212,7 @@ class MultiContractDeployer {
         let getResponse = await this.server.getTransaction(txnHash);
 
         let timeNow = new Date().getTime();
-        let waitTill = timeNow + 2 * 60 * 1000;
+        let waitTill = timeNow + WAIT_TIME * 1000;
         while (
             getResponse.status === rpc.Api.GetTransactionStatus.NOT_FOUND &&
             new Date().getTime() < waitTill
@@ -285,7 +288,7 @@ class MultiContractDeployer {
         let getResponse = await this.server.getTransaction(txnHash);
 
         let timeNow = new Date().getTime();
-        let waitTill = timeNow + 2 * 60 * 1000;
+        let waitTill = timeNow + WAIT_TIME * 1000;
         while (
             getResponse.status === rpc.Api.GetTransactionStatus.NOT_FOUND &&
             new Date().getTime() < waitTill
@@ -468,6 +471,27 @@ class MultiContractDeployer {
             console.log();
 
             return nativeResult;
+        } catch (error) {
+            console.error(`❌ Read failed:`, error);
+            throw error;
+        }
+    }
+
+    /**
+     * Fetch Wasm Code (main reusable function)
+     */
+    async readWasmCode(contractAddress: string): Promise<any> {
+        try {
+            console.log(`📖 Contract Wasm Information: ${contractAddress}`);
+
+            let washHash = await fetchWasmHash(this.server, contractAddress);
+
+            let wasmHashTtl = await checkWasmTtl(this.server, washHash);
+
+            console.log(`  WASM HASH: ${washHash}`);
+            console.log(`  ExpiresAt: ${wasmHashTtl.expiresAt}`);
+            console.log(`  daysLeft: ${wasmHashTtl.daysLeft}`);
+            console.log(`  Found: ${wasmHashTtl.found}\n`);
         } catch (error) {
             console.error(`❌ Read failed:`, error);
             throw error;

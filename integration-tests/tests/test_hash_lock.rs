@@ -4,8 +4,7 @@ use soroban_sdk::testutils::{Ledger, LedgerInfo};
 use soroban_sdk::{vec, Bytes, String, Vec};
 use stbl_core_interfaces::vault::VaultClient;
 use stbl_core_interfaces::{
-    oracle::ExternalOracleClient, stbl_token::StblTokenClient, usst_token::UsstTokenClient,
-    yld_token::YldTokenClient,
+    stbl_token::StblTokenClient, usst_token::UsstTokenClient, yld_token::YldTokenClient,
 };
 
 #[test]
@@ -24,9 +23,9 @@ fn test_dlt_holder_escapes_expiry_confiscation_using_fee_reserves() {
     let description = String::from_str(env, "Franklin OnChain U.S. Government Money Fund");
     let asset_id =
         register_client.add_asset(&system.admin, &asset_name, &description, &1, &4, &true);
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1_000_000_000);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, 1_000_000_000, 9, 2_592_000);
+    system.update_usdy_price(&rwa_oracle_client, 1_000_000_000 as i128);
     let oracle = env.register(
         asset_oracle::AssetOracle,
         (
@@ -36,6 +35,7 @@ fn test_dlt_holder_escapes_expiry_confiscation_using_fee_reserves() {
             &2_592_000u64,
         ),
     );
+    asset_oracle::AssetOracleClient::new(env, &oracle).setup_asset(&system.admin, &benji_token);
     let issuer = env.register(
         AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
@@ -100,7 +100,7 @@ fn test_dlt_holder_escapes_expiry_confiscation_using_fee_reserves() {
         timestamp: env.ledger().timestamp() + 5,
         ..env.ledger().get()
     });
-    rwa_oracle_client.set_price_data(&950_000_000);
+    system.update_usdy_price(&rwa_oracle_client, 950_000_000 as i128);
     // Correct fee-excluded solvency would fail:
     // collateral excluding the 200 fee tokens is worth 1,710, below 1,800 liabilities.
     let fee_excluded_balance_value = 1_710u128 * u128::pow(10, 18);
@@ -156,9 +156,9 @@ Fund",
     );
     let asset_id =
         register_client.add_asset(&system.admin, &asset_name, &description, &1, &4, &true);
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1_000_000_000);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, 1_000_000_000, 9, 2_592_000);
+    system.update_usdy_price(&rwa_oracle_client, 1_000_000_000 as i128);
     let oracle = env.register(
         asset_oracle::AssetOracle,
         (
@@ -168,6 +168,7 @@ Fund",
             &2_592_000u64,
         ),
     );
+    asset_oracle::AssetOracleClient::new(env, &oracle).setup_asset(&system.admin, &benji_token);
     let issuer = env.register(
         AssetIssuer,
         (system.admin.clone(), system.registry.clone(), asset_id),
@@ -223,7 +224,7 @@ Fund",
         timestamp: env.ledger().timestamp() + 5,
         ..env.ledger().get()
     });
-    rwa_oracle_client.set_price_data(&950_000_000);
+    system.update_usdy_price(&rwa_oracle_client, 950_000_000 as i128);
     let full_balance_value = 950u128 * u128::pow(10, 18);
     let fee_excluded_balance_value = 855u128 * u128::pow(10, 18);
     assert!(fee_excluded_balance_value < vault_after_deposit.deposit_value_usd);

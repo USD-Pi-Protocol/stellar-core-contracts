@@ -5,7 +5,7 @@ use soroban_sdk::{vec, Bytes, String, Vec};
 use stbl_core_interfaces::access_control::AccessControlClient;
 use stbl_core_interfaces::vault::VaultClient;
 use stbl_core_interfaces::{
-    oracle::ExternalOracleClient, stbl_token::StblTokenClient, usst_token::UsstTokenClient,
+    stbl_token::StblTokenClient, usst_token::UsstTokenClient,
     yield_distributor::YieldDistributorClient, yld_token::YldTokenClient,
 };
 use stbl_core_types::YD_ROLE;
@@ -38,15 +38,16 @@ fn test_dpt_deposit_yield_and_withdraw_flow() {
     // ======================================================
     // 2. Oracle
     // ======================================================
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, 1_000_000_000, 9, 2_592_000);
     let price: u128 = 1_000_000_000;
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
 
     let oracle = env.register(
         asset_oracle::AssetOracle,
         (system.admin.clone(), rwa_oracle.clone(), &9u32, &2592000u64),
     );
+    asset_oracle::AssetOracleClient::new(env, &oracle).setup_asset(&system.admin, &benji_token);
 
     // ======================================================
     // 3. Issuer / Vault / Distributor
@@ -261,15 +262,16 @@ fn test_dpt_deposit_yield_and_withdraw_flow_with_token_price_two() {
     // ======================================================
     // 2. Oracle
     // ======================================================
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
     let price: u128 = 2_000_000_000;
-    rwa_oracle_client.set_price_data(&price);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, price as i128, 9, 2_592_000);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
 
     let oracle = env.register(
         asset_oracle::AssetOracle,
         (system.admin.clone(), rwa_oracle.clone(), &9u32, &2592000u64),
     );
+    asset_oracle::AssetOracleClient::new(env, &oracle).setup_asset(&system.admin, &benji_token);
 
     // ======================================================
     // 3. Issuer / Vault / Distributor

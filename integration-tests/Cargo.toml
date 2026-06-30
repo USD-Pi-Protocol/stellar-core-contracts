@@ -23,5 +23,4 @@ airdrop-asset-issuer        = { workspace = true }
 asset-oracle                = { workspace = true }
 yld-splitter                = { workspace = true }
 asset-yield-distributor     = { workspace = true }
-
-rwa-oracle                  = { workspace = true }
+usdy-rwa-oracle             = { workspace = true }

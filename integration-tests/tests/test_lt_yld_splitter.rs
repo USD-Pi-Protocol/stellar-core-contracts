@@ -5,8 +5,8 @@ use soroban_sdk::{vec, Bytes, String, Vec};
 use stbl_core_interfaces::access_control::AccessControlClient;
 use stbl_core_interfaces::vault::VaultClient;
 use stbl_core_interfaces::{
-    oracle::ExternalOracleClient, stbl_token::StblTokenClient,
-    yield_distributor::YieldDistributorClient, yld_token::YldTokenClient,
+    stbl_token::StblTokenClient, yield_distributor::YieldDistributorClient,
+    yld_token::YldTokenClient,
 };
 use stbl_core_types::{MINTER_ROLE, SPLITTER_ROLE, YD_ROLE};
 use yld_splitter::{YldSplitter, YldSplitterClient};
@@ -39,14 +39,15 @@ fn test_lt_asset_yld_splitter_calls() {
     // ======================================================
     // 2. Oracle
     // ======================================================
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1_000_000_000);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, 1_000_000_000, 9, 2_592_000);
+    system.update_usdy_price(&rwa_oracle_client, 1_000_000_000 as i128);
 
     let oracle = env.register(
         asset_oracle::AssetOracle,
         (system.admin.clone(), rwa_oracle.clone(), &9u32, &60u64),
     );
+    asset_oracle::AssetOracleClient::new(env, &oracle).setup_asset(&system.admin, &benji_token);
 
     // ======================================================
     // 3. Issuer / YLD Splitter / Distributor
@@ -153,7 +154,7 @@ fn test_lt_asset_yld_splitter_calls() {
             ..system.env.ledger().get()
         });
         price += price / 100;
-        rwa_oracle_client.set_price_data(&price);
+        system.update_usdy_price(&rwa_oracle_client, price as i128);
         asset_vault_client.distribute_yield(&system.treasury);
     }
 
@@ -357,14 +358,15 @@ fn test_fake_lt_asset_yld_splitter_calls() {
     // ======================================================
     // 2. Oracle
     // ======================================================
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-    rwa_oracle_client.set_price_data(&1_000_000_000);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, 1_000_000_000, 9, 2_592_000);
+    system.update_usdy_price(&rwa_oracle_client, 1_000_000_000 as i128);
 
     let oracle = env.register(
         asset_oracle::AssetOracle,
         (system.admin.clone(), rwa_oracle.clone(), &9u32, &60u64),
     );
+    asset_oracle::AssetOracleClient::new(env, &oracle).setup_asset(&system.admin, &benji_token);
 
     // ======================================================
     // 3. Issuer / YLD Splitter / Distributor
@@ -471,7 +473,7 @@ fn test_fake_lt_asset_yld_splitter_calls() {
             ..system.env.ledger().get()
         });
         price += price / 100;
-        rwa_oracle_client.set_price_data(&price);
+        system.update_usdy_price(&rwa_oracle_client, price as i128);
         asset_vault_client.distribute_yield(&system.treasury);
     }
 

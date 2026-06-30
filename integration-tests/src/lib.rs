@@ -6,12 +6,12 @@ pub const UNAUTHORIZED_USER: &str = "GDFRU4RUDYDHREKKPVQ7YFQ7PB5RZC3I2K2NMHF4NXD
 
 use soroban_sdk::{vec, Address, Bytes, Env, String, Vec};
 
+use asset_oracle::AssetOracleClient;
 use register::StblRegisterClient;
 use stbl_core::StblCore;
-use stbl_core_interfaces::{
-    access_control::AccessControlClient, oracle::ExternalOracleClient, stbl_token::StblTokenClient,
-};
-use stbl_core_types::{ISSUER_ROLE, MINTER_ROLE};
+use stbl_core_interfaces::{access_control::AccessControlClient, stbl_token::StblTokenClient};
+use stbl_core_types::{EXECUTOR_ROLE, ISSUER_ROLE, MINTER_ROLE};
+use usdy_rwa_oracle::UsdyOracleClient;
 
 // ── Soroban Mainnet limits (Protocol 22) ─────────────────────────────────────
 const MAINNET_CPU: u64 = 100_000_000;
@@ -135,11 +135,14 @@ impl TestIntegratedSystem {
         assert_eq!(asset_id, 1);
 
         // --- Asset contracts ---
-        let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-        let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
-        rwa_oracle_client.set_price_data(&1000_000_000);
         let init_price_decimal: u32 = 9;
         let init_price_threshold: u64 = 60;
+        let (rwa_oracle, _) = self.deploy_usdy_oracle(
+            &token,
+            1000_000_000,
+            init_price_decimal,
+            init_price_threshold,
+        );
         let oracle = env.register(
             asset_oracle::AssetOracle,
             (
@@ -149,6 +152,8 @@ impl TestIntegratedSystem {
                 &init_price_threshold,
             ),
         );
+        let oracle_client = AssetOracleClient::new(env, &oracle);
+        oracle_client.setup_asset(&system.admin, &token);
 
         let issuer = env.register(
             asset_issuer::AssetIssuer,
@@ -238,5 +243,42 @@ impl TestIntegratedSystem {
         let token_client = AccessControlClient::new(env, yld_address);
 
         token_client.grant_role(&admin, issuer, &String::from_str(env, ISSUER_ROLE));
+    }
+
+    pub fn deploy_usdy_oracle(
+        &self,
+        asset_addr: &Address,
+        initial_price: i128,
+        decimals: u32,
+        max_age_seconds: u64,
+    ) -> (Address, UsdyOracleClient) {
+        let env = &self.env;
+        let usdy_max_age = if max_age_seconds > 1_209_600 {
+            1_209_600
+        } else {
+            max_age_seconds
+        };
+        let oracle = env.register(
+            usdy_rwa_oracle::UsdyOracle,
+            (
+                self.admin.clone(),
+                asset_addr.clone(),
+                initial_price,
+                500u32,
+                usdy_max_age,
+                decimals,
+            ),
+        );
+        let oracle_client = UsdyOracleClient::new(env, &oracle);
+        oracle_client.grant_role(
+            &self.admin,
+            &self.admin,
+            &String::from_str(env, EXECUTOR_ROLE),
+        );
+        (oracle, oracle_client)
+    }
+
+    pub fn update_usdy_price(&self, oracle_client: &UsdyOracleClient, price: i128) {
+        oracle_client.update_price(&self.admin, &price);
     }
 }

@@ -1,12 +1,10 @@
 use asset_issuer::{AssetIssuer, AssetIssuerClient};
+use asset_oracle::AssetOracleClient;
 use integration_tests::TestIntegratedSystem;
 use soroban_sdk::testutils::{Ledger, LedgerInfo};
 use soroban_sdk::{vec, Address, Bytes, String, Vec};
 use stbl_core_interfaces::{
-    oracle::{AssetOracleClient, ExternalOracleClient},
-    stbl_token::StblTokenClient,
-    usst_token::UsstTokenClient,
-    yld_token::YldTokenClient,
+    stbl_token::StblTokenClient, usst_token::UsstTokenClient, yld_token::YldTokenClient,
 };
 use stbl_core_types::asset_definition::{AssetDefinition, AssetStatus};
 
@@ -51,10 +49,10 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
     assert_eq!(asset_id, 1);
 
     // --- Asset contracts ---
-    let rwa_oracle = env.register(rwa_oracle::RwaOracle, (system.admin.clone(),));
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle);
+    let (rwa_oracle, rwa_oracle_client) =
+        system.deploy_usdy_oracle(&benji_token, 1_000_000_000, 9, 2_592_000);
     let price: u128 = 1000_000_000;
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
     let init_price_decimal: u32 = 9;
     let init_price_threshold: u64 = 60;
     let oracle = env.register(
@@ -68,6 +66,7 @@ fn run_setup_till_first_deposit(contract_type: u32) -> (TestIntegratedSystem, Ad
     );
     let oracle_client = AssetOracleClient::new(&env, &oracle);
     assert_eq!(oracle_client.is_enabled(), true);
+    oracle_client.setup_asset(&system.admin, &benji_token);
 
     let issuer = env.register(
         AssetIssuer,
@@ -157,7 +156,7 @@ fn test_withdraw_pt_asset() {
     let asset_definition: AssetDefinition = register_client.fetch_asset_data(&asset_id).unwrap();
     let oracle_client = AssetOracleClient::new(&env, &asset_definition.oracle);
     let rwa_oracle_addr: Address = oracle_client.get_rwa_oracle();
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle_addr);
+    let rwa_oracle_client = usdy_rwa_oracle::UsdyOracleClient::new(env, &rwa_oracle_addr);
     let benji_token_client = StblTokenClient::new(env, &asset_definition.token);
     let yld_nft_client = YldTokenClient::new(env, &system.yld);
     let usst_token_client = UsstTokenClient::new(env, &system.usst);
@@ -175,7 +174,7 @@ fn test_withdraw_pt_asset() {
         timestamp: env.ledger().timestamp() + DAY,
         ..system.env.ledger().get()
     });
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
     benji_token_client.approve(
         &system.alice,
         &issuer,
@@ -204,7 +203,7 @@ fn test_withdraw_pt_asset() {
         timestamp: env.ledger().timestamp() + DAY,
         ..system.env.ledger().get()
     });
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
     benji_token_client.approve(
         &system.alice,
         &issuer,
@@ -269,7 +268,7 @@ fn test_withdraw_pt_asset() {
         );
     }
 
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
     yld_nft_client.approve(
         &system.alice,
         &system.core,
@@ -318,7 +317,7 @@ fn test_withdraw_pt_asset() {
         );
     }
 
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
     yld_nft_client.approve(
         &system.alice,
         &system.core,
@@ -333,7 +332,7 @@ fn test_withdraw_pt_asset() {
     );
     asset_issuer.withdraw(&system.alice, &second_deposit_id, &None);
 
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
     yld_nft_client.approve(
         &system.alice,
         &system.core,
@@ -367,7 +366,7 @@ fn test_withdraw_asset_before_yield_duration() {
     let asset_definition: AssetDefinition = register_client.fetch_asset_data(&asset_id).unwrap();
     let oracle_client = AssetOracleClient::new(&env, &asset_definition.oracle);
     let rwa_oracle_addr: Address = oracle_client.get_rwa_oracle();
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle_addr);
+    let rwa_oracle_client = usdy_rwa_oracle::UsdyOracleClient::new(env, &rwa_oracle_addr);
     let yld_nft_client = YldTokenClient::new(env, &system.yld);
     let usst_token_client = UsstTokenClient::new(env, &system.usst);
     let price: u128 = 1000_000_000;
@@ -382,7 +381,7 @@ fn test_withdraw_asset_before_yield_duration() {
         );
     }
 
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
     yld_nft_client.approve(
         &system.alice,
         &system.core,
@@ -410,7 +409,7 @@ fn test_withdraw_pt_asset_with_slippage_exceeded() {
     let asset_definition: AssetDefinition = register_client.fetch_asset_data(&asset_id).unwrap();
     let oracle_client = AssetOracleClient::new(&env, &asset_definition.oracle);
     let rwa_oracle_addr: Address = oracle_client.get_rwa_oracle();
-    let rwa_oracle_client = ExternalOracleClient::new(env, &rwa_oracle_addr);
+    let rwa_oracle_client = usdy_rwa_oracle::UsdyOracleClient::new(env, &rwa_oracle_addr);
     let yld_nft_client = YldTokenClient::new(env, &system.yld);
     let usst_token_client = UsstTokenClient::new(env, &system.usst);
     let price: u128 = 1000_000_000;
@@ -423,7 +422,7 @@ fn test_withdraw_pt_asset_with_slippage_exceeded() {
         ..system.env.ledger().get()
     });
 
-    rwa_oracle_client.set_price_data(&price);
+    system.update_usdy_price(&rwa_oracle_client, price as i128);
     yld_nft_client.approve(
         &system.alice,
         &system.core,

@@ -10,7 +10,8 @@ test_snapshots
 .rustc_info.json
 
 release
-Cargo.lock
+# Commenting Cargo.lock Due to Version mismatch in stellar dependencies
+#Cargo.lock
 wasm32v1-none
 .idea
 .noai

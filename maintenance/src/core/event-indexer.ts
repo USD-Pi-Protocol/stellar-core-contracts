@@ -11,22 +11,28 @@ export async function indexEvents(config: Config, repo: Repository, fromLedger?:
     const server = new rpc.Server(config.rpcUrl);
     let startOverride = fromLedger;
     do {
-        const streams = await repo.ensureEventStreamAssignments(config.network);
-        if (!streams.length) throw new Error("No protocol contracts are indexed. Run `indexer discover` first.");
-        let madeProgress = false;
-        for (const stream of streams) {
-            madeProgress = await processStreamPage(config, repo, server, stream, startOverride) || madeProgress;
-        }
-        startOverride = undefined;
-        for (const backfill of await repo.listPendingEventBackfills(config.network)) {
-            madeProgress = await processBackfillPage(config, repo, server, backfill) || madeProgress;
-        }
-        if (!continuous && !madeProgress) return;
-        if (continuous && madeProgress) {
-            log("event_indexer_fast_forwarding", { reason: "Indexer is behind, skipping sleep delay to catch up" });
-        }
-        if (continuous && !madeProgress) {
-            log("event_indexer_sleeping", { seconds: 5, reason: "Caught up to live network. Waiting for new events." });
+        try {
+            const streams = await repo.ensureEventStreamAssignments(config.network);
+            if (!streams.length) throw new Error("No protocol contracts are indexed. Run `indexer discover` first.");
+            let madeProgress = false;
+            for (const stream of streams) {
+                madeProgress = await processStreamPage(config, repo, server, stream, startOverride) || madeProgress;
+            }
+            startOverride = undefined;
+            for (const backfill of await repo.listPendingEventBackfills(config.network)) {
+                madeProgress = await processBackfillPage(config, repo, server, backfill) || madeProgress;
+            }
+            if (!continuous && !madeProgress) return;
+            if (continuous && madeProgress) {
+                log("event_indexer_fast_forwarding", { reason: "Indexer is behind, skipping sleep delay to catch up" });
+            }
+            if (continuous && !madeProgress) {
+                log("event_indexer_sleeping", { seconds: 5, reason: "Caught up to live network. Waiting for new events." });
+                await sleep(5000);
+            }
+        } catch (error) {
+            if (!continuous) throw error;
+            logError("event_indexer_loop_error", { error: error instanceof Error ? error.message : String(error) });
             await sleep(5000);
         }
     } while (true);
@@ -65,7 +71,7 @@ async function processStreamPage(
             return true;
         }
         logError("event_indexer_stream_error", { stream: streamName, error: error instanceof Error ? error.message : String(error) });
-        throw error;
+        return false;
     }
 }
 

@@ -46,6 +46,8 @@ export class Repository {
 	constructor(databaseUrl: string) {
 		this.pool = new Pool({
 			connectionString: databaseUrl,
+			keepAlive: true,
+			keepAliveInitialDelayMillis: 10000,
 			ssl: {
 				rejectUnauthorized: false, // for self-signed certs
 				// rejectUnauthorized: true  // for production with proper cert
@@ -713,9 +715,9 @@ export class Repository {
 		);
 		return result.rows[0]
 			? {
-					ledger: Number(result.rows[0].ledger),
-					cursor: result.rows[0].cursor,
-				}
+				ledger: Number(result.rows[0].ledger),
+				cursor: result.rows[0].cursor,
+			}
 			: null;
 	}
 

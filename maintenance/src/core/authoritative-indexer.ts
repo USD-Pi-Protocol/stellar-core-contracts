@@ -12,8 +12,8 @@ export async function ingestLedgers(config: Config, repo: Repository, fromLedger
     if (!next) throw new Error("No ledger start configured. Pass --from-ledger or set LEDGER_START.");
     if (!fromLedger && coverage.lastProcessedLedger) next++;
 
-    try {
-        do {
+    do {
+        try {
             if (continuous) {
                 const latest = (await server.getLatestLedger()).sequence;
                 if (next > latest) {
@@ -44,12 +44,14 @@ export async function ingestLedgers(config: Config, repo: Repository, fromLedger
                 next++;
             }
             if (!continuous && next > response.latestLedger) return;
-        } while (true);
-    } catch (error: any) {
-        logError("ledger_indexer_error", error);
-        await repo.recordIngestionFailure(config.network, errorMessage(error));
-        throw error;
-    }
+        } catch (error: any) {
+            logError("ledger_indexer_error", error);
+            await repo.recordIngestionFailure(config.network, errorMessage(error));
+            if (!continuous) throw error;
+            log("ledger_indexer_recovering", { seconds: 5, reason: "Waiting after ingestion error before retrying" });
+            await sleep(5000);
+        }
+    } while (true);
 }
 
 export async function ingestLedger(

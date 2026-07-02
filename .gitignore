@@ -16,3 +16,5 @@ wasm32v1-none
 .idea
 .noai
 .DS_Store
+node_modules
+*.env

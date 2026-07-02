@@ -23,7 +23,14 @@ export function logError(event: string, error: unknown): void {
 
 export function errorMessage(error: unknown): string {
 	if (typeof error === "string") return error;
-	if (error instanceof Error) return errorMessage(error.message);
+	if (error instanceof AggregateError) {
+		const inner = error.errors
+			?.map((e: unknown) => errorMessage(e))
+			.filter(Boolean)
+			.join("; ");
+		return inner || error.message || "AggregateError";
+	}
+	if (error instanceof Error) return error.message || error.constructor.name;
 	try {
 		return JSON.stringify(error, bigintReplacer);
 	} catch (_) {

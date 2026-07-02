@@ -1,5 +1,6 @@
 import fs from "fs";
 import { Address, rpc, scValToNative } from "@stellar/stellar-sdk";
+import { log, errorMessage } from "./log";
 import { Config } from "../config/config";
 import { Repository } from "../db/db";
 import { instanceKey, keyXdr, wasmKey } from "./ledger-keys";
@@ -41,8 +42,19 @@ export async function discoverConfiguredContracts(
 			ledgerKeyXdr: keyXdr(instance),
 			provenance: "discovery",
 		});
-		const response = await server.getLedgerEntries(instance);
-		const entry = response.entries[0];
+		let entry:
+			| Awaited<ReturnType<typeof server.getLedgerEntries>>["entries"][0]
+			| undefined;
+		try {
+			const response = await server.getLedgerEntries(instance);
+			entry = response.entries[0];
+		} catch (error) {
+			log("contract_discovery_entry_error", {
+				contractId,
+				name,
+				error: errorMessage(error),
+			});
+		}
 		if (entry) {
 			const executable = entry.val
 				.contractData()

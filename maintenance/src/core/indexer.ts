@@ -16,11 +16,7 @@ async function main() {
 	try {
 		await repo.migrate();
 		log("contract_discovery_completed", {
-			contracts: await discoverConfiguredContracts(
-				config,
-				repo,
-				new rpc.Server(config.rpcUrl),
-			),
+			contracts: await retryDiscovery(config, repo),
 		});
 		if (command === "backfill")
 			await indexEvents(
@@ -33,6 +29,28 @@ async function main() {
 			await indexEvents(config, repo, undefined, true);
 	} finally {
 		await repo.close();
+	}
+}
+
+async function retryDiscovery(
+	config: ReturnType<typeof loadConfig>,
+	repo: Repository,
+): Promise<number> {
+	for (let attempt = 1; ; attempt++) {
+		try {
+			return await discoverConfiguredContracts(
+				config,
+				repo,
+				new rpc.Server(config.rpcUrl),
+			);
+		} catch (error) {
+			if (attempt >= 5) throw error;
+			log("contract_discovery_retrying", {
+				attempt,
+				error: error instanceof Error ? error.message : String(error),
+			});
+			await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+		}
 	}
 }
 function argument(name: string): string {

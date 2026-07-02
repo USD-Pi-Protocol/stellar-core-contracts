@@ -715,9 +715,9 @@ export class Repository {
 		);
 		return result.rows[0]
 			? {
-				ledger: Number(result.rows[0].ledger),
-				cursor: result.rows[0].cursor,
-			}
+					ledger: Number(result.rows[0].ledger),
+					cursor: result.rows[0].cursor,
+				}
 			: null;
 	}
 

@@ -9,6 +9,8 @@ interface DeploymentConfig {
     network: "testnet" | "mainnet" | "futurenet";
     rpcUrl?: string;
     deployerSecretKey: string;
+    /** Required when deployerSecretKey is "readonly" */
+    readonlyAddress?: string;
     tag: string;
     deploymentsFilePath?: string;
 }

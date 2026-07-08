@@ -112,16 +112,16 @@ Fill these in `.env` before running:
 
 | Variable                 | Description                                                                                                                                                       | Example                                       |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `ASSET_ID`               | Leave empty to create new asset; set to existing ID to resume                                                                                                     | ``or`1`                                       |
+| `ASSET_ID`               | Leave empty to create new asset; set to existing ID to resume                                                                                                     | `` or `1`                                     |
 | `ASSET_NAME`             | Human-readable name                                                                                                                                               | `BenJi`                                       |
 | `ASSET_DESCRIPTION`      | Short description                                                                                                                                                 | `Franklin OnChain U.S. Government Money Fund` |
 | `ASSET_TYPE`             | Asset type integer (see contract enum)                                                                                                                            | `1`                                           |
 | `CONTRACT_TYPE`          | Contract type integer (LT=1, PT=2, DLT=3, DPT=4)                                                                                                                  | `1`                                           |
-| `TOKEN_ADDRESS`          | Address of the real, already-deployed collateral token — set this in production; leave empty only for dev/testnet runs where a throwaway token should be deployed | ``or`CXXX...`                                 |
+| `TOKEN_ADDRESS`          | Address of the real, already-deployed collateral token — set this in production; leave empty only for dev/testnet runs where a throwaway token should be deployed | `` or `CXXX...`                               |
 | `TOKEN_NAME`             | Collateral token name (only used if `TOKEN_ADDRESS` is empty)                                                                                                     | `Benji`                                       |
 | `TOKEN_SYMBOL`           | Collateral token symbol (only used if `TOKEN_ADDRESS` is empty)                                                                                                   | `BENJI`                                       |
 | `TOKEN_DECIMALS`         | Token decimal places (only used if `TOKEN_ADDRESS` is empty)                                                                                                      | `6`                                           |
-| `ORACLE_ADDRESS`         | Address of an already-deployed oracle to reuse (e.g. another asset tracking the same price feed) — leave empty to deploy a new USDY Oracle                        | ``or`CXXX...`                                 |
+| `ORACLE_ADDRESS`         | Address of an already-deployed oracle to reuse (e.g. another asset tracking the same price feed) — leave empty to deploy a new USDY Oracle                        | `` or `CXXX...`                               |
 | `USDY_MAX_DEVIATION_BPS` | Max allowed price move per update, basis points (only used for a fresh USDY Oracle deploy; contract hard-caps at `500`)                                           | `500`                                         |
 | `USDY_MAX_AGE_SECONDS`   | Max price age before the USDY Oracle itself reports stale (only used for a fresh deploy; contract hard-caps at `1209600`, i.e. 14 days)                           | `604800`                                      |
 | `ORACLE_PRICE_DECIMALS`  | Decimal places in oracle price feed — must match the resolved oracle's own `decimals()`                                                                           | `9`                                           |
@@ -149,21 +149,21 @@ Every deployed contract is saved automatically:
 
 ```json
 {
-  "deployments": {
-    "v0.1.1": {
-      "testnet": {
-        "UsstToken": {
-          "address": "CXXX...",
-          "wasmCodeHash": "abc123...",
-          "caller": "GXXX...",
-          "lastUpdatedAt": "2025-01-01T00:00:00.000Z"
-        },
-        "YldToken": { ... },
-        "RegisterContract": { ... },
-        "CoreContract": { ... }
-      }
+    "deployments": {
+        "v0.1.1": {
+            "testnet": {
+                "UsstToken": {
+                    "address": "CXXX...",
+                    "wasmCodeHash": "abc123...",
+                    "caller": "GXXX...",
+                    "lastUpdatedAt": "2025-01-01T00:00:00.000Z"
+                },
+                "YldToken": {},
+                "RegisterContract": {},
+                "CoreContract": {}
+            }
+        }
     }
-  }
 }
 ```
 
@@ -275,8 +275,11 @@ Fireblocks scripts require `FIREBLOCKS_API_KEY`, `FIREBLOCKS_SECRET_KEY_PATH`, a
 7.  Fill asset variables in .env
 8.  npx ts-node src/deploy/asset_deployer.ts          # deploy asset
 9.  Grant ISSUER_ROLE on YLD Token → Asset Issuer address (grant-role.ts)
-10. Validate asset config via fetch_asset_data
-11. Repeat steps 7-10 for each additional asset
+10
+```
+
+. Validate asset config via fetch_asset_data 11. Repeat steps 7-10 for each additional asset
+
 ```
 
 See `../STBL_Deployment_Runbook.md` for the full key management and role handover procedure.
@@ -288,10 +291,11 @@ See `../STBL_Deployment_Runbook.md` for the full key management and role handove
 Full list of supported `.env` variables — copy from `.env.example`:
 
 ```
-SOURCE_SECRET=            # Deployer Stellar secret key
-BOB_SECRET=               # Secondary test key
+
+SOURCE_SECRET= # Deployer Stellar secret key
+BOB_SECRET= # Secondary test key
 BASE_PATH=../wasm32v1-none/release/
-NETWORK=testnet           # testnet | mainnet
+NETWORK=testnet # testnet | mainnet
 DEPLOYMENT_FILE_PATH=./deployments.json
 DEPLOYMENT_BACKUP_FILE=./deployments-backup.json
 TAG=v0.1.1
@@ -299,6 +303,7 @@ TAG=v0.1.1
 YLD_BASE_URI=https://stbl-yld-uri.com/
 
 # Asset config
+
 ASSET_ID=
 ASSET_NAME=
 ASSET_DESCRIPTION=
@@ -306,15 +311,20 @@ ASSET_TYPE=
 CONTRACT_TYPE=
 
 # Collateral token — set TOKEN_ADDRESS to reuse the real, already-deployed
+
 # collateral asset (we never deploy it ourselves); leave empty only for
+
 # dev/testnet to deploy a throwaway token from the fields below
+
 TOKEN_ADDRESS=
 TOKEN_NAME=
 TOKEN_SYMBOL=
 TOKEN_DECIMALS=
 
 # Oracle — set ORACLE_ADDRESS to reuse an oracle already deployed for this
+
 # RWA price feed; leave empty to deploy a new USDY Oracle from the fields below
+
 ORACLE_ADDRESS=
 ORACLE_PRICE_DECIMALS=
 ORACLE_PRICE_THRESHOLD=
@@ -323,18 +333,21 @@ USDY_MAX_DEVIATION_BPS=500
 USDY_MAX_AGE_SECONDS=604800
 
 # Fees (basis points ÷ 10,000)
+
 DEPOSIT_FEE=
 WITHDRAW_FEE=
 INSURANCE_FEE=
 YIELD_FEE=
 
 # Asset parameters
+
 HAIR_CUT=
 LIMIT=
 DURATION=
 YIELD_DURATION=
 
 # Airtable (optional sync)
+
 AIRTABLE_API_KEY=
 AIRTABLE_BASE_ID=
 AIRTABLE_CONTRACTS_TABLE_ID=
@@ -342,6 +355,7 @@ AIRTABLE_TABLE_NAME=
 AIRTABLE_ASSET_TABLE_ID=
 
 # Fireblocks
+
 FIREBLOCKS_API_KEY=
 FIREBLOCKS_SECRET_KEY_PATH=
 FIREBLOCKS_SIGNER_API_KEY=
@@ -349,4 +363,249 @@ FIREBLOCKS_SIGNER_SECRET_KEY_PATH=
 FIREBLOCKS_ADMIN_API_KEY=
 FIREBLOCKS_ADMIN_SECRET_KEY_PATH=
 FIREBLOCKS_BASE_PATH=
+
+````
+
+---
+
+---
+
+# CLI Guide
+
+All scripts are also available through a single CLI entry point using Bun.
+
+## Setup
+
+```sh
+bun install
+````
+
+## Usage
+
+```sh
+bun run cli <group> <command> [flags]
+```
+
+Run `--help` at any level:
+
+```sh
+bun run cli --help
+bun run cli deploy --help
+bun run cli deploy asset --help
+```
+
+### Groups
+
+| Group            | What it covers                                                            |
+| ---------------- | ------------------------------------------------------------------------- |
+| `deploy`         | Deploy core contracts, asset stacks, upgrader, upgrade existing contracts |
+| `access-control` | Grant, revoke, and check roles                                            |
+| `execution`      | Distribute yield, withdraw fees, withdraw positions, mint tokens          |
+| `emergency`      | Pause/unpause, disable/enable assets, emergency stop, emergency withdraw  |
+| `query`          | Read on-chain state — no wallet required                                  |
+
+## Additional env vars for the CLI
+
+| Variable         | Default          | Description                                                  |
+| ---------------- | ---------------- | ------------------------------------------------------------ |
+| `SOURCE_ACCOUNT` | Network fallback | Public key for readonly queries — `SOURCE_SECRET` not needed |
+
+> **Query commands do not require `SOURCE_SECRET`.** They use a public key for RPC simulation only.
+
+## Mainnet contract addresses
+
+Defined in `mainnet.deployments.json`. Also present in `deployments.json` under tag `mainnet`.
+
+### Core
+
+| Contract | Address                                                    |
+| -------- | ---------------------------------------------------------- |
+| USST     | `CBZ4DCE7PYMUTOAKKUTRSUPT3FJFVOWCSKWUM5A72D6SAVMUJE5JN2PJ` |
+| YLD      | `CA7AG25C72ZNHBKYJEGZ4GDZJO3A5OH4CT7ICBN6SE3HS43W4E4S4AGO` |
+| Register | `CBFFLSKTIQIHFJTVEFZ2NF2ZNF2IPXUDOPUGLC4PUPMRUAFPABTSBRAJ` |
+| Core     | `CBPPOZ56UGLPIF6TGJZUA6LM7OEWQUVMX2SGAV3ZT5EOXRGSXR3CKQM7` |
+
+### Asset 1 — USDY (Ondo U.S. Dollar Yield)
+
+| Contract          | Address                                                    |
+| ----------------- | ---------------------------------------------------------- |
+| Issuer            | `CD2HWOVQFUABQEMEI3X4AT2GJUWRRYYBT76O3NWJY5BHCJ3MOLZA35VC` |
+| RWA Oracle        | `CAFLYLGCR6PSG2OR2O7GIQSXTMYIX4SM575EDIZA5HCNNVCCLYJSDXO7` |
+| Oracle            | `CA2MXWMZPB2G5HHKPN47L4JI7IYWBFXZ66L4OO2EMXD3W2MKCMF6AVNM` |
+| Yield Distributor | `CATOPAHXKSGLQ4RL37AP2I5SNPCAQ6Q5XMTHD5WQF27CUDHRYGBQV6FD` |
+
+## Common commands
+
+### Query on-chain state (no wallet needed)
+
+```sh
+NETWORK=mainnet TAG=mainnet bun run cli query registry-info
+```
+
+### Grant a role
+
+```sh
+NETWORK=mainnet TAG=mainnet \
+  bun run cli access-control grant-role \
+  -c RegisterContract \
+  -r REGISTER_ROLE
+
+# To a specific address
+bun run cli access-control grant-role \
+  -c UsstToken YldToken \
+  -r MINTER_ROLE \
+  -a GABCD...
+```
+
+### Revoke a role
+
+```sh
+bun run cli access-control revoke-role \
+  -c UsstToken \
+  -r MINTER_ROLE \
+  -a GABCD...
+```
+
+### Check roles
+
+```sh
+bun run cli access-control has-role \
+  -c CoreContract RegisterContract \
+  -r DEFAULT_ADMIN_ROLE MINTER_ROLE
+```
+
+### Distribute yield
+
+```sh
+NETWORK=mainnet TAG=mainnet \
+  bun run cli execution distribute-yield \
+  -i 1 \
+  -m 1000000000
+```
+
+### Withdraw fees
+
+```sh
+# All issuers
+NETWORK=mainnet TAG=mainnet bun run cli execution withdraw-fees
+
+# Single asset
+bun run cli execution withdraw-fees -i 1
+```
+
+### Pause / unpause
+
+```sh
+NETWORK=mainnet TAG=mainnet bun run cli emergency pause
+NETWORK=mainnet TAG=mainnet bun run cli emergency unpause
+```
+
+### Disable / enable an asset
+
+```sh
+bun run cli emergency disable-asset -i 1
+bun run cli emergency enable-asset  -i 1
+```
+
+### Emergency stop (irreversible)
+
+```sh
+bun run cli emergency emergency-stop -i 1
+
+# Then drain each position
+bun run cli emergency emergency-withdraw -i 1 -t <token_id>
+```
+
+## Deploy commands
+
+### Core contracts
+
+```sh
+NETWORK=testnet TAG=indexing1 \
+  bun run cli deploy core \
+  -b ../target/wasm32v1-none/release
+```
+
+### New asset
+
+```sh
+# Production — reuse existing token and oracle
+NETWORK=mainnet TAG=mainnet \
+  bun run cli deploy asset \
+  -b ../target/wasm32v1-none/release \
+  --asset-name "USDY" \
+  --asset-description "Ondo U.S. Dollar Yield" \
+  --asset-type 1 \
+  --contract-type 1 \
+  --token-address CD2HWOV... \
+  --oracle-address CAFLYLG...
+
+# Testnet — deploy a fresh token
+NETWORK=testnet TAG=indexing1 \
+  bun run cli deploy asset \
+  -b ../target/wasm32v1-none/release \
+  --asset-name "USDY" \
+  --asset-description "Ondo U.S. Dollar Yield" \
+  --asset-type 1 \
+  --contract-type 1 \
+  --token-name "USDY" \
+  --token-symbol "USDY" \
+  --token-decimals 6
+```
+
+### Upgrader
+
+```sh
+NETWORK=mainnet TAG=mainnet \
+  bun run cli deploy upgrader \
+  -b ../target/wasm32v1-none/release
+```
+
+### Upgrade a contract
+
+```sh
+NETWORK=mainnet TAG=mainnet \
+  bun run cli deploy upgrade-contract \
+  -b ../target/wasm32v1-none/release \
+  -c RegisterContract \
+  -w register.wasm
+```
+
+## Typical CLI deployment sequence
+
+```
+1. cargo build --target wasm32v1-none --release
+
+2. bun run cli deploy core -b ../target/...
+
+3. bun run cli query registry-info
+
+4. bun run cli access-control grant-role \
+     -c RegisterContract CoreContract UsstToken YldToken \
+     -r DEFAULT_ADMIN_ROLE \
+     -a <multisig_address>
+
+5. bun run cli access-control revoke-role \
+     -c RegisterContract CoreContract UsstToken YldToken \
+     -r DEFAULT_ADMIN_ROLE \
+     -a <deployer_address>
+
+6. bun run cli deploy asset -b ../target/... \
+     --asset-name ... --token-address ... ...
+
+7. bun run cli access-control grant-role \
+     -c YldToken -r ISSUER_ROLE \
+     -a <issuer_contract_address>
+
+8. bun run cli query registry-info
+```
+
+## Fireblocks
+
+Set `SOURCE_SECRET=fireblocks` to route signing through Fireblocks. Requires:
+
+```
+FIREBLOCKS_ADMIN_API_KEY=
+FIREBLOCKS_ADMIN_SECRET_KEY_PATH=   # path to the .pem key file
+VAULT_ID=
 ```

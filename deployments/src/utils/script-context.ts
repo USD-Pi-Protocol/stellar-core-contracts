@@ -23,6 +23,47 @@ export interface ScriptContext {
     tag: string;
 }
 
+/**
+ * Read-only context — no signing key needed.
+ * Accepts SOURCE_ACCOUNT (public key) or falls back to a well-known
+ * funded account on each network so simulation has a valid source.
+ * SOURCE_SECRET is not required.
+ */
+export async function loadReadonlyContext(): Promise<ScriptContext> {
+    dotenv.config();
+
+    const network = process.env.NETWORK || "";
+    if (network !== "testnet" && network !== "mainnet") {
+        console.error('❌  NETWORK env must be "testnet" or "mainnet"');
+        process.exit(1);
+    }
+
+    // Well-known funded accounts used purely as simulation sources.
+    // These are public keys only — no secret key is involved.
+    const FALLBACK_ACCOUNTS: Record<string, string> = {
+        mainnet: "GDYR5F3NCGBDAKN2HRLJFWE5IQ7H56HKSMP2ZKGNMWRPDNKZ5TTN2HXW",
+        testnet: "GBVZ73ET5ONOV3DXKAGVJMC6RYHOWAMS5UGY5T3TFXADJEHJEPWKXSBP",
+    };
+
+    const readonlyAddress = process.env.SOURCE_ACCOUNT || FALLBACK_ACCOUNTS[network];
+
+    const tag = process.env.TAG || "testing";
+    const deploymentsFilePath = process.env.DEPLOYMENT_FILE_PATH || "./deployments.json";
+
+    const config: DeploymentConfig = {
+        network: network as "testnet" | "mainnet",
+        deployerSecretKey: "readonly",
+        readonlyAddress,
+        tag,
+        deploymentsFilePath,
+    };
+
+    const deployer = new MultiContractDeployer(config);
+    await deployer.init();
+
+    return { deployer, caller: readonlyAddress, network, tag };
+}
+
 export async function loadContext(): Promise<ScriptContext> {
     dotenv.config();
 
@@ -39,8 +80,7 @@ export async function loadContext(): Promise<ScriptContext> {
     }
 
     const tag = process.env.TAG || "testing";
-    const deploymentsFilePath =
-        process.env.DEPLOYMENT_FILE_PATH || "./deployments.json";
+    const deploymentsFilePath = process.env.DEPLOYMENT_FILE_PATH || "./deployments.json";
 
     const config: DeploymentConfig = {
         network: network as "testnet" | "mainnet",
@@ -65,10 +105,7 @@ export async function loadContext(): Promise<ScriptContext> {
  * Resolves a contract address from the deployment registry and exits with a
  * clear error if it is not found.
  */
-export function requireDeployment(
-    deployer: MultiContractDeployer,
-    contractName: string
-): string {
+export function requireDeployment(deployer: MultiContractDeployer, contractName: string): string {
     const info = deployer.deploymentManager.getDeployment(
         deployer.tag,
         deployer.network,
@@ -78,9 +115,7 @@ export function requireDeployment(
         console.error(
             `❌  "${contractName}" not found in deployments (tag: ${deployer.tag}, network: ${deployer.network}).`
         );
-        console.error(
-            `    Check your DEPLOYMENT_FILE_PATH, TAG, and NETWORK env vars.`
-        );
+        console.error(`    Check your DEPLOYMENT_FILE_PATH, TAG, and NETWORK env vars.`);
         process.exit(1);
     }
     return info.address;

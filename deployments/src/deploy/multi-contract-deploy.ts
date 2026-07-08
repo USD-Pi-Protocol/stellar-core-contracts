@@ -51,6 +51,7 @@ class MultiContractDeployer {
     tag: string;
     deploymentManager: DeploymentManager;
     isFireblocks: boolean;
+    isReadonly: boolean;
     deployerAddress: string;
     vaultId: string;
     assetId: string;
@@ -60,6 +61,7 @@ class MultiContractDeployer {
         this.server = new rpc.Server(config.rpcUrl || networkConfig.rpcUrl);
         if (config.deployerSecretKey == "fireblocks") {
             this.isFireblocks = true;
+            this.isReadonly = false;
             this.deployer = Keypair.random();
             this.vaultId = process.env.VAULT_ID ? process.env.VAULT_ID : "0";
             if (networkConfig.name == "Mainnet") {
@@ -68,8 +70,17 @@ class MultiContractDeployer {
                 this.assetId = "XLM_TEST";
             }
             this.deployerAddress = "fireblocks";
+        } else if (config.deployerSecretKey === "readonly") {
+            // Read-only mode: no signing key, public address supplied separately
+            this.isFireblocks = false;
+            this.isReadonly = true;
+            this.deployer = Keypair.random(); // never used for signing
+            this.assetId = "";
+            this.vaultId = "";
+            this.deployerAddress = config.readonlyAddress ?? "";
         } else {
             this.isFireblocks = false;
+            this.isReadonly = false;
             this.deployer = Keypair.fromSecret(config.deployerSecretKey);
             this.assetId = "";
             this.vaultId = "";
@@ -98,9 +109,10 @@ class MultiContractDeployer {
                 this.vaultId,
                 this.assetId
             );
-        } else {
+        } else if (!this.isReadonly) {
             this.deployerAddress = this.deployer.publicKey();
         }
+        // readonly: deployerAddress already set in constructor, leave it unchanged
     }
 
     /**

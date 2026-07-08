@@ -1,12 +1,12 @@
 import { nativeToScVal } from "@stellar/stellar-sdk";
-import { loadContext, requireDeployment } from "../utils/script-context";
+import { loadReadonlyContext, requireDeployment } from "../utils/script-context";
 
 // ============================================================================
 // MAIN
 // ============================================================================
 
 export async function main() {
-    const { deployer } = await loadContext();
+    const { deployer } = await loadReadonlyContext();
 
     const registerAddress = requireDeployment(deployer, "RegisterContract");
 
@@ -38,7 +38,8 @@ export async function main() {
             nativeToScVal(i, { type: "u64" }),
         ]);
         console.log(`\n  Asset [${i}]:`);
-        console.log("  " + JSON.stringify(data, null, 2).replace(/\n/g, "\n  "));
+        const replacer = (_: string, v: unknown) => (typeof v === "bigint" ? v.toString() : v);
+        console.log("  " + JSON.stringify(data, replacer, 2).replace(/\n/g, "\n  "));
     }
 
     console.log("\n" + "=".repeat(80) + "\n");

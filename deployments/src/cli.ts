@@ -284,7 +284,8 @@ qy.command("registry-info")
         "after",
         `
 Examples:
-  NETWORK=mainnet TAG=mainnet bun run cli query registry-info`
+  NETWORK=mainnet TAG=mainnet bun run cli query registry-info
+  # SOURCE_SECRET is not required for queries — public data only`
     )
     .action(() => registryInfo());
 

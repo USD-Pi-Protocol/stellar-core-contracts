@@ -77,6 +77,28 @@ export async function main() {
 // ============================================================================
 
 if (require.main === module) {
+    const { Command } = require("commander");
+    const program = new Command();
+    program
+        .name("deploy-upgrader")
+        .description("Deploy the Upgrader contract and grant it UPGRADER_ROLE on Register")
+        .requiredOption("-b, --base-path <path>", "Directory containing compiled .wasm files")
+        .addHelpText(
+            "after",
+            `
+Notes:
+  The Upgrader contract acts as a proxy that the admin uses to upgrade other
+  contracts. UPGRADER_ROLE is automatically granted to it on RegisterContract.
+
+Env:
+  SOURCE_SECRET, NETWORK, TAG, DEPLOYMENT_FILE_PATH
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run src/migration/deploy_upgrader_contract.ts -b ../target/wasm32v1-none/release`
+        );
+    program.parse(process.argv);
+    const opts = program.opts() as { basePath: string };
+    process.env.BASE_PATH = opts.basePath;
     main().catch((error) => {
         console.error("Fatal error:", error);
         process.exit(1);

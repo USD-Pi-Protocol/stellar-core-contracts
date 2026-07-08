@@ -105,6 +105,29 @@ export async function main() {
 // ============================================================================
 
 if (require.main === module) {
+    const { Command } = require("commander");
+    const program = new Command();
+    program
+        .name("withdraw-fees")
+        .description("Sweep accumulated protocol fees from Issuer(s) to treasury")
+        .option("-i, --asset-id <id>", "Specific asset ID (omit to sweep all Issuer contracts)")
+        .addHelpText(
+            "after",
+            `
+Notes:
+  Transfers deposit fees, insurance fees, and haircut from the Issuer vault.
+  Caller must be the treasury address set in Register.
+
+Env:
+  SOURCE_SECRET, NETWORK, TAG, DEPLOYMENT_FILE_PATH
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run src/execution/withdraw-fees.ts          # all issuers
+  NETWORK=mainnet TAG=mainnet bun run src/execution/withdraw-fees.ts -i 1     # asset 1 only`
+        );
+    program.parse(process.argv);
+    const opts = program.opts() as { assetId?: string };
+    if (opts.assetId) process.env.ASSET_ID = opts.assetId;
     main().catch((error) => {
         console.error("Fatal error:", error);
         process.exit(1);

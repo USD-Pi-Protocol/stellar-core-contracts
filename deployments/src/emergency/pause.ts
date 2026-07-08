@@ -108,6 +108,30 @@ export async function main() {
 // ============================================================================
 
 if (require.main === module) {
+    const { Command } = require("commander");
+    const program = new Command();
+    program
+        .name("pause")
+        .description("Pause or unpause protocol minting and burning on USST and YLD")
+        .requiredOption("-a, --action <action>", '"pause" or "unpause"')
+        .addHelpText(
+            "after",
+            `
+Notes:
+  Pausing halts all protocol minting and burning (deposits + withdrawals).
+  User-to-user token transfers are NOT affected.
+  Requires PAUSE_ROLE on the caller account.
+
+Env:
+  SOURCE_SECRET, NETWORK, TAG, DEPLOYMENT_FILE_PATH
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run src/emergency/pause.ts -a pause
+  NETWORK=mainnet TAG=mainnet bun run src/emergency/pause.ts -a unpause`
+        );
+    program.parse(process.argv);
+    const opts = program.opts() as { action: string };
+    process.env.ACTION_NAME = opts.action;
     main().catch((error) => {
         console.error("Fatal error:", error);
         process.exit(1);

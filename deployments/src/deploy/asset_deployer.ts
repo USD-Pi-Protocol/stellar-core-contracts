@@ -296,6 +296,122 @@ export async function main() {
 // ============================================================================
 
 if (require.main === module) {
+    const { Command, Option } = require("commander");
+    const program = new Command();
+    program
+        .name("asset-deployer")
+        .description("Register and deploy all contracts for a new collateral asset")
+        .requiredOption("-b, --base-path <path>", "Directory containing compiled .wasm files")
+        .requiredOption("--asset-name <name>", "Human-readable asset name")
+        .requiredOption("--asset-description <desc>", "Asset description")
+        .requiredOption("--asset-type <type>", "Asset type (u32)")
+        .requiredOption("--contract-type <type>", "Contract type: LT=1, PT=2, DLT=3, DPT=4")
+        .option("--asset-id <id>", "Reuse an existing asset ID instead of registering a new one")
+        .option(
+            "--token-address <addr>",
+            "Existing collateral token address (skip token deployment)"
+        )
+        .option("--token-name <name>", "Token name (only if deploying a new token)")
+        .option("--token-symbol <sym>", "Token symbol (only if deploying a new token)")
+        .option("--token-decimals <n>", "Token decimals (only if deploying a new token)")
+        .option(
+            "--oracle-address <addr>",
+            "Reuse an existing RWA oracle instead of deploying a new one"
+        )
+        .option(
+            "--oracle-price-decimals <n>",
+            "Oracle price decimals (must match upstream oracle)",
+            "9"
+        )
+        .option(
+            "--oracle-price-threshold <n>",
+            "Max price age in seconds before Asset Oracle reports stale",
+            "2592000"
+        )
+        .option(
+            "--asset-price <n>",
+            "Initial oracle price in base units (only for fresh USDY Oracle)",
+            "1000000000"
+        )
+        .option(
+            "--usdy-max-deviation-bps <n>",
+            "Max price deviation in bps (only for fresh USDY Oracle)",
+            "500"
+        )
+        .option(
+            "--usdy-max-age-seconds <n>",
+            "Max price age in seconds (only for fresh USDY Oracle)",
+            "604800"
+        )
+        .option("--deposit-fee <n>", "Deposit fee (u128)", "0")
+        .option("--withdraw-fee <n>", "Withdraw fee (u128)", "0")
+        .option("--insurance-fee <n>", "Insurance fee (u128)", "0")
+        .option("--yield-fee <n>", "Yield fee (u128)", "0")
+        .option("--hair-cut <n>", "Haircut (u128)", "0")
+        .option("--limit <n>", "Max total deposit cap (u128)", "0")
+        .option("--duration <n>", "Asset lock duration in seconds (u64)", "0")
+        .option("--yield-duration <n>", "Minimum hold before yield claim in seconds (u64)", "0")
+        .addHelpText(
+            "after",
+            `
+What it does:
+  1. Registers the asset in Register (or reuses --asset-id)
+  2. Resolves collateral token (--token-address or deploys a new one)
+  3. Resolves RWA oracle (--oracle-address or deploys a new USDY Oracle)
+  4. Deploys Asset Oracle adapter and calls setup_asset on it
+  5. Deploys Asset Issuer
+  6. Deploys Asset Yield Distributor
+  7. Calls setup_asset on Register to wire everything together
+
+Notes:
+  In production always provide --token-address (the real collateral token already exists on-chain).
+  Omit --token-address only on testnet when deploying a throwaway token.
+  If two assets share the same price feed, pass --oracle-address to reuse the existing USDY Oracle.
+
+Env:
+  SOURCE_SECRET, NETWORK, TAG, DEPLOYMENT_FILE_PATH
+
+Examples:
+  # Production
+  NETWORK=mainnet TAG=mainnet bun run src/deploy/asset_deployer.ts \\
+    -b ../target/wasm32v1-none/release \\
+    --asset-name USDY --asset-description "Ondo U.S. Dollar Yield" \\
+    --asset-type 1 --contract-type 1 \\
+    --token-address CD2HWOV... --oracle-address CAFLYLG...
+
+  # Testnet with fresh token
+  NETWORK=testnet TAG=indexing1 bun run src/deploy/asset_deployer.ts \\
+    -b ../target/wasm32v1-none/release \\
+    --asset-name USDY --asset-description "Ondo U.S. Dollar Yield" \\
+    --asset-type 1 --contract-type 1 \\
+    --token-name USDY --token-symbol USDY --token-decimals 6`
+        );
+    program.parse(process.argv);
+    const o = program.opts() as Record<string, string>;
+    process.env.BASE_PATH = o.basePath;
+    process.env.ASSET_NAME = o.assetName;
+    process.env.ASSET_DESCRIPTION = o.assetDescription;
+    process.env.ASSET_TYPE = o.assetType;
+    process.env.CONTRACT_TYPE = o.contractType;
+    if (o.assetId) process.env.ASSET_ID = o.assetId;
+    if (o.tokenAddress) process.env.TOKEN_ADDRESS = o.tokenAddress;
+    if (o.tokenName) process.env.TOKEN_NAME = o.tokenName;
+    if (o.tokenSymbol) process.env.TOKEN_SYMBOL = o.tokenSymbol;
+    if (o.tokenDecimals) process.env.TOKEN_DECIMALS = o.tokenDecimals;
+    if (o.oracleAddress) process.env.ORACLE_ADDRESS = o.oracleAddress;
+    process.env.ORACLE_PRICE_DECIMALS = o.oraclePriceDecimals ?? "9";
+    process.env.ORACLE_PRICE_THRESHOLD = o.oraclePriceThreshold ?? "2592000";
+    process.env.ASSET_PRICE = o.assetPrice ?? "1000000000";
+    process.env.USDY_MAX_DEVIATION_BPS = o.usdyMaxDeviationBps ?? "500";
+    process.env.USDY_MAX_AGE_SECONDS = o.usdyMaxAgeSeconds ?? "604800";
+    process.env.DEPOSIT_FEE = o.depositFee ?? "0";
+    process.env.WITHDRAW_FEE = o.withdrawFee ?? "0";
+    process.env.INSURANCE_FEE = o.insuranceFee ?? "0";
+    process.env.YIELD_FEE = o.yieldFee ?? "0";
+    process.env.HAIR_CUT = o.hairCut ?? "0";
+    process.env.LIMIT = o.limit ?? "0";
+    process.env.DURATION = o.duration ?? "0";
+    process.env.YIELD_DURATION = o.yieldDuration ?? "0";
     main().catch((error) => {
         console.error("Fatal error:", error);
         process.exit(1);

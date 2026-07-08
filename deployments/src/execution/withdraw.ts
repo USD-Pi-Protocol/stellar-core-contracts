@@ -101,6 +101,38 @@ export async function main() {
 // ============================================================================
 
 if (require.main === module) {
+    const { Command } = require("commander");
+    const program = new Command();
+    program
+        .name("withdraw")
+        .description("Withdraw a position: burns the YLD NFT and returns collateral to the caller")
+        .requiredOption("-i, --asset-id <id>", "Asset ID the position belongs to")
+        .requiredOption("-t, --token-id <id>", "YLD NFT token ID to withdraw")
+        .option(
+            "-m, --min-receive <amount>",
+            "Min collateral to receive back (u128, slippage guard)",
+            "0"
+        )
+        .addHelpText(
+            "after",
+            `
+Notes:
+  Flow: approve YLD for Core → approve USST (max) for Core → call Issuer.withdraw.
+  Set --min-receive to 0 to accept any collateral amount.
+  Caller must own the YLD NFT identified by --token-id.
+
+Env:
+  SOURCE_SECRET, NETWORK, TAG, DEPLOYMENT_FILE_PATH
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run src/execution/withdraw.ts -i 1 -t 7
+  NETWORK=mainnet TAG=mainnet bun run src/execution/withdraw.ts -i 1 -t 7 -m 990000000`
+        );
+    program.parse(process.argv);
+    const opts = program.opts() as { assetId: string; tokenId: string; minReceive: string };
+    process.env.ASSET_ID = opts.assetId;
+    process.env.TOKEN_ID = opts.tokenId;
+    process.env.MIN_ASSET_RECEIVE = opts.minReceive;
     main().catch((error) => {
         console.error("Fatal error:", error);
         process.exit(1);

@@ -50,6 +50,28 @@ export async function main() {
 // ============================================================================
 
 if (require.main === module) {
+    const { Command } = require("commander");
+    const program = new Command();
+    program
+        .name("registry-info")
+        .description(
+            "Print RegisterContract state: tokens, treasury, version, and all registered assets"
+        )
+        .addHelpText(
+            "after",
+            `
+Notes:
+  No SOURCE_SECRET required — reads public on-chain data via simulation.
+  Optionally set SOURCE_ACCOUNT to use a specific public key for the RPC call.
+
+Env:
+  NETWORK, TAG, DEPLOYMENT_FILE_PATH
+  SOURCE_ACCOUNT (optional)
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run src/queries/fetch-registry-info.ts`
+        );
+    program.parse(process.argv);
     main().catch((err) => {
         console.error("Fatal error:", err);
         process.exit(1);

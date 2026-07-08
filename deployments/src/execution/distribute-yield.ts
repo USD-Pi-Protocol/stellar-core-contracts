@@ -57,6 +57,29 @@ export async function main() {
 // ============================================================================
 
 if (require.main === module) {
+    const { Command } = require("commander");
+    const program = new Command();
+    program
+        .name("distribute-yield")
+        .description("Trigger yield distribution on a YieldDistributor contract")
+        .requiredOption("-i, --asset-id <id>", "Numeric asset ID")
+        .requiredOption("-m, --amount <amount>", "Reward amount in token base units (u128)")
+        .addHelpText(
+            "after",
+            `
+Notes:
+  Requires YIELD_DISTRIBUTOR_ROLE on the caller account.
+
+Env:
+  SOURCE_SECRET, NETWORK, TAG, DEPLOYMENT_FILE_PATH
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run src/execution/distribute-yield.ts -i 1 -m 1000000000`
+        );
+    program.parse(process.argv);
+    const opts = program.opts() as { assetId: string; amount: string };
+    process.env.ASSET_ID = opts.assetId;
+    process.env.REWARD_AMOUNT = opts.amount;
     main().catch((error) => {
         console.error("Fatal error:", error);
         process.exit(1);

@@ -96,6 +96,32 @@ export async function main() {
 // ============================================================================
 
 if (require.main === module) {
+    const { Command } = require("commander");
+    const program = new Command();
+    program
+        .name("disable-asset")
+        .description("Block or re-open deposits for an asset in the Register")
+        .requiredOption("-a, --action <action>", '"disable_asset" or "enable_asset"')
+        .requiredOption("-i, --asset-id <id>", "Numeric asset ID")
+        .addHelpText(
+            "after",
+            `
+Notes:
+  disable_asset blocks new deposits while keeping existing positions intact.
+  enable_asset re-opens deposits after the issue is resolved.
+  Requires REGISTER_ROLE on the caller account.
+
+Env:
+  SOURCE_SECRET, NETWORK, TAG, DEPLOYMENT_FILE_PATH
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run src/emergency/disable-asset.ts -a disable_asset -i 1
+  NETWORK=mainnet TAG=mainnet bun run src/emergency/disable-asset.ts -a enable_asset  -i 1`
+        );
+    program.parse(process.argv);
+    const opts = program.opts() as { action: string; assetId: string };
+    process.env.ACTION_NAME = opts.action;
+    process.env.ASSET_ID = opts.assetId;
     main().catch((error) => {
         console.error("Fatal error:", error);
         process.exit(1);

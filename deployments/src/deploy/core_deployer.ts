@@ -132,6 +132,38 @@ export async function main() {
 // ============================================================================
 
 if (require.main === module) {
+    const { Command } = require("commander");
+    const program = new Command();
+    program
+        .name("core-deployer")
+        .description("Deploy USST, YLD, Register, and Core contracts and wire them together")
+        .requiredOption("-b, --base-path <path>", "Directory containing compiled .wasm files")
+        .option("--yld-base-uri <uri>", "Base URI for YLD NFT metadata", "")
+        .addHelpText(
+            "after",
+            `
+What it does:
+  1. Deploys USST Token
+  2. Deploys YLD Token
+  3. Deploys Register Contract (links USST + YLD)
+  4. Deploys Core Contract (links to Register)
+  5. Calls set_core and set_treasury on Register
+  6. Grants MINTER_ROLE to Core on USST and YLD
+
+Notes:
+  Treasury is initially set to the deployer address.
+  Transfer treasury to a multisig after validation.
+
+Env:
+  SOURCE_SECRET, NETWORK, TAG, DEPLOYMENT_FILE_PATH
+
+Examples:
+  NETWORK=testnet TAG=indexing1 bun run src/deploy/core_deployer.ts -b ../target/wasm32v1-none/release`
+        );
+    program.parse(process.argv);
+    const opts = program.opts() as { basePath: string; yldBaseUri: string };
+    process.env.BASE_PATH = opts.basePath;
+    process.env.YLD_BASE_URI = opts.yldBaseUri;
     main().catch((error) => {
         console.error("Fatal error:", error);
         process.exit(1);

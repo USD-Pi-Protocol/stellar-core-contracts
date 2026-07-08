@@ -145,6 +145,35 @@ export async function main() {
 // ============================================================================
 
 if (require.main === module) {
+    const { Command } = require("commander");
+    const program = new Command();
+    program
+        .name("emergency-withdraw")
+        .description("Emergency stop an asset or drain collateral for a specific token ID")
+        .requiredOption("-a, --action <action>", '"emergency_stop" or "emergency_withdraw"')
+        .requiredOption("-i, --asset-id <id>", "Numeric asset ID")
+        .option("-t, --token-id <id>", "YLD token ID to drain (required for emergency_withdraw)")
+        .addHelpText(
+            "after",
+            `
+Notes:
+  emergency_stop is IRREVERSIBLE — permanently blocks deposits and withdrawals.
+  Run emergency_withdraw for each outstanding token ID after emergency_stop.
+  Requires EMERGENCY_ROLE for emergency_stop.
+  Requires DEFAULT_ADMIN_ROLE or REGISTER_ROLE for emergency_withdraw.
+
+Env:
+  SOURCE_SECRET, NETWORK, TAG, DEPLOYMENT_FILE_PATH
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run src/emergency/emergency-withdraw.ts -a emergency_stop    -i 1
+  NETWORK=mainnet TAG=mainnet bun run src/emergency/emergency-withdraw.ts -a emergency_withdraw -i 1 -t 42`
+        );
+    program.parse(process.argv);
+    const opts = program.opts() as { action: string; assetId: string; tokenId?: string };
+    process.env.ACTION_NAME = opts.action;
+    process.env.ASSET_ID = opts.assetId;
+    if (opts.tokenId) process.env.TOKEN_ID = opts.tokenId;
     main().catch((error) => {
         console.error("Fatal error:", error);
         process.exit(1);

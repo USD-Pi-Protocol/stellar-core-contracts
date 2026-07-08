@@ -29,7 +29,8 @@ export async function deposit(assetToBeDeposited: string) {
 
     // Initialize deployer
     const deployer = new MultiContractDeployer(config);
-    const deployerAddress = Keypair.fromSecret(config.deployerSecretKey).publicKey();
+    await deployer.init();
+    const deployerAddress = deployer.getPublicAddress();
 
     let assetId: number;
     if (assetToBeDeposited == "") {
@@ -65,7 +66,7 @@ export async function deposit(assetToBeDeposited: string) {
     let issuerAddress: string = assetInfo.issuer;
     let tokenAddress: string = assetInfo.token;
 
-    let amount: number = 1;
+    let amount: number = 1756139;
     let decimalsResult: any = await deployer.readContract(tokenAddress, "decimals", []);
     let decimals: number = Number(decimalsResult);
     let multiplier = Math.pow(10, decimals);

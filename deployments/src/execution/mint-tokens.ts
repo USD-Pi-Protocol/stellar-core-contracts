@@ -1,78 +1,67 @@
-import { Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import dotenv from "dotenv";
-import { MultiContractDeployer } from "../deploy/multi-contract-deploy";
-import { DeploymentConfig } from "../deploy/contracts.configs";
+import { nativeToScVal } from "@stellar/stellar-sdk";
+import { Command, Option } from "commander";
+import { loadContext, requireDeployment } from "../utils/script-context";
 
 // ============================================================================
-// MAIN Execution / Configuration / Query SCRIPT
+// TYPES
 // ============================================================================
 
-async function main() {
-    dotenv.config();
+export interface MintTokensOpts {
+    contracts: string[];
+    to: string;
+    amount: number;
+}
 
-    let network: string = process.env.NETWORK || "";
-    if (network != "testnet" && network != "mainnet") {
-        throw new Error("Please provide correct NETWORK environment variable");
-    }
-    let tag: string = process.env.TAG || "testing";
-    // Configuration
-    const config: DeploymentConfig = {
-        network: network,
-        deployerSecretKey: process.env.SOURCE_SECRET || "YOUR_SECRET_KEY",
-        tag: tag,
-        deploymentsFilePath: process.env.DEPLOYMENT_FILE_PATH || "./deployments.json",
-    };
+// ============================================================================
+// MAIN
+// ============================================================================
 
-    if (config.deployerSecretKey === "YOUR_SECRET_KEY") {
-        throw new Error("Please set DEPLOYER_SECRET_KEY environment variable");
-    }
+export async function main(opts: MintTokensOpts) {
+    const { deployer, caller } = await loadContext();
 
-    // Initialize deployer
-    const deployer = new MultiContractDeployer(config);
-    const deployerAddress = Keypair.fromSecret(config.deployerSecretKey).publicKey();
+    for (const tokenName of opts.contracts) {
+        const tokenAddress = requireDeployment(deployer, tokenName);
+        const decimals: number = Number(await deployer.readContract(tokenAddress, "decimals", []));
+        const multiplier = BigInt(10) ** BigInt(decimals);
+        const amountToMint = (BigInt(opts.amount) * multiplier).toString();
 
-    let usdyName: string = "Ondo U.S. Dollar Yield-Contract";
-    let benjiName: string = "Franklin OnChain U.S. Government Money Fund-Contract";
-
-    let toAddress: string = deployerAddress;
-    let amount: number = 1000;
-
-    let tokens: string[] = [usdyName, benjiName];
-
-    for (let index = 0; index < tokens.length; index++) {
-        let tokenName = tokens[index];
-        let isTokenPresent = deployer.deploymentManager.getDeployment(
-            deployer.tag,
-            deployer.network,
-            tokenName
-        );
-        if (isTokenPresent === null) {
-            console.log(`❌ ${tokenName} Token Deployment is not present, Please check Details.\n`);
-            return;
-        }
-        let tokenAddress: string = isTokenPresent?.address;
-
-        let decimalsResult: any = await deployer.readContract(tokenAddress, "decimals", []);
-        let decimals: number = Number(decimalsResult);
-        let multiplier = Math.pow(10, decimals);
-        console.log(tokenAddress, decimals, multiplier, amount);
-        let amountToMint = (BigInt(amount) * BigInt(multiplier)).toString();
-
+        console.log(`\n→ Minting ${opts.amount} (${amountToMint} base units) on ${tokenName}`);
         await deployer.invokeContract(tokenAddress, "mint", [
-            nativeToScVal(deployerAddress, { type: "address" }),
-            nativeToScVal(toAddress, { type: "address" }),
+            nativeToScVal(caller, { type: "address" }),
+            nativeToScVal(opts.to, { type: "address" }),
             nativeToScVal(amountToMint, { type: "u128" }),
         ]);
+        console.log(`  ✅ Done.`);
     }
 }
 
 // ============================================================================
-// RUN
+// STANDALONE
 // ============================================================================
 
 if (require.main === module) {
-    main().catch((error) => {
-        console.error("Fatal error:", error);
+    const program = new Command();
+    program
+        .name("mint-tokens")
+        .description("Mint tokens to an address (dev/testnet only)")
+        .addOption(
+            new Option("-c, --contracts <names...>", "Token contract name(s)")
+                .argParser((v, prev: string[]) => (prev ?? []).concat(v))
+                .makeOptionMandatory()
+        )
+        .addOption(new Option("-a, --to <address>", "Recipient address").makeOptionMandatory())
+        .addOption(new Option("-m, --amount <amount>", "Whole-unit amount").makeOptionMandatory())
+        .addHelpText(
+            "after",
+            `
+Examples:
+  NETWORK=testnet TAG=indexing1 bun run src/execution/mint-tokens.ts -c UsstToken -a GABCD... -m 1000`
+        );
+
+    program.parse(process.argv);
+    const o = program.opts<{ contracts: string[]; to: string; amount: string }>();
+    main({ ...o, amount: Number(o.amount) }).catch((err) => {
+        console.error("Fatal error:", err);
         process.exit(1);
     });
 }

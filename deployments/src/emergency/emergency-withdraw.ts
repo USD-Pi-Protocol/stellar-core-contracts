@@ -1,7 +1,6 @@
 import { nativeToScVal } from "@stellar/stellar-sdk";
-import dotenv from "dotenv";
-import { MultiContractDeployer } from "../deploy/multi-contract-deploy";
-import { DeploymentConfig } from "../deploy/contracts.configs";
+import { loadContext, requireDeployment, requireEnvInt } from "../utils/script-context";
+import type { MultiContractDeployer } from "../deploy/multi-contract-deploy";
 
 // ============================================================================
 // EMERGENCY — Emergency Stop and Emergency Withdraw
@@ -61,61 +60,18 @@ async function emergencyWithdraw(
 // MAIN
 // ============================================================================
 
-async function main() {
-    dotenv.config();
-
-    let network: string = process.env.NETWORK || "";
-    if (network !== "testnet" && network !== "mainnet") {
-        throw new Error("Please provide correct NETWORK environment variable");
-    }
-    let tag: string = process.env.TAG || "testing";
-
-    const config: DeploymentConfig = {
-        network: network,
-        deployerSecretKey: process.env.SOURCE_SECRET || "YOUR_SECRET_KEY",
-        tag: tag,
-        deploymentsFilePath: process.env.DEPLOYMENT_FILE_PATH || "./deployments.json",
-    };
-    if (config.deployerSecretKey === "YOUR_SECRET_KEY") {
-        throw new Error("Please set SOURCE_SECRET environment variable");
-    }
+export async function main() {
+    const { deployer, caller: callerAddress, network, tag } = await loadContext();
 
     const action = process.env.ACTION_NAME || "";
     if (action !== "emergency_stop" && action !== "emergency_withdraw") {
-        throw new Error('ACTION_NAME must be "emergency_stop" or "emergency_withdraw"');
+        console.error('❌  ACTION_NAME must be "emergency_stop" or "emergency_withdraw"');
+        process.exit(1);
     }
 
-    const assetId = Number(process.env.ASSET_ID || "0");
-    if (!assetId || assetId <= 0) {
-        throw new Error("Please set a valid ASSET_ID environment variable");
-    }
-
-    const deployer = new MultiContractDeployer(config);
-    await deployer.init();
-    const callerAddress = deployer.getPublicAddress();
-
-    // Resolve Register and Issuer contracts
-    const registerInfo = deployer.deploymentManager.getDeployment(
-        deployer.tag,
-        deployer.network,
-        "RegisterContract"
-    );
-    if (registerInfo === null) {
-        console.log("❌ RegisterContract not found in deployments. Aborting.\n");
-        return;
-    }
-    const registerAddress = registerInfo.address;
-
-    const issuerInfo = deployer.deploymentManager.getDeployment(
-        deployer.tag,
-        deployer.network,
-        `Issuer-${assetId}-Contract`
-    );
-    if (issuerInfo === null) {
-        console.log(`❌ Issuer-${assetId}-Contract not found in deployments. Aborting.\n`);
-        return;
-    }
-    const issuerAddress = issuerInfo.address;
+    const assetId = requireEnvInt("ASSET_ID");
+    const registerAddress = requireDeployment(deployer, "RegisterContract");
+    const issuerAddress = requireDeployment(deployer, `Issuer-${assetId}-Contract`);
 
     // Fetch current asset state for context
     const assetData = await deployer.readContract(registerAddress, "fetch_asset_data", [

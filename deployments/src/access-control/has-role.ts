@@ -1,78 +1,72 @@
-import { Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import dotenv from "dotenv";
-import { MultiContractDeployer } from "../deploy/multi-contract-deploy";
-import { DeploymentConfig } from "../deploy/contracts.configs";
+import { nativeToScVal } from "@stellar/stellar-sdk";
+import { Command, Option } from "commander";
+import { loadContext, requireDeployment } from "../utils/script-context";
 
 // ============================================================================
-// MAIN Access Control -- SCRIPT
+// TYPES
 // ============================================================================
 
-async function main() {
-    dotenv.config();
+export interface HasRoleOpts {
+    contracts: string[];
+    roles: string[];
+    account?: string;
+}
 
-    let network: string = process.env.NETWORK || "";
-    if (network != "testnet" && network != "mainnet") {
-        throw new Error("Please provide correct NETWORK environment variable");
-    }
-    let tag: string = process.env.TAG || "testing";
-    // Configuration
-    const config: DeploymentConfig = {
-        network: network,
-        deployerSecretKey: process.env.SOURCE_SECRET || "YOUR_SECRET_KEY",
-        tag: tag,
-        deploymentsFilePath: process.env.DEPLOYMENT_FILE_PATH || "./deployments.json",
-    };
+// ============================================================================
+// MAIN
+// ============================================================================
 
-    if (config.deployerSecretKey === "YOUR_SECRET_KEY") {
-        throw new Error("Please set DEPLOYER_SECRET_KEY environment variable");
-    }
+export async function main(opts: HasRoleOpts) {
+    const { deployer, caller } = await loadContext();
+    const account = opts.account ?? caller;
 
-    // Initialize deployer
-    const deployer = new MultiContractDeployer(config);
-    const deployerAddress = Keypair.fromSecret(config.deployerSecretKey).publicKey();
+    console.log(`\n🔍 Checking roles for ${account}\n`);
 
-    // Plesse Add contract addresses here
-    let contracts: string[] = ["UsstToken", "RegisterContract", "CoreContract"];
-
-    // User Account Address which will receive Access
-    let account: string = deployerAddress;
-    // Role Name
-    let roles: string[] = ["YIELD_DISTRIBUTOR_ROLE", "DEFAULT_ADMIN_ROLE"];
-
-    for (let index = 0; index < contracts.length; index++) {
-        let contractName = contracts[index];
-        let isPresent = deployer.deploymentManager.getDeployment(
-            deployer.tag,
-            deployer.network,
-            contractName
-        );
-        if (isPresent === null) {
-            console.log(
-                `❌ ${contractName} Token Deployment is not present, Please check Details.\n`
-            );
-            return;
-        }
-        let contractAddress: string = isPresent?.address;
-
-        for (let i = 0; i < roles.length; i++) {
-            let role: string = roles[i];
-            let hasRole: boolean = await deployer.readContract(contractAddress, "has_role", [
+    for (const contractName of opts.contracts) {
+        const contractAddress = requireDeployment(deployer, contractName);
+        console.log(`Contract: ${contractName} (${contractAddress})`);
+        for (const role of opts.roles) {
+            const hasRole: boolean = await deployer.readContract(contractAddress, "has_role", [
                 nativeToScVal(account, { type: "address" }),
                 nativeToScVal(role, { type: "string" }),
             ]);
-            let status = hasRole ? "Does Have" : "Does Not Have";
-            console.log(`For Contract ${contractAddress}, User ${account} ${status} Role ${role}`);
+            console.log(`  ${hasRole ? "✅  HAS" : "❌  MISSING"}  ${role}`);
         }
+        console.log();
     }
 }
 
 // ============================================================================
-// RUN
+// STANDALONE
 // ============================================================================
 
 if (require.main === module) {
-    main().catch((error) => {
-        console.error("Fatal error:", error);
+    const program = new Command();
+    program
+        .name("has-role")
+        .description("Check whether an address holds a role on one or more contracts")
+        .addOption(
+            new Option("-c, --contracts <names...>", "Contract name(s) from deployments file")
+                .argParser((val, prev: string[]) => (prev ?? []).concat(val))
+                .makeOptionMandatory()
+        )
+        .addOption(
+            new Option("-r, --roles <roles...>", "Role name(s) to check")
+                .argParser((val, prev: string[]) => (prev ?? []).concat(val))
+                .makeOptionMandatory()
+        )
+        .addOption(new Option("-a, --account <address>", "Address to check (defaults to caller)"))
+        .addHelpText(
+            "after",
+            `
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run src/access-control/has-role.ts -c CoreContract -r DEFAULT_ADMIN_ROLE MINTER_ROLE`
+        );
+
+    program.parse(process.argv);
+    const o = program.opts<HasRoleOpts>();
+    main(o).catch((err) => {
+        console.error("Fatal error:", err);
         process.exit(1);
     });
 }

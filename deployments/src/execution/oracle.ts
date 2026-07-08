@@ -1,7 +1,6 @@
 import { nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import dotenv from "dotenv";
-import { MultiContractDeployer } from "../deploy/multi-contract-deploy";
-import { DeploymentConfig } from "../deploy/contracts.configs";
+import { loadContext, requireDeployment } from "../utils/script-context";
+import type { MultiContractDeployer } from "../deploy/multi-contract-deploy";
 
 async function setHairCut(
     deployer: MultiContractDeployer,
@@ -155,52 +154,15 @@ async function setPriceData(deployer: MultiContractDeployer, contractAddress: st
 // ============================================================================
 
 async function main() {
-    dotenv.config();
+    const { deployer, caller: deployerAddress } = await loadContext();
 
-    let network: string = process.env.NETWORK || "";
-    if (network != "testnet" && network != "mainnet") {
-        throw new Error("Please provide correct NETWORK environment variable");
+    const assetId = process.env.ASSET_ID;
+    if (!assetId) {
+        console.error("❌  ASSET_ID env variable is missing.");
+        process.exit(1);
     }
-    let tag: string = process.env.TAG || "testing";
-    // Configuration
-    const config: DeploymentConfig = {
-        network: network,
-        deployerSecretKey: process.env.SOURCE_SECRET || "YOUR_SECRET_KEY",
-        tag: tag,
-        deploymentsFilePath: process.env.DEPLOYMENT_FILE_PATH || "./deployments.json",
-    };
-    if (config.deployerSecretKey === "YOUR_SECRET_KEY") {
-        throw new Error("Please set DEPLOYER_SECRET_KEY environment variable");
-    }
-
-    // Initialize deployer
-    const deployer = new MultiContractDeployer(config);
-    await deployer.init();
-    const deployerAddress = deployer.getPublicAddress();
-
-    let assetId = process.env.ASSET_ID;
-    let oracleContractName = `Oracle-${assetId}-Contract`;
-    let oracleContractInfo = deployer.deploymentManager.getDeployment(
-        deployer.tag,
-        deployer.network,
-        oracleContractName
-    );
-    if (oracleContractInfo === null) {
-        console.log("❌ Oracle Deployment is not present, Asset Deposit cancelled.\n");
-        return;
-    }
-    let oracleAddress: string = oracleContractInfo.address;
-    let mockRwaContractName = `MockRWA-${assetId}-Contract`;
-    let mockRwaContractInfo = deployer.deploymentManager.getDeployment(
-        deployer.tag,
-        deployer.network,
-        mockRwaContractName
-    );
-    if (mockRwaContractInfo === null) {
-        console.log("❌ Mock RWA Deployment is not present, Asset Deposit cancelled.\n");
-        return;
-    }
-    let mockRwaAddress: string = mockRwaContractInfo.address;
+    const oracleAddress = requireDeployment(deployer, `Oracle-${assetId}-Contract`);
+    const mockRwaAddress = requireDeployment(deployer, `MockRWA-${assetId}-Contract`);
 
     console.log("Action =>", process.env.ACTION_NAME);
     switch (process.env.ACTION_NAME) {

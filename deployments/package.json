@@ -8,8 +8,7 @@
     "type": "commonjs",
     "scripts": {
         "build": "tsc",
-        "deploy:core:testnet": "npm run build && node dist/deploy/deploy-core.js testnet",
-        "deploy:core:dev": "npm run build && node dist/deploy/deploy-core.js dev",
+        "cli": "bun run src/cli.ts",
         "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
         "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
         "format:ts": "prettier --write \"**/*.ts\"",

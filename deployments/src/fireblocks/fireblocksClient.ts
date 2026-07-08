@@ -16,8 +16,13 @@ function normalizeKey(path: string): string {
 // Role: Non-signing Admin
 // Used for: create vault, add asset, activate asset
 // ──────────────────────────────────────────────────────────────────────────
+const adminKeyPath = process.env.FIREBLOCKS_ADMIN_SECRET_KEY_PATH;
+if (!adminKeyPath) {
+    throw new Error("FIREBLOCKS_ADMIN_SECRET_KEY_PATH env variable is not set");
+}
+
 process.env.FIREBLOCKS_API_KEY = process.env.FIREBLOCKS_ADMIN_API_KEY!;
-process.env.FIREBLOCKS_SECRET_KEY = normalizeKey(process.env.FIREBLOCKS_ADMIN_SECRET_KEY_PATH!);
+process.env.FIREBLOCKS_SECRET_KEY = normalizeKey(adminKeyPath);
 process.env.FIREBLOCKS_BASE_PATH = BasePath.US;
 
 export const fireblocksAdmin = new Fireblocks();

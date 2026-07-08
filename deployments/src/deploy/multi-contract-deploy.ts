@@ -18,7 +18,8 @@ import * as path from "path";
 import { DeploymentManager } from "../deployment-manager";
 import { ContractConfig, DeploymentConfig } from "./contracts.configs";
 import { loadConfig } from "../config";
-import { fireblocksAdmin } from "../fireblocks/fireblocksClient";
+// fireblocksClient is loaded lazily — only when SOURCE_SECRET="fireblocks"
+let fireblocksAdmin: any;
 import { getSignerAddress } from "../fireblocks/getStellarAddress";
 import { TransactionOperation, TransferPeerPathType } from "@fireblocks/ts-sdk";
 import { checkWasmTtl, fetchWasmHash } from "../validation/fetchWasmInfo";
@@ -91,6 +92,7 @@ class MultiContractDeployer {
 
     async init() {
         if (this.isFireblocks) {
+            ({ fireblocksAdmin } = require("../fireblocks/fireblocksClient"));
             this.deployerAddress = await getSignerAddress(
                 fireblocksAdmin,
                 this.vaultId,

@@ -14,7 +14,7 @@ import {
 // MAIN DEPLOYMENT SCRIPT => Asset Deployment
 // ============================================================================
 
-async function main() {
+export async function main() {
     dotenv.config();
 
     let network: string = process.env.NETWORK || "";

@@ -1,35 +1,12 @@
-import { Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import dotenv from "dotenv";
-import { MultiContractDeployer } from "../deploy/multi-contract-deploy";
-import { DeploymentConfig } from "../deploy/contracts.configs";
+import { nativeToScVal } from "@stellar/stellar-sdk";
+import { loadContext, requireDeployment } from "../utils/script-context";
 
 // ============================================================================
 // MAIN Execution / Configuration / Query SCRIPT
 // ============================================================================
 
 export async function deposit(assetToBeDeposited: string) {
-    dotenv.config();
-
-    let network: string = process.env.NETWORK || "";
-    if (network != "testnet" && network != "mainnet") {
-        throw new Error("Please provide correct NETWORK environment variable");
-    }
-    let tag: string = process.env.TAG || "testing";
-    // Configuration
-    const config: DeploymentConfig = {
-        network: network,
-        deployerSecretKey: process.env.SOURCE_SECRET || "YOUR_SECRET_KEY",
-        tag: tag,
-        deploymentsFilePath: process.env.DEPLOYMENT_FILE_PATH || "./deployments.json",
-    };
-
-    if (config.deployerSecretKey === "YOUR_SECRET_KEY") {
-        throw new Error("Please set DEPLOYER_SECRET_KEY environment variable");
-    }
-
-    // Initialize deployer
-    const deployer = new MultiContractDeployer(config);
-    const deployerAddress = Keypair.fromSecret(config.deployerSecretKey).publicKey();
+    const { deployer, caller: deployerAddress } = await loadContext();
 
     let assetId: number;
     if (assetToBeDeposited == "") {
@@ -40,16 +17,7 @@ export async function deposit(assetToBeDeposited: string) {
         assetId = Number(assetToBeDeposited);
     }
 
-    let registerContractInfo = deployer.deploymentManager.getDeployment(
-        deployer.tag,
-        deployer.network,
-        "RegisterContract"
-    );
-    if (registerContractInfo === null) {
-        console.log("❌ Register Deployment is not present, Asset Deposit cancelled.\n");
-        return;
-    }
-    let registerAddress: string = registerContractInfo.address;
+    const registerAddress = requireDeployment(deployer, "RegisterContract");
     let assetInfo = await deployer.readContract(registerAddress, "fetch_asset_data", [
         nativeToScVal(assetId, { type: "u64" }),
     ]);

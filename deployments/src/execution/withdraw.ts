@@ -1,7 +1,5 @@
-import { Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import dotenv from "dotenv";
-import { MultiContractDeployer } from "../deploy/multi-contract-deploy";
-import { DeploymentConfig } from "../deploy/contracts.configs";
+import { nativeToScVal, xdr } from "@stellar/stellar-sdk";
+import { loadContext, requireDeployment, requireEnvInt } from "../utils/script-context";
 
 // ============================================================================
 // EXECUTION — Withdraw
@@ -20,87 +18,19 @@ import { DeploymentConfig } from "../deploy/contracts.configs";
 //   NETWORK, TAG, SOURCE_SECRET
 // ============================================================================
 
-async function main() {
-    dotenv.config();
+export async function main() {
+    const { deployer, caller: callerAddress, network, tag } = await loadContext();
 
-    let network: string = process.env.NETWORK || "";
-    if (network !== "testnet" && network !== "mainnet") {
-        throw new Error("Please provide correct NETWORK environment variable");
-    }
-    let tag: string = process.env.TAG || "testing";
-
-    const config: DeploymentConfig = {
-        network: network,
-        deployerSecretKey: process.env.SOURCE_SECRET || "YOUR_SECRET_KEY",
-        tag: tag,
-        deploymentsFilePath: process.env.DEPLOYMENT_FILE_PATH || "./deployments.json",
-    };
-    if (config.deployerSecretKey === "YOUR_SECRET_KEY") {
-        throw new Error("Please set SOURCE_SECRET environment variable");
-    }
-
-    const assetId = Number(process.env.ASSET_ID || "0");
-    if (!assetId || assetId <= 0) {
-        throw new Error("Please set a valid ASSET_ID environment variable");
-    }
-
-    const tokenId = Number(process.env.TOKEN_ID || "0");
-    if (!tokenId || tokenId <= 0) {
-        throw new Error("Please set a valid TOKEN_ID environment variable");
-    }
-
+    const assetId = requireEnvInt("ASSET_ID");
+    const tokenId = requireEnvInt("TOKEN_ID");
     const minAssetReceive: string = process.env.MIN_ASSET_RECEIVE || "0";
 
-    const deployer = new MultiContractDeployer(config);
-    await deployer.init();
-    const callerAddress = deployer.getPublicAddress();
+    const registerAddress = requireDeployment(deployer, "RegisterContract");
+    const issuerAddress = requireDeployment(deployer, `Issuer-${assetId}-Contract`);
+    const usstAddress = requireDeployment(deployer, "UsstToken");
+    const yldAddress = requireDeployment(deployer, "YldToken");
 
-    // Resolve contract addresses
-    const registerInfo = deployer.deploymentManager.getDeployment(
-        deployer.tag,
-        deployer.network,
-        "RegisterContract"
-    );
-    if (registerInfo === null) {
-        console.log("❌ RegisterContract not found in deployments. Aborting.\n");
-        return;
-    }
-
-    const issuerInfo = deployer.deploymentManager.getDeployment(
-        deployer.tag,
-        deployer.network,
-        `Issuer-${assetId}-Contract`
-    );
-    if (issuerInfo === null) {
-        console.log(`❌ Issuer-${assetId}-Contract not found in deployments. Aborting.\n`);
-        return;
-    }
-    const issuerAddress = issuerInfo.address;
-
-    const usstInfo = deployer.deploymentManager.getDeployment(
-        deployer.tag,
-        deployer.network,
-        "UsstToken"
-    );
-    if (usstInfo === null) {
-        console.log("❌ UsstToken not found in deployments. Aborting.\n");
-        return;
-    }
-    const usstAddress = usstInfo.address;
-
-    const yldInfo = deployer.deploymentManager.getDeployment(
-        deployer.tag,
-        deployer.network,
-        "YldToken"
-    );
-    if (yldInfo === null) {
-        console.log("❌ YldToken not found in deployments. Aborting.\n");
-        return;
-    }
-    const yldAddress = yldInfo.address;
-
-    // Fetch Core address from Register (approvals go to Core)
-    const coreAddress: string = await deployer.readContract(registerInfo.address, "fetch_core", []);
+    const coreAddress: string = await deployer.readContract(registerAddress, "fetch_core", []);
 
     // Show current USST balance so the operator can verify
     const usstBalance: string = await deployer.readContract(usstAddress, "balance", [

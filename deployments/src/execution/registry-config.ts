@@ -1,7 +1,6 @@
 import { nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import dotenv from "dotenv";
-import { MultiContractDeployer } from "../deploy/multi-contract-deploy";
-import { DeploymentConfig } from "../deploy/contracts.configs";
+import { loadContext, requireDeployment } from "../utils/script-context";
+import type { MultiContractDeployer } from "../deploy/multi-contract-deploy";
 
 async function fetchAssetData(
     deployer: MultiContractDeployer,
@@ -149,38 +148,9 @@ async function setOracle(deployer: MultiContractDeployer, registerAddress: strin
 // ============================================================================
 
 async function main() {
-    dotenv.config();
+    const { deployer, caller: deployerAddress } = await loadContext();
 
-    let network: string = process.env.NETWORK || "";
-    if (network != "testnet" && network != "mainnet") {
-        throw new Error("Please provide correct NETWORK environment variable");
-    }
-    let tag: string = process.env.TAG || "testing";
-    // Configuration
-    const config: DeploymentConfig = {
-        network: network,
-        deployerSecretKey: process.env.SOURCE_SECRET || "YOUR_SECRET_KEY",
-        tag: tag,
-        deploymentsFilePath: process.env.DEPLOYMENT_FILE_PATH || "./deployments.json",
-    };
-    if (config.deployerSecretKey === "YOUR_SECRET_KEY") {
-        throw new Error("Please set DEPLOYER_SECRET_KEY environment variable");
-    }
-
-    // Initialize deployer
-    const deployer = new MultiContractDeployer(config);
-    const deployerAddress = deployer.getPublicAddress();
-
-    let registerContractInfo = deployer.deploymentManager.getDeployment(
-        deployer.tag,
-        deployer.network,
-        "RegisterContract"
-    );
-    if (registerContractInfo === null) {
-        console.log("❌ Register Deployment is not present, Asset Deposit cancelled.\n");
-        return;
-    }
-    let registerAddress: string = registerContractInfo.address;
+    const registerAddress = requireDeployment(deployer, "RegisterContract");
 
     switch (process.env.ACTION_NAME) {
         case "fetch_asset_data":

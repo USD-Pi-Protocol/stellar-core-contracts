@@ -1,7 +1,6 @@
 import { nativeToScVal } from "@stellar/stellar-sdk";
-import dotenv from "dotenv";
-import { MultiContractDeployer } from "../deploy/multi-contract-deploy";
-import { DeploymentConfig } from "../deploy/contracts.configs";
+import { loadContext } from "../utils/script-context";
+import type { MultiContractDeployer } from "../deploy/multi-contract-deploy";
 
 // ============================================================================
 // EXECUTION — Withdraw Fees
@@ -41,30 +40,10 @@ async function withdrawFeesForAsset(
 // MAIN
 // ============================================================================
 
-async function main() {
-    dotenv.config();
-
-    let network: string = process.env.NETWORK || "";
-    if (network !== "testnet" && network !== "mainnet") {
-        throw new Error("Please provide correct NETWORK environment variable");
-    }
-    let tag: string = process.env.TAG || "testing";
-
-    const config: DeploymentConfig = {
-        network: network,
-        deployerSecretKey: process.env.SOURCE_SECRET || "YOUR_SECRET_KEY",
-        tag: tag,
-        deploymentsFilePath: process.env.DEPLOYMENT_FILE_PATH || "./deployments.json",
-    };
-    if (config.deployerSecretKey === "YOUR_SECRET_KEY") {
-        throw new Error("Please set SOURCE_SECRET environment variable");
-    }
+export async function main() {
+    const { deployer, caller: callerAddress, network, tag } = await loadContext();
 
     const assetIdEnv: string = process.env.ASSET_ID || "";
-
-    const deployer = new MultiContractDeployer(config);
-    await deployer.init();
-    const callerAddress = deployer.getPublicAddress();
 
     // Build list of issuer contracts to sweep
     const targets: { name: string; address: string }[] = [];

@@ -1,101 +1,87 @@
-import { Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import dotenv from "dotenv";
-import { MultiContractDeployer } from "../deploy/multi-contract-deploy";
-import { DeploymentConfig } from "../deploy/contracts.configs";
+import { nativeToScVal } from "@stellar/stellar-sdk";
+import { Command, Option } from "commander";
+import { loadContext, requireDeployment } from "../utils/script-context";
 
 // ============================================================================
-// MAIN Access Control -- SCRIPT
+// TYPES
 // ============================================================================
 
-async function main() {
-    dotenv.config();
+export interface RevokeRoleOpts {
+    contracts: string[];
+    role: string;
+    receiver: string;
+}
 
-    let network: string = process.env.NETWORK || "";
-    if (network != "testnet" && network != "mainnet") {
-        throw new Error("Please provide correct NETWORK environment variable");
-    }
-    let tag: string = process.env.TAG || "testing";
-    // Configuration
-    const config: DeploymentConfig = {
-        network: network,
-        deployerSecretKey: process.env.SOURCE_SECRET || "YOUR_SECRET_KEY",
-        tag: tag,
-        deploymentsFilePath: process.env.DEPLOYMENT_FILE_PATH || "./deployments.json",
-    };
+// ============================================================================
+// MAIN
+// ============================================================================
 
-    if (config.deployerSecretKey === "YOUR_SECRET_KEY") {
-        throw new Error("Please set DEPLOYER_SECRET_KEY environment variable");
-    }
+export async function main(opts: RevokeRoleOpts) {
+    const { deployer, caller, network, tag } = await loadContext();
 
-    // Initialize deployer
-    const deployer = new MultiContractDeployer(config);
-    const deployerAddress = Keypair.fromSecret(config.deployerSecretKey).publicKey();
+    console.log("\n⚠️   Revoke Role — Summary");
+    console.log("─".repeat(52));
+    console.log(`  Caller    : ${caller}`);
+    console.log(`  Contracts : ${opts.contracts.join(", ")}`);
+    console.log(`  Role      : ${opts.role}`);
+    console.log(`  Receiver  : ${opts.receiver}`);
+    console.log(`  Tag       : ${tag}`);
+    console.log(`  Network   : ${network}`);
+    console.log("─".repeat(52));
 
-    // let usdyName: string = "Ondo U.S. Dollar Yield-Contract";
-    // let benjiName: string = "Franklin OnChain U.S. Government Money Fund-Contract";
-
-    // Plesse Add contract addresses here
-    let tokens: string[] = [
-        "YieldDistributor-1-Contract",
-        "YieldDistributor-2-Contract",
-        "YieldDistributor-3-Contract",
-        "YieldDistributor-4-Contract",
-    ];
-
-    // User Account Address which will receive Access
-    let account: string = "GCSF3Y3ONG3KAJOEVX5V2QNGIDHIZJFGQOCVAYB6RK52ZODN72J2SKM6";
-    // Role Name
-    let role: string = "YIELD_DISTRIBUTOR_ROLE";
-
-    console.log(
-        `⚠️  We are about to call Revoke Role function on the contract with following details`
-    );
-    console.log(`⚠️  Caller => ${deployerAddress}`);
-    for (let index = 0; index < tokens.length; index++) {
-        let contractName = tokens[index];
-        console.log(`⚠️  Contract Name => ${contractName}`);
-    }
-    console.log(`⚠️  Access Revoked from Address => ${account}`);
-    console.log(`⚠️  Role => ${role}`);
-    console.log(`⚠️  Deployment Tag => ${tag}`);
-    console.log(`⚠️  Network => ${network}`);
     const confirmed = await deployer.deploymentManager.promptConfirmation(
-        "Do you want to continue with this?"
+        "Do you want to continue?"
     );
     if (!confirmed) {
-        console.log("❌ RevokeRole process cancelled.\n");
+        console.log("❌  RevokeRole cancelled.\n");
         return;
     }
-    for (let index = 0; index < tokens.length; index++) {
-        let contractName = tokens[index];
-        let isPresent = deployer.deploymentManager.getDeployment(
-            deployer.tag,
-            deployer.network,
-            contractName
-        );
-        if (isPresent === null) {
-            console.log(
-                `❌ ${contractName} Token Deployment is not present, Please check Details.\n`
-            );
-            continue;
-        }
-        let tokenAddress: string = isPresent?.address;
 
-        await deployer.invokeContract(tokenAddress, "revoke_role", [
-            nativeToScVal(deployerAddress, { type: "address" }),
-            nativeToScVal(account, { type: "address" }),
-            nativeToScVal(role, { type: "string" }),
+    for (const contractName of opts.contracts) {
+        const contractAddress = requireDeployment(deployer, contractName);
+        await deployer.invokeContract(contractAddress, "revoke_role", [
+            nativeToScVal(caller, { type: "address" }),
+            nativeToScVal(opts.receiver, { type: "address" }),
+            nativeToScVal(opts.role, { type: "string" }),
         ]);
+        console.log(`  ✅ Revoked ${opts.role} on ${contractName} from ${opts.receiver}`);
     }
 }
 
 // ============================================================================
-// RUN
+// STANDALONE
 // ============================================================================
 
 if (require.main === module) {
-    main().catch((error) => {
-        console.error("Fatal error:", error);
+    const program = new Command();
+    program
+        .name("revoke-role")
+        .description("Revoke a role from an address on one or more contracts")
+        .addOption(
+            new Option("-c, --contracts <names...>", "Contract name(s) from deployments file")
+                .argParser((val, prev: string[]) => (prev ?? []).concat(val))
+                .makeOptionMandatory()
+        )
+        .addOption(
+            new Option("-r, --role <role>", "Role to revoke e.g. MINTER_ROLE").makeOptionMandatory()
+        )
+        .addOption(
+            new Option(
+                "-a, --receiver <address>",
+                "Address to revoke the role from"
+            ).makeOptionMandatory()
+        )
+        .addHelpText(
+            "after",
+            `
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run src/access-control/revoke-role.ts -c UsstToken -r MINTER_ROLE -a GABCD...`
+        );
+
+    program.parse(process.argv);
+    const o = program.opts<RevokeRoleOpts>();
+    main(o).catch((err) => {
+        console.error("Fatal error:", err);
         process.exit(1);
     });
 }

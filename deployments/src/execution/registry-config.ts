@@ -40,9 +40,9 @@ async function setHairCut(
 }
 
 async function setLimits(deployer: MultiContractDeployer, registerAddress: string) {
-    const assetId = Number(process.env.ASSET_ID);
-    const limit = "1000000";
-    const min_deposit_amount = "1000000";
+    const assetId = 1;
+    const limit = "5225000000000000000000000";
+    const min_deposit_amount = "1";
 
     const args: xdr.ScVal[] = [
         nativeToScVal(deployer.getPublicAddress(), { type: "address" }),
@@ -169,6 +169,7 @@ async function main() {
 
     // Initialize deployer
     const deployer = new MultiContractDeployer(config);
+    await deployer.init();
     const deployerAddress = deployer.getPublicAddress();
 
     let registerContractInfo = deployer.deploymentManager.getDeployment(

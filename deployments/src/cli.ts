@@ -29,6 +29,15 @@ import { main as deployCore } from "./deploy/core_deployer";
 import { main as deployAsset } from "./deploy/asset_deployer";
 import { main as deployUpgrader } from "./migration/deploy_upgrader_contract";
 import { main as upgradeContract } from "./migration/upgrade_contract";
+import {
+    setCut,
+    setLimits,
+    setFees,
+    setDurations,
+    setBuffer,
+    setOracle,
+    fetchAssetData,
+} from "./execution/registry-config";
 
 const program = new Command();
 program
@@ -271,6 +280,166 @@ Examples:
     .action((opts) =>
         mintTokens({ contracts: opts.contracts, to: opts.to, amount: Number(opts.amount) })
     );
+
+// ============================================================================
+// registry
+// ============================================================================
+
+const rg = program
+    .command("registry")
+    .description("Configure registered assets in the Register contract");
+
+rg.command("set-cut")
+    .description("Update haircut for an asset  —  set_cut(caller, id, cut)")
+    .addOption(new Option("-i, --asset-id <id>", "Numeric asset ID").makeOptionMandatory())
+    .addOption(new Option("-c, --cut <amount>", "Haircut value (u128)").makeOptionMandatory())
+    .addHelpText(
+        "after",
+        `
+Notes:
+  Requires REGISTER_ROLE on the caller.
+  Cut is expressed in token base units (u128).
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run cli registry set-cut -i 1 -c 10000000`
+    )
+    .action((opts) => setCut({ assetId: Number(opts.assetId), cut: opts.cut }));
+
+rg.command("set-limits")
+    .description("Update deposit limit and minimum deposit for an asset")
+    .addOption(new Option("-i, --asset-id <id>", "Numeric asset ID").makeOptionMandatory())
+    .addOption(
+        new Option("-l, --limit <amount>", "Max total deposit cap (u128)").makeOptionMandatory()
+    )
+    .addOption(
+        new Option(
+            "-m, --min-deposit <amount>",
+            "Minimum deposit amount (u128)"
+        ).makeOptionMandatory()
+    )
+    .addHelpText(
+        "after",
+        `
+Notes:
+  Requires REGISTER_ROLE on the caller.
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run cli registry set-limits -i 1 -l 6000000000000 -m 1000000`
+    )
+    .action((opts) =>
+        setLimits({ assetId: Number(opts.assetId), limit: opts.limit, minDeposit: opts.minDeposit })
+    );
+
+rg.command("set-fees")
+    .description("Update deposit, withdraw, yield, and insurance fees for an asset")
+    .addOption(new Option("-i, --asset-id <id>", "Numeric asset ID").makeOptionMandatory())
+    .addOption(new Option("--deposit-fee <amount>", "Deposit fee (u128)").makeOptionMandatory())
+    .addOption(new Option("--withdraw-fee <amount>", "Withdraw fee (u128)").makeOptionMandatory())
+    .addOption(new Option("--yield-fee <amount>", "Yield fee (u128)").makeOptionMandatory())
+    .addOption(new Option("--insurance-fee <amount>", "Insurance fee (u128)").makeOptionMandatory())
+    .addHelpText(
+        "after",
+        `
+Notes:
+  Requires REGISTER_ROLE on the caller.
+  All fee values are in token base units (u128).
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run cli registry set-fees \\
+    -i 1 --deposit-fee 1000000 --withdraw-fee 1000000 --yield-fee 100000000 --insurance-fee 1000000`
+    )
+    .action((opts) =>
+        setFees({
+            assetId: Number(opts.assetId),
+            depositFee: opts.depositFee,
+            withdrawFee: opts.withdrawFee,
+            yieldFee: opts.yieldFee,
+            insuranceFee: opts.insuranceFee,
+        })
+    );
+
+rg.command("set-durations")
+    .description("Update lock duration and yield duration for an asset")
+    .addOption(new Option("-i, --asset-id <id>", "Numeric asset ID").makeOptionMandatory())
+    .addOption(
+        new Option(
+            "-d, --duration <seconds>",
+            "Asset lock duration in seconds (u64)"
+        ).makeOptionMandatory()
+    )
+    .addOption(
+        new Option(
+            "-y, --yield-duration <seconds>",
+            "Minimum hold before yield claim in seconds (u64)"
+        ).makeOptionMandatory()
+    )
+    .addHelpText(
+        "after",
+        `
+Notes:
+  Requires REGISTER_ROLE on the caller.
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run cli registry set-durations -i 1 -d 31104000 -y 2592000`
+    )
+    .action((opts) =>
+        setDurations({
+            assetId: Number(opts.assetId),
+            duration: opts.duration,
+            yieldDuration: opts.yieldDuration,
+        })
+    );
+
+rg.command("set-buffer")
+    .description("Update the additional buffer bytes stored for an asset")
+    .addOption(new Option("-i, --asset-id <id>", "Numeric asset ID").makeOptionMandatory())
+    .addOption(
+        new Option(
+            "-b, --buffer <value>",
+            "Buffer content as UTF-8 string (empty string to clear)"
+        ).default("")
+    )
+    .addHelpText(
+        "after",
+        `
+Notes:
+  Requires REGISTER_ROLE on the caller.
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run cli registry set-buffer -i 1 -b ""`
+    )
+    .action((opts) => setBuffer({ assetId: Number(opts.assetId), buffer: opts.buffer }));
+
+rg.command("set-oracle")
+    .description("Point an asset at a new oracle contract address")
+    .addOption(new Option("-i, --asset-id <id>", "Numeric asset ID").makeOptionMandatory())
+    .addOption(
+        new Option("-o, --oracle <address>", "New oracle contract address").makeOptionMandatory()
+    )
+    .addHelpText(
+        "after",
+        `
+Notes:
+  Requires REGISTER_ROLE on the caller.
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run cli registry set-oracle -i 1 -o CA2M...`
+    )
+    .action((opts) => setOracle({ assetId: Number(opts.assetId), oracle: opts.oracle }));
+
+rg.command("fetch")
+    .description("Read and print current asset data from the Register")
+    .addOption(new Option("-i, --asset-id <id>", "Numeric asset ID").makeOptionMandatory())
+    .addHelpText(
+        "after",
+        `
+Notes:
+  No SOURCE_SECRET required — reads public on-chain data.
+
+Examples:
+  NETWORK=mainnet TAG=mainnet bun run cli registry fetch -i 1`
+    )
+    .action((opts) => fetchAssetData({ assetId: Number(opts.assetId) }));
 
 // ============================================================================
 // query

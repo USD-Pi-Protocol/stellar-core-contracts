@@ -3,7 +3,7 @@
 use crate::{UsdyOracle, UsdyOracleClient};
 use sep_40_oracle::Asset;
 use soroban_sdk::{Address, Env, String, Symbol, testutils::Ledger};
-use stbl_core_types::{DEFAULT_ADMIN_ROLE, EXECUTOR_ROLE, PAUSE_ROLE, UPGRADER_ROLE};
+use stbl_core_types::{EXECUTOR_ROLE, PAUSE_ROLE, UPGRADER_ROLE};
 
 // ── Fixed test addresses ──────────────────────────────────────────────────────
 pub const ADMIN: &str = "GABE6NH6YU2TQWQGKPHBQ52F5YTT5LZCML6OSK7FTE4Q2BXI3D4KGCLL";
@@ -21,7 +21,7 @@ const MAX_DEVIATION_BPS: u32 = 200;
 const MAX_AGE_SECONDS: u64 = 86_400;
 const DECIMALS: u32 = 7;
 
-fn setup(env: &Env) -> (Address, UsdyOracleClient) {
+fn setup(env: &Env) -> (Address, UsdyOracleClient<'_>) {
     let admin = addr(env, ADMIN);
     let executor = addr(env, EXECUTOR);
     let pauser = addr(env, PAUSER);

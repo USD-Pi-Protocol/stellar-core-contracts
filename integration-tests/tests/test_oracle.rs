@@ -21,7 +21,7 @@ fn setup(
     initial_price: i128,
     price_decimals: u32,
     price_threshold: u64,
-) -> (Address, Address, UsdyOracleClient, AssetOracleClient) {
+) -> (Address, Address, UsdyOracleClient<'_>, AssetOracleClient<'_>) {
     let admin = addr(env, ADMIN);
     let asset = addr(env, ASSET);
     let usdy_oracle = env.register(

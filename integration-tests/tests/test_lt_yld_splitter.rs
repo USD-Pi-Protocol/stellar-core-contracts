@@ -485,7 +485,7 @@ fn test_fake_lt_asset_yld_splitter_calls() {
     let alice_yield = distributor_client.claim(&system.alice, &(alice_token_id as u64));
     println!("💰 Alice claimed yield = {}", alice_yield);
     assert_eq!(yld.balance(&system.alice), 1);
-    let nft_counter = yld.get_nft_counter();
+    let _nft_counter = yld.get_nft_counter();
     let issuer_client = AssetIssuerClient::new(env, &issuer);
     assert_eq!(
         issuer_client

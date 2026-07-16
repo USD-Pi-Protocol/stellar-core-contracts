@@ -24,3 +24,4 @@ asset-oracle                = { workspace = true }
 yld-splitter                = { workspace = true }
 asset-yield-distributor     = { workspace = true }
 usdy-rwa-oracle             = { workspace = true }
+peg-fee-manager              = { workspace = true }

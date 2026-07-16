@@ -6,7 +6,7 @@ members = [
     "contracts/usst-token",
     "contracts/yld-token",
     "contracts/yld-splitter",
-    
+    "contracts/peg-fee-manager",
     "contracts/airdrop-asset-issuer",
     "contracts/asset-issuer",
     "contracts/asset-oracle",
@@ -45,6 +45,7 @@ stbl-token             = { path = "contracts/stbl-token" }
 usst-token             = { path = "contracts/usst-token" }
 yld-token              = { path = "contracts/yld-token" }
 yld-splitter           = { path = "contracts/yld-splitter" }
+peg-fee-manager        = { path = "contracts/peg-fee-manager" }
 airdrop-asset-issuer   = { path = "contracts/airdrop-asset-issuer" }
 asset-issuer           = { path = "contracts/asset-issuer" }
 asset-oracle           = { path = "contracts/asset-oracle" }

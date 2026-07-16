@@ -945,6 +945,7 @@ dependencies = [
  "asset-oracle",
  "asset-yield-distributor",
  "pauser",
+ "peg-fee-manager",
  "register",
  "soroban-sdk",
  "stbl-core",
@@ -1120,6 +1121,16 @@ version = "0.1.0"
 dependencies = [
  "access-control",
  "soroban-sdk",
+ "stbl-core-types",
+]
+
+[[package]]
+name = "peg-fee-manager"
+version = "0.1.0"
+dependencies = [
+ "access-control",
+ "soroban-sdk",
+ "stbl-core-interfaces",
  "stbl-core-types",
 ]
 

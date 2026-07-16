@@ -1,0 +1,20 @@
+[package]
+name = "peg-fee-manager"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+soroban-sdk             = { workspace = true }
+access-control          = { workspace = true }
+stbl-core-types         = { workspace = true }
+stbl-core-interfaces    = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk             = { workspace = true, features = ["testutils"] }
+
+[features]
+default = []
+test-contract = []

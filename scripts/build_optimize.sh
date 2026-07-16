@@ -20,6 +20,7 @@ CONTRACTS=(
     "asset-yield-distributor"
     "contracts-upgrader"
     "usdy-rwa-oracle"
+    "peg-fee-manager"
 )
 
 # Mock contracts — built separately, no optimize

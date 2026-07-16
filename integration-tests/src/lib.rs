@@ -251,7 +251,7 @@ impl TestIntegratedSystem {
         initial_price: i128,
         decimals: u32,
         max_age_seconds: u64,
-    ) -> (Address, UsdyOracleClient) {
+    ) -> (Address, UsdyOracleClient<'_>) {
         let env = &self.env;
         let usdy_max_age = if max_age_seconds > 1_209_600 {
             1_209_600

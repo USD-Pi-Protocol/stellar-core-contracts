@@ -22,7 +22,7 @@ async function setHairCut(
     deployerAddress: string
 ) {
     const assetId = Number(process.env.ASSET_ID);
-    const hairCutValue = "1000000";
+    const hairCutValue = "50000000";
 
     const args: xdr.ScVal[] = [
         nativeToScVal(deployer.getPublicAddress(), { type: "address" }),

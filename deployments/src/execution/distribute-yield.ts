@@ -41,32 +41,26 @@ async function main() {
         throw new Error("Please set a valid ASSET_ID environment variable");
     }
 
-    const rewardAmount: string = process.env.REWARD_AMOUNT || "";
-    if (!rewardAmount || rewardAmount === "") {
-        throw new Error("Please set REWARD_AMOUNT environment variable (token base units, u128)");
-    }
-
     const deployer = new MultiContractDeployer(config);
     await deployer.init();
     const callerAddress = deployer.getPublicAddress();
 
     // Resolve YieldDistributor contract for this asset
-    const distributorName = `YieldDistributor-${assetId}-Contract`;
-    const distributorInfo = deployer.deploymentManager.getDeployment(
+    const issuerName = `Issuer-${assetId}-Contract`;
+    const issuerInfo = deployer.deploymentManager.getDeployment(
         deployer.tag,
         deployer.network,
-        distributorName
+        issuerName
     );
-    if (distributorInfo === null) {
-        console.log(`❌ ${distributorName} not found in deployments. Aborting.\n`);
+    if (issuerInfo === null) {
+        console.log(`❌ ${issuerName} not found in deployments. Aborting.\n`);
         return;
     }
-    const distributorAddress = distributorInfo.address;
+    const issuerAddress = issuerInfo.address;
 
     console.log(`\n📤 Distribute Yield`);
     console.log(`   Asset ID      : ${assetId}`);
-    console.log(`   Distributor   : ${distributorAddress}`);
-    console.log(`   Reward amount : ${rewardAmount}`);
+    console.log(`   Issuer   : ${issuerAddress}`);
     console.log(`   Caller        : ${callerAddress}`);
     console.log(`   Network       : ${network}  |  Tag : ${tag}`);
 
@@ -78,13 +72,11 @@ async function main() {
         return;
     }
 
-    await deployer.invokeContract(distributorAddress, "distribute_reward", [
+    await deployer.invokeContract(issuerAddress, "distribute_yield", [
         nativeToScVal(callerAddress, { type: "address" }),
-        nativeToScVal(rewardAmount, { type: "u128" }),
     ]);
 
     console.log(`\n✅ Yield distributed successfully for asset ${assetId}.`);
-    console.log(`   Amount : ${rewardAmount}\n`);
 }
 
 // ============================================================================

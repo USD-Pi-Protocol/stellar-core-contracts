@@ -7,8 +7,8 @@ use crate::events::ExcessRewardsWithdrawnEvent;
 use crate::{
     errors::CustomContractError,
     events::{
-        ContractUpgradedEvent, RewardClaimedEvent, RewardDistributedEvent, StakingDisabledEvent,
-        StakingEnabledEvent,
+        ContractUpgradedEvent, RewardClaimedEvent, RewardDistributedEvent, StakingBlockedEvent,
+        StakingDisabledEvent, StakingEnabledEvent, StakingUnblockedEvent,
     },
 };
 use access_control::{impl_access_control_for, AccessControl};
@@ -20,7 +20,7 @@ use stbl_core_types::{
     asset_definition::{AssetDefinition, StakingStruct, YLDMetadata},
     decimal_converter::DecimalConverter,
     utils::{touch_instance, touch_persistent},
-    UPGRADER_ROLE,
+    DEFAULT_ADMIN_ROLE, UPGRADER_ROLE,
 };
 
 pub(crate) mod errors;
@@ -39,6 +39,7 @@ pub enum DataKey {
     TotalSupply,
     RewardIndex,
     StakingData(u64), // token id -> staking struct
+    BlockedSupply,    // sum of balances of blocked token ids (excluded from TotalSupply)
 }
 
 const MULTIPLIER: u128 = 1_000_000_000_000_000_000u128; // 1e18
@@ -119,6 +120,18 @@ fn get_reward_index(env: &Env) -> u128 {
 fn set_reward_index(env: &Env, reward_index: u128) {
     let key = DataKey::RewardIndex;
     env.storage().instance().set(&key, &reward_index);
+    touch_instance(env);
+}
+
+fn get_blocked_supply(env: &Env) -> u128 {
+    let key = DataKey::BlockedSupply;
+    touch_instance(env);
+    env.storage().instance().get(&key).unwrap_or(0)
+}
+
+fn set_blocked_supply(env: &Env, value: u128) {
+    let key = DataKey::BlockedSupply;
+    env.storage().instance().set(&key, &value);
     touch_instance(env);
 }
 
@@ -243,7 +256,9 @@ impl AssetYieldDistributor {
     fn _calculate_pending_rewards(env: &Env, id: u64) -> u128 {
         let st = get_staking_data(&env, id);
         let rindex = get_reward_index(&env);
-        if st.balance == 0 {
+        // Blocked positions are excluded from TotalSupply, so they must not
+        // accrue anything from reward index growth while blocked.
+        if st.balance == 0 || !st.is_active {
             return 0u128;
         }
         // (balance * (rewardIndex - st.reward_index)) / MULTIPLIER
@@ -339,8 +354,13 @@ impl YieldDistributorTrait for AssetYieldDistributor {
             .balance
             .checked_add(value)
             .expect("balance overflow");
-        let total = get_total_supply(&env);
-        set_total_supply(&env, total.checked_add(value).expect("total overflow"));
+        if staking_struct.is_active {
+            let total = get_total_supply(&env);
+            set_total_supply(&env, total.checked_add(value).expect("total overflow"));
+        } else {
+            let blocked = get_blocked_supply(&env);
+            set_blocked_supply(&env, blocked.checked_add(value).expect("blocked overflow"));
+        }
         set_staking_data(&env, id, &staking_struct);
 
         env.events().publish_event(&StakingEnabledEvent {
@@ -367,8 +387,13 @@ impl YieldDistributorTrait for AssetYieldDistributor {
             .balance
             .checked_sub(value)
             .expect("underflow");
-        let total = get_total_supply(&env);
-        set_total_supply(&env, total.checked_sub(value).expect("underflow"));
+        if staking_struct.is_active {
+            let total = get_total_supply(&env);
+            set_total_supply(&env, total.checked_sub(value).expect("underflow"));
+        } else {
+            let blocked = get_blocked_supply(&env);
+            set_blocked_supply(&env, blocked.checked_sub(value).expect("underflow"));
+        }
 
         set_staking_data(&env, id, &staking_struct);
         env.events().publish_event(&StakingDisabledEvent {
@@ -390,6 +415,9 @@ impl YieldDistributorTrait for AssetYieldDistributor {
 
         let _metadata: YLDMetadata = Self::fetch_yld_metadata(&env, &yld_token, id as u32);
         let staking_struct: StakingStruct = get_staking_data(&env, id);
+        if !staking_struct.is_active {
+            panic_with_error!(&env, CustomContractError::StakingBlocked);
+        }
 
         let mut staking_struct: StakingStruct = Self::_update_rewards(&env, staking_struct, id);
 
@@ -426,8 +454,11 @@ impl YieldDistributorTrait for AssetYieldDistributor {
             panic_with_error!(&env, CustomContractError::UnauthorizedCaller);
         }
 
+        // Blocked positions still exist (their stake and any non-forfeited
+        // earned rewards are held here), so they also prevent a sweep.
         let total_supply: u128 = get_total_supply(&env);
-        if !asset.is_in_emergency_stop() && total_supply != 0 {
+        let blocked_supply: u128 = get_blocked_supply(&env);
+        if !asset.is_in_emergency_stop() && (total_supply != 0 || blocked_supply != 0) {
             panic_with_error!(&env, CustomContractError::UnclaimedRewardsExist);
         }
 
@@ -467,6 +498,105 @@ impl YieldDistributorTrait for AssetYieldDistributor {
 
     fn fetch_staking_data(env: Env, id: u64) -> StakingStruct {
         get_staking_data(&env, id)
+    }
+
+    fn fetch_blocked_supply(env: Env) -> u128 {
+        get_blocked_supply(&env)
+    }
+
+    fn block_staking(env: Env, caller: Address, id: u64, forfeit: bool) -> u128 {
+        caller.require_auth();
+        AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
+
+        let staking_struct = get_staking_data(&env, id);
+        if !staking_struct.is_active {
+            panic_with_error!(&env, CustomContractError::StakingAlreadyBlocked);
+        }
+        // Settle everything accrued up to this point, then freeze the position.
+        let mut staking_struct: StakingStruct = Self::_update_rewards(&env, staking_struct, id);
+
+        // Move the stake out of the distribution base: from now on every
+        // distribute_reward() is shared only among active positions.
+        let total = get_total_supply(&env);
+        set_total_supply(
+            &env,
+            total
+                .checked_sub(staking_struct.balance)
+                .expect("underflow"),
+        );
+        let blocked = get_blocked_supply(&env);
+        set_blocked_supply(
+            &env,
+            blocked
+                .checked_add(staking_struct.balance)
+                .expect("blocked overflow"),
+        );
+        staking_struct.is_active = false;
+
+        // Optionally confiscate rewards accrued before the block to treasury.
+        let mut forfeited: u128 = 0;
+        if forfeit && staking_struct.earned > 0 {
+            forfeited = staking_struct.earned;
+            staking_struct.earned = 0;
+
+            let registry: Address = get_registry(&env);
+            let stbl_register_client = StblRegisterClient::new(&env, &registry);
+            let asset: Option<AssetDefinition> =
+                stbl_register_client.fetch_asset_data(&get_asset_id(&env));
+            if asset.is_none() {
+                panic_with_error!(&env, CustomContractError::AssetNotFound);
+            }
+            let treasury: Address = stbl_register_client.fetch_treasury();
+            let token_client = UsstTokenClient::new(&env, &asset.unwrap().token);
+            let _: () = token_client.transfer(
+                &env.current_contract_address(),
+                &treasury,
+                &(DecimalConverter::convert_to_i128(&env, forfeited)),
+            );
+        }
+
+        set_staking_data(&env, id, &staking_struct);
+        env.events().publish_event(&StakingBlockedEvent {
+            id,
+            balance: staking_struct.balance,
+            forfeited,
+        });
+        forfeited
+    }
+
+    fn unblock_staking(env: Env, caller: Address, id: u64) {
+        caller.require_auth();
+        AccessControl::require_role(&env, &caller, &String::from_str(&env, DEFAULT_ADMIN_ROLE));
+
+        let mut staking_struct = get_staking_data(&env, id);
+        if staking_struct.is_active {
+            panic_with_error!(&env, CustomContractError::StakingNotBlocked);
+        }
+        // Start accruing from the current index: nothing distributed while
+        // blocked is ever credited back to this position.
+        staking_struct.reward_index = get_reward_index(&env);
+        staking_struct.is_active = true;
+
+        let blocked = get_blocked_supply(&env);
+        set_blocked_supply(
+            &env,
+            blocked
+                .checked_sub(staking_struct.balance)
+                .expect("underflow"),
+        );
+        let total = get_total_supply(&env);
+        set_total_supply(
+            &env,
+            total
+                .checked_add(staking_struct.balance)
+                .expect("total overflow"),
+        );
+
+        set_staking_data(&env, id, &staking_struct);
+        env.events().publish_event(&StakingUnblockedEvent {
+            id,
+            balance: staking_struct.balance,
+        });
     }
 }
 

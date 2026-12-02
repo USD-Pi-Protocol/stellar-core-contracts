@@ -17,4 +17,7 @@ pub enum CustomContractError {
     YldDisabled = 606,
     YldYieldDurationNotReached = 607,
     NoExcessRewards = 608,
+    StakingBlocked = 609,
+    StakingAlreadyBlocked = 610,
+    StakingNotBlocked = 611,
 }

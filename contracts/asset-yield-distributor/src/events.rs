@@ -43,3 +43,18 @@ pub struct ExcessRewardsWithdrawnEvent {
 pub struct ContractUpgradedEvent {
     pub new_impl: BytesN<32>,
 }
+
+#[derive(Clone)]
+#[contractevent]
+pub struct StakingBlockedEvent {
+    pub id: u64,
+    pub balance: u128,
+    pub forfeited: u128,
+}
+
+#[derive(Clone)]
+#[contractevent]
+pub struct StakingUnblockedEvent {
+    pub id: u64,
+    pub balance: u128,
+}

@@ -1,0 +1,6 @@
+# SHA-256 of wasm files confirmed to be identical to what is deployed on-chain.
+# Format: <wasm_name> <sha256>
+# CI (.github/workflows/verify-contracts.yml) rebuilds every contract with the
+# pinned toolchain and fails if a listed hash no longer reproduces.
+# Add a line only after comparing against the wasm fetched from the network.
+usst_token a79347024cd23e83497d24125658b96620762ffde4cdcffd4c994fb180844fec

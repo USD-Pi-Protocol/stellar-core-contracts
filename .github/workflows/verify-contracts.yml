@@ -1,0 +1,96 @@
+name: Verify contract builds
+
+# Reproducible-build check: rebuilds all contracts with the exact toolchain used
+# for the on-chain deployment and compares the result with deployed-wasm-hashes.txt.
+#
+# Pinned inputs (all must match the deployment):
+#   rustc        1.96.0   -> rust-toolchain.toml
+#   soroban-sdk  25.3.1   -> Cargo.toml (=25.3.1) + committed Cargo.lock
+#   stellar-cli  26.1.0   -> the install step below
+
+on:
+  push:
+    branches: [deployed-version, verify-wasm]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  STELLAR_CLI_VERSION: "26.1.0"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        run: |
+          # rust-toolchain.toml selects 1.96.0 + wasm32v1-none; this triggers the install
+          rustup show active-toolchain
+          rustc --version
+          [ "$(rustc --version | cut -d' ' -f2)" = "1.96.0" ] || { echo "::error::expected rustc 1.96.0"; exit 1; }
+
+      - name: Install stellar-cli
+        uses: stellar/stellar-cli@v26.1.0
+        with:
+          version: ${{ env.STELLAR_CLI_VERSION }}
+
+      - name: Check tool versions
+        run: |
+          stellar --version
+          [ "$(stellar --version | head -1 | cut -d' ' -f2)" = "$STELLAR_CLI_VERSION" ] || { echo "::error::expected stellar-cli $STELLAR_CLI_VERSION"; exit 1; }
+
+      - name: Lockfile is committed and up to date
+        run: cargo metadata --locked --format-version 1 > /dev/null
+
+      - name: Single soroban-sdk in the dependency graph
+        run: |
+          n=$(grep -c '^name = "soroban-sdk"$' Cargo.lock)
+          echo "soroban-sdk versions in Cargo.lock: $n"
+          [ "$n" = "1" ] || { echo "::error::multiple soroban-sdk versions (duplicate panic_impl at link time)"; exit 1; }
+
+      - name: Build all contracts (optimized)
+        run: bash scripts/build_optimize.sh
+
+      - name: Compare with deployed hashes
+        run: |
+          set -u
+          out=wasm32v1-none/release
+          {
+            echo "### Contract hashes"
+            echo
+            echo "| Contract | Size (bytes) | SHA-256 | On-chain status |"
+            echo "|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          fail=0
+          for f in "$out"/*.wasm; do
+            name=$(basename "$f" .wasm)
+            sum=$(sha256sum "$f" | cut -d' ' -f1)
+            size=$(stat -c%s "$f")
+            expected=$(grep -E "^$name " deployed-wasm-hashes.txt | cut -d' ' -f2 || true)
+            if [ -z "$expected" ]; then status="not yet confirmed"
+            elif [ "$expected" = "$sum" ]; then status="✅ matches deployed"
+            else status="❌ MISMATCH (expected ${expected:0:16}…)"; fail=1; echo "::error::$name hash $sum != deployed $expected"
+            fi
+            echo "| $name | $size | \`$sum\` | $status |" >> "$GITHUB_STEP_SUMMARY"
+            echo "$name  $sum  $status"
+          done
+          # every listed contract must have been built
+          while read -r name expected; do
+            case "$name" in ''|\#*) continue;; esac
+            [ -f "$out/$name.wasm" ] || { echo "::error::$name listed in deployed-wasm-hashes.txt but not built"; fail=1; }
+          done < deployed-wasm-hashes.txt
+          exit $fail
+
+      - name: Upload wasm artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasm-${{ github.sha }}
+          path: wasm32v1-none/release/*.wasm
+          if-no-files-found: warn

@@ -1,0 +1,85 @@
+name: Attest and submit deployed wasm
+
+# Run by pushing a version tag:   git tag v0.1.03 && git push origin v0.1.03
+#
+# Rebuilds with the pinned toolchain (same as verify-contracts.yml), then for every
+# contract listed in deployed-wasm-hashes.txt:
+#   1. checks the rebuilt hash equals the confirmed on-chain hash
+#   2. creates a GitHub build-provenance attestation for that wasm
+#   3. submits repo / commit / run / hash to StellarExpert's contract-validation API
+#
+# NOTE: the deployed wasm has no `source_repo` metadata, so `stellar contract info build`
+# cannot resolve it; only the explorer submission can link the on-chain hash to this repo.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+env:
+  STELLAR_CLI_VERSION: "26.1.0"
+
+jobs:
+  attest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup show active-toolchain
+          [ "$(rustc --version | cut -d' ' -f2)" = "1.96.0" ] || { echo "::error::expected rustc 1.96.0"; exit 1; }
+
+      - name: Install stellar-cli
+        uses: stellar/stellar-cli@v26.1.0
+        with:
+          version: ${{ env.STELLAR_CLI_VERSION }}
+
+      - name: Build all contracts
+        run: |
+          cargo metadata --locked --format-version 1 > /dev/null
+          bash scripts/build_optimize.sh
+
+      - name: Check hashes against deployed-wasm-hashes.txt and write subjects
+        run: |
+          set -eu
+          : > subjects.txt
+          while read -r name expected; do
+            case "$name" in ''|\#*) continue;; esac
+            actual=$(sha256sum "wasm32v1-none/release/$name.wasm" | cut -d' ' -f1)
+            [ "$actual" = "$expected" ] || { echo "::error::$name: built $actual != deployed $expected"; exit 1; }
+            echo "$actual  $name.wasm" >> subjects.txt
+          done < deployed-wasm-hashes.txt
+          cat subjects.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-checksums: subjects.txt
+
+      - name: Submit to StellarExpert contract validation
+        env:
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+          COMMIT_HASH: ${{ github.sha }}
+          JOB_ID: ${{ github.job }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -u
+          fail=0
+          while read -r hash file; do
+            name=${file%.wasm}
+            pkg=${name//_/-}
+            body=$(printf '{"repository":"%s","commitHash":"%s","jobId":"%s","runId":"%s","contractHash":"%s","packageName":"%s"}' \
+              "$REPOSITORY" "$COMMIT_HASH" "$JOB_ID" "$RUN_ID" "$hash" "$pkg")
+            echo "POST $body"
+            code=$(curl -sS -o resp.txt -w '%{http_code}' -X POST \
+              "https://api.stellar.expert/explorer/public/contract-validation/match" \
+              -H "Content-Type: application/json" -d "$body" --max-time 30 || echo 000)
+            echo "HTTP $code: $(cat resp.txt)"
+            case "$code" in 2??) ;; *) fail=1;; esac
+          done < subjects.txt
+          exit $fail

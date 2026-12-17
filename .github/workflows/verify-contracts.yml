@@ -10,7 +10,7 @@ name: Verify contract builds
 
 on:
   push:
-    branches: [deployed-version, verify-wasm]
+    branches: [deployed-version, verify-wasm, sep55-attested-build]
   pull_request:
   workflow_dispatch:
 

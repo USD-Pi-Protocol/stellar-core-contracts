@@ -1,0 +1,116 @@
+name: Attested release (SEP-55)
+
+# Builds every contract with `source_repo=github:<this repo>` embedded in the wasm
+# metadata, attests each wasm with GitHub build provenance, and attaches the files
+# to a GitHub release. This is the build to use for NEW deployments; its hashes differ
+# from the contracts already on mainnet (the metadata entry changes the bytes).
+#
+# Trigger:  git tag release-v0.2.0 && git push origin release-v0.2.0
+#
+# Verification chain (SEP-55):
+#   wasm metadata `source_repo` -> https://api.github.com/repos/<repo>/attestations/sha256:<hash>
+
+on:
+  push:
+    tags: ["release-v*"]
+  workflow_dispatch:
+    inputs:
+      release_name:
+        description: "Release tag/name (e.g. release-v0.2.0)"
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: write
+  attestations: write
+
+env:
+  STELLAR_CLI_VERSION: "26.1.0"
+  # Optional: set the repository variable HOME_DOMAIN (Settings -> Variables) to also
+  # embed `home_domain=<domain>` (SEP-55 / SEP-1 stellar.toml lookup).
+  HOME_DOMAIN: ${{ vars.HOME_DOMAIN }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release name
+        run: |
+          NAME="${{ github.event.inputs.release_name || github.ref_name }}"
+          echo "TAG_NAME=$NAME" >> "$GITHUB_ENV"
+
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup show active-toolchain
+          [ "$(rustc --version | cut -d' ' -f2)" = "1.96.0" ] || { echo "::error::expected rustc 1.96.0"; exit 1; }
+
+      - name: Install stellar-cli
+        uses: stellar/stellar-cli@v26.1.0
+        with:
+          version: ${{ env.STELLAR_CLI_VERSION }}
+
+      - name: Lockfile checks
+        run: |
+          cargo metadata --locked --format-version 1 > /dev/null
+          [ "$(grep -c '^name = "soroban-sdk"$' Cargo.lock)" = "1" ] || { echo "::error::multiple soroban-sdk versions"; exit 1; }
+
+      - name: Build all contracts with source_repo metadata
+        run: |
+          ARGS="--meta source_repo=github:${{ github.repository }}"
+          if [ -n "${HOME_DOMAIN:-}" ]; then ARGS="$ARGS --meta home_domain=$HOME_DOMAIN"; fi
+          echo "EXTRA_BUILD_ARGS=$ARGS"
+          EXTRA_BUILD_ARGS="$ARGS" bash scripts/build_optimize.sh
+
+      - name: Check metadata and compute hashes
+        run: |
+          set -eu
+          mkdir -p dist
+          : > dist/SHA256SUMS.txt
+          {
+            echo "### Attested contracts (\`$TAG_NAME\`)"
+            echo
+            echo "| Contract | Size (bytes) | SHA-256 |"
+            echo "|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for f in wasm32v1-none/release/*.wasm; do
+            name=$(basename "$f")
+            meta=$(stellar contract info meta --wasm "$f" 2>&1)
+            echo "$meta" | grep -qF "source_repo: github:${{ github.repository }}" \
+              || { echo "::error::$name is missing source_repo metadata"; echo "$meta"; exit 1; }
+            cp "$f" "dist/$name"
+            sum=$(sha256sum "$f" | cut -d' ' -f1)
+            echo "$sum  $name" >> dist/SHA256SUMS.txt
+            echo "| ${name%.wasm} | $(stat -c%s "$f") | \`$sum\` |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          cat dist/SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-checksums: dist/SHA256SUMS.txt
+
+      - name: Check the SEP-55 chain with the CLI
+        continue-on-error: true
+        run: |
+          for f in dist/*.wasm; do
+            echo "== $f"
+            stellar contract info build --wasm "$f" || true
+          done
+
+      - name: Create release and upload wasm
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$TAG_NAME" >/dev/null 2>&1 \
+            || gh release create "$TAG_NAME" --target "${{ github.sha }}" --title "$TAG_NAME" \
+                 --notes "Contracts built with source_repo=github:${{ github.repository }} and attested with GitHub build provenance (SEP-55). SHA-256 sums in SHA256SUMS.txt."
+          gh release upload "$TAG_NAME" dist/*.wasm dist/SHA256SUMS.txt --clobber
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: attested-wasm-${{ github.sha }}
+          path: dist/

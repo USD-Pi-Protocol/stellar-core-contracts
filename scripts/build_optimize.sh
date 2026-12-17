@@ -4,6 +4,8 @@ set -e
 
 # ── Config ────────────────────────────────────────────────────────────────────
 OPTIMIZE=${1:-"--optimize"}   # pass --no-optimize to skip for dev builds
+# Extra flags for `stellar contract build`, e.g. EXTRA_BUILD_ARGS="--meta source_repo=github:org/repo"
+EXTRA_BUILD_ARGS=${EXTRA_BUILD_ARGS:-}
 TARGET_DIR="CARGO_TARGET_DIR=./"
 
 # ── Contracts ─────────────────────────────────────────────────────────────────
@@ -40,7 +42,7 @@ for CONTRACT in "${CONTRACTS[@]}"; do
     echo ""
     echo "[$COUNT/$TOTAL] Building: $CONTRACT"
 
-    if eval "$TARGET_DIR stellar contract build --package $CONTRACT $OPTIMIZE"; then
+    if eval "$TARGET_DIR stellar contract build --package $CONTRACT $OPTIMIZE $EXTRA_BUILD_ARGS"; then
         echo "✅ $CONTRACT"
     else
         echo "❌ $CONTRACT FAILED"
